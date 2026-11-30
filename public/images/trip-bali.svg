@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <defs>
+    <linearGradient id="baliBg" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#064E3B"/>
+      <stop offset="0.55" stop-color="#0F766E"/>
+      <stop offset="1" stop-color="#2DD4BF"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#baliBg)"/>
+  <circle cx="625" cy="140" r="68" fill="#FDE68A" fill-opacity="0.9"/>
+  <path d="M0 440L210 270L410 440H0Z" fill="#047857"/>
+  <path d="M290 440L520 230L760 440H290Z" fill="#065F46"/>
+  <path d="M360 440V285H390V440H360ZM420 440V285H450V440H420Z" fill="#134E4A"/>
+  <rect y="440" width="800" height="120" fill="#022C22"/>
+  <text x="48" y="84" fill="#CCFBF1" font-family="system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="3">UBUD • BALI</text>
+</svg>

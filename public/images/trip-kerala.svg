@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <defs>
+    <linearGradient id="ker" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#064E3B"/>
+      <stop offset="0.6" stop-color="#047857"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#ker)"/>
+  <circle cx="620" cy="130" r="65" fill="#FDE68A" fill-opacity="0.9"/>
+  <path d="M0 370C200 320 380 395 580 340C690 310 750 350 800 335V560H0V370Z" fill="#065F46"/>
+  <path d="M240 420C240 365 340 355 460 365L520 420H240Z" fill="#92400E"/>
+  <rect x="295" y="340" width="130" height="50" rx="18" fill="#D97706"/>
+  <rect y="420" width="800" height="140" fill="#0F766E"/>
+  <text x="48" y="82" fill="#D1FAE5" font-family="system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="3">KOCHI &amp; MUNNAR • KERALA</text>
+</svg>

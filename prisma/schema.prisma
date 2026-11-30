@@ -1,0 +1,391 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 1. User table: name, email, phone, profile photo, role (traveller / creator / business / planner / admin)
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  phone        String?       @unique
+  passwordHash String?       @map("password_hash")
+  googleId     String?       @unique @map("google_id")
+  profilePhoto String        @default("/images/avatar-default.svg") @map("profile_photo")
+  role         String        @default("traveller") // "traveller" | "creator" | "business" | "planner" | "admin"
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  creatorProfile CreatorProfile?
+  businessProfile BusinessProfile?
+  tripPackages TripPackage[]
+  tripBookings TripBooking[]
+  partnerApplications PartnerApplication[]
+  clientMarketplaceBookings MarketplaceBooking[] @relation("ClientMarketplaceBookings")
+  marketplaceReviews MarketplaceReview[]
+  sentMessages MarketplaceMessage[] @relation("SentMessages")
+  receivedMessages MarketplaceMessage[] @relation("ReceivedMessages")
+
+  @@map("users")
+}
+
+// 6. Affiliate Product table: name, description, image, price (INR), affiliate_link, category
+model AffiliateProduct {
+  id            String   @id @default(cuid())
+  name          String
+  description   String
+  image         String   @default("/images/product-default.svg")
+  price         Float    // INR (₹)
+  affiliateLink String   @map("affiliate_link")
+  category      String
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("affiliate_products")
+}
+
+// 7. Trip Package created by Trip Planners -> Admin reviews -> Shown live only when Approved
+model TripPackage {
+  id            String   @id @default(cuid())
+  plannerId     String   @map("planner_id")
+  title         String
+  originCity    String   @map("origin_city")
+  destination   String
+  state         String
+  durationDays  Int      @map("duration_days")
+  price         Float    // Per-person package price in INR (₹)
+  maxGroupSize  Int      @default(12) @map("max_group_size")
+  languages     String   @default("Hindi, English")
+  pickupPoint   String   @map("pickup_point")
+  coverImage    String   @default("/images/trip-default.svg") @map("cover_image")
+  galleryImages String   @default("[]") @map("gallery_images") // JSON string array of photo URLs
+  summary       String
+  inclusions    String
+  exclusions    String
+  itinerary     String   @default("[]") // JSON array of day-by-day plans & photos
+  status        String   @default("Pending Review") // "Pending Review" | "Approved" | "Rejected"
+  adminNote     String?  @map("admin_note")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  planner  User          @relation(fields: [plannerId], references: [id], onDelete: Cascade)
+  bookings TripBooking[]
+
+  @@map("trip_packages")
+}
+
+// 8. Traveller Bookings for Approved Multi-Day Trip Packages
+model TripBooking {
+  id            String   @id @default(cuid())
+  tripId        String   @map("trip_id")
+  userId        String   @map("user_id")
+  startDate     String   @map("start_date") // YYYY-MM-DD
+  guests        Int      @default(1)
+  totalAmount   Float    @map("total_amount") // INR (₹)
+  status        String   @default("Pending") // "Pending" | "Confirmed" | "Completed"
+  paymentStatus String   @default("Unpaid") @map("payment_status") // "Unpaid" | "Paid"
+  paymentTxnRef String?  @map("payment_txn_ref")
+  paymentMethod String?  @map("payment_method")
+  travelerPhone String?  @map("traveler_phone")
+  notes         String?
+  couponCode    String?  @map("coupon_code")
+  discountAmount Float   @default(0) @map("discount_amount")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  trip TripPackage @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("trip_bookings")
+}
+
+// 9. Home Page Hero Slides (Managed via Admin Console)
+model HeroSlide {
+  id        String   @id @default(cuid())
+  title     String
+  subtitle  String
+  badge     String?
+  image     String   // Image URL or SVG path
+  ctaText   String   @default("Explore Now") @map("cta_text")
+  ctaLink   String   @default("/creators") @map("cta_link")
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("hero_slides")
+}
+
+// 10. Partner Applications (Trip Planners & Organizers needing Admin Document Verification)
+model PartnerApplication {
+  id             String    @id @default(cuid())
+  userId         String?   @map("user_id")
+  type           String    // "planner"
+  name           String    // Applicant Full Legal Name or Agency Name
+  email          String
+  phone          String
+  city           String
+  state          String
+  languages      String    @default("Hindi, English")
+  operatorType   String?   @map("operator_type") // For Planner: "Independent Captain" | "Registered Agency" | "Adventure Operator"
+  bio            String    // Bio / Operator Overview
+  profilePhoto   String    @default("/images/avatar-default.svg") @map("profile_photo")
+  documentType   String    @map("document_type") // "Aadhaar Card" | "GSTIN" | "Driving License" | "MSME" | "Passport"
+  documentNumber String    @map("document_number")
+  documentImage  String    @map("document_image") // Photo/Scan of ID document
+  experienceYears Int      @default(1) @map("experience_years")
+  payoutDetails  String?   @map("payout_details") // UPI ID / Bank A/C
+  status         String    @default("Pending Review") // "Pending Review" | "Approved" | "Rejected"
+  adminNote      String?   @map("admin_note")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("partner_applications")
+}
+
+// ==========================================
+// TRAVEL CREATOR MARKETPLACE MODELS
+// ==========================================
+
+// 11. Travel Creator Profile (Photographers, Videographers, UGC, Drone, Influencers)
+model CreatorProfile {
+  id                  String               @id @default(cuid())
+  userId              String               @unique @map("user_id")
+  slug                String               @unique
+  displayName         String               @map("display_name")
+  bio                 String
+  tagline             String?
+  primaryCategory     String               @map("primary_category") // e.g. "Travel Photographer", "Drone Videographer", "Instagram Reel Creator"
+  secondaryCategories String               @default("[]") @map("secondary_categories") // JSON array of string tags
+  skills              String               @default("[]") // JSON array e.g. ["4K Video", "Underwater", "Lightroom", "Cinematic Reels"]
+  city                String
+  state               String               @default("Goa")
+  languages           String               @default("Hindi, English")
+  startingPrice       Float                @default(5000) @map("starting_price") // INR (₹)
+  profileImage        String               @default("/images/avatar-default.svg") @map("profile_image")
+  coverImage          String               @default("/images/banner-default.jpg") @map("cover_image")
+  
+  // Social metrics & reach
+  instagramHandle     String?              @map("instagram_handle")
+  instagramFollowers  Int                  @default(0) @map("instagram_followers")
+  youtubeHandle       String?              @map("youtube_handle")
+  youtubeSubscribers  Int                  @default(0) @map("youtube_subscribers")
+  portfolioWebsite    String?              @map("portfolio_website")
+  
+  // Performance & Badges
+  ratings             Float                @default(5.0)
+  reviewCount         Int                  @default(0) @map("review_count")
+  isVerified          Boolean              @default(false) @map("is_verified")
+  featured            Boolean              @default(false)
+  status              String               @default("Approved") // "Pending Review" | "Approved" | "Suspended"
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+
+  user         User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services     CreatorService[]
+  portfolios   CreatorPortfolioItem[]
+  bookings     MarketplaceBooking[]
+  applications CampaignApplication[]
+  reviews      MarketplaceReview[]
+
+  @@map("creator_profiles")
+}
+
+// 12. Creator Service Packages & Rates
+model CreatorService {
+  id           String         @id @default(cuid())
+  creatorId    String         @map("creator_id")
+  title        String         // e.g. "Full Day Shoot & 30 Edited High-Res Photos"
+  description  String
+  price        Float          // INR (₹)
+  deliveryDays Int            @default(3) @map("delivery_days")
+  deliverables String         // e.g. "30 Color-Graded Photos + 3 Raw Drone Clips"
+  isActive     Boolean        @default(true) @map("is_active")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  creator  CreatorProfile       @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  bookings MarketplaceBooking[]
+
+  @@map("creator_services")
+}
+
+// 13. Creator Media Portfolio (Photo & Video Work Samples)
+model CreatorPortfolioItem {
+  id           String         @id @default(cuid())
+  creatorId    String         @map("creator_id")
+  title        String
+  category     String         // e.g. "Landscape", "Drone", "Reel", "Resort Showcase"
+  mediaType    String         @default("image") @map("media_type") // "image" | "video"
+  mediaUrl     String         @map("media_url")
+  thumbnailUrl String?        @map("thumbnail_url")
+  location     String?        // e.g. "Pangong Tso, Ladakh"
+  sortOrder    Int            @default(0) @map("sort_order")
+  createdAt    DateTime       @default(now()) @map("created_at")
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@map("creator_portfolio_items")
+}
+
+// 14. Business / Brand Profile (Hotels, Resorts, Tourism Boards, Agencies)
+model BusinessProfile {
+  id           String     @id @default(cuid())
+  userId       String     @unique @map("user_id")
+  companyName  String     @map("company_name")
+  brandType    String     @map("brand_type") // "Hotel & Resort" | "Travel Agency" | "Tourism Board" | "Cafe/Restaurant" | "Outdoor Brand"
+  website      String?
+  logo         String     @default("/images/avatar-default.svg")
+  coverImage   String?    @map("cover_image")
+  description  String
+  city         String
+  state        String
+  gstin        String?
+  isVerified   Boolean    @default(false) @map("is_verified")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaigns Campaign[]
+
+  @@map("business_profiles")
+}
+
+// 15. Promotional Campaigns & Sponsored Travel Opportunities
+model Campaign {
+  id                   String     @id @default(cuid())
+  businessId           String     @map("business_id")
+  title                String
+  destination          String
+  state                String
+  description          String
+  categoryRequired     String     @map("category_required") // "Travel Photographer", "Instagram Reel Creator", etc.
+  budget               Float      // INR (₹)
+  travelStartDate      String?    @map("travel_start_date")
+  travelEndDate        String?    @map("travel_end_date")
+  deliverables         String     // e.g. "2 Cinematic Reels (4K) + 15 High-Res Feed Photos"
+  creatorsRequired     Int        @default(1) @map("creators_required")
+  deadline             String     // YYYY-MM-DD
+  status               String     @default("Open") // "Open" | "Shortlisting" | "Filled" | "Closed"
+  
+  // Sponsored Trip Specifics
+  isSponsoredTrip      Boolean    @default(false) @map("is_sponsored_trip")
+  isBarter             Boolean    @default(false) @map("is_barter") // Barter (free stay) vs Paid Sponsorship
+  accommodationDetails String?    @map("accommodation_details") // e.g. "3 Nights Deluxe Pool Villa Stay"
+  mealsIncluded        Boolean    @default(true) @map("meals_included")
+  travelCovered        Boolean    @default(true) @map("travel_covered")
+  createdAt            DateTime   @default(now()) @map("created_at")
+  updatedAt            DateTime   @updatedAt @map("updated_at")
+
+  business     BusinessProfile       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  applications CampaignApplication[]
+
+  @@map("campaigns")
+}
+
+// 16. Creator Campaign Proposals / Applications
+model CampaignApplication {
+  id             String         @id @default(cuid())
+  campaignId     String         @map("campaign_id")
+  creatorId      String         @map("creator_id")
+  proposedPrice  Float          @map("proposed_price") // INR (₹)
+  pitchMessage   String         @map("pitch_message")
+  portfolioLinks String?        @map("portfolio_links")
+  status         String         @default("Pending") // "Pending" | "Shortlisted" | "Accepted" | "Rejected" | "Withdrawn"
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  campaign Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  creator  CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, creatorId])
+  @@map("campaign_applications")
+}
+
+// 17. Marketplace Bookings (Direct Client Hire or Campaign Deliverable Project)
+model MarketplaceBooking {
+  id              String               @id @default(cuid())
+  creatorId       String               @map("creator_id")
+  serviceId       String?              @map("service_id")
+  clientUserId    String               @map("client_user_id")
+  bookingType     String               @default("Direct") @map("booking_type") // "Direct" | "Campaign"
+  campaignId      String?              @map("campaign_id")
+  title           String
+  location        String
+  startDate       String               @map("start_date")
+  requirements    String
+  totalAmount     Float                @map("total_amount") // INR (₹)
+  platformFee     Float                @default(0) @map("platform_fee") // 10% platform commission
+  creatorEarnings Float                @default(0) @map("creator_earnings") // 90% creator earnings
+  status          String               @default("Pending") // "Pending" | "Accepted" | "Paid" | "InProgress" | "DeliverablesSubmitted" | "Completed" | "Cancelled"
+  paymentStatus   String               @default("Unpaid") @map("payment_status") // "Unpaid" | "EscrowPaid" | "Disbursed" | "Refunded"
+  paymentTxnRef   String?              @map("payment_txn_ref")
+  deliverablesUrl String?              @map("deliverables_url")
+  couponCode      String?              @map("coupon_code")
+  discountAmount  Float                @default(0) @map("discount_amount")
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+
+  creator CreatorProfile  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  service CreatorService? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  client  User            @relation("ClientMarketplaceBookings", fields: [clientUserId], references: [id], onDelete: Cascade)
+  review  MarketplaceReview?
+
+  @@map("marketplace_bookings")
+}
+
+// 18. Marketplace Reviews & Ratings
+model MarketplaceReview {
+  id         String             @id @default(cuid())
+  bookingId  String             @unique @map("booking_id")
+  creatorId  String             @map("creator_id")
+  userId     String             @map("user_id")
+  rating     Int                @default(5)
+  comment    String
+  createdAt  DateTime           @default(now()) @map("created_at")
+
+  booking MarketplaceBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  creator CreatorProfile     @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  user    User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("marketplace_reviews")
+}
+
+// 19. In-App Direct Messaging (Creators, Businesses, Travellers)
+model MarketplaceMessage {
+  id         String   @id @default(cuid())
+  senderId   String   @map("sender_id")
+  receiverId String   @map("receiver_id")
+  content    String
+  isRead     Boolean  @default(false) @map("is_read")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  sender   User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@map("marketplace_messages")
+}
+
+// 20. Discount Coupons & Promo Codes
+model Coupon {
+  id            String    @id @default(cuid())
+  code          String    @unique // e.g. "TRAVAGO10", "YATRA500"
+  discountType  String    @default("percentage") @map("discount_type") // "percentage" | "fixed"
+  discountValue Float     @map("discount_value") // e.g. 10 (%) or 500 (INR)
+  minOrderValue Float     @default(0) @map("min_order_value")
+  maxDiscount   Float?    @map("max_discount") // Cap in INR for percentage
+  expiryDate    String?   @map("expiry_date") // YYYY-MM-DD
+  usageLimit    Int       @default(100) @map("usage_limit")
+  usedCount     Int       @default(0) @map("used_count")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@map("coupons")
+}

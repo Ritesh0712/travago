@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <defs>
+    <linearGradient id="jpr" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7C2D12"/>
+      <stop offset="0.55" stop-color="#C2410C"/>
+      <stop offset="1" stop-color="#FB7185"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#jpr)"/>
+  <circle cx="630" cy="140" r="70" fill="#FDE68A" fill-opacity="0.9"/>
+  <rect x="180" y="210" width="440" height="250" rx="12" fill="#FDA4AF"/>
+  <path d="M220 210V170C220 140 270 140 270 170V210H220ZM375 210V150C375 115 425 115 425 150V210H375ZM530 210V170C530 140 580 140 580 170V210H530Z" fill="#FECDD3"/>
+  <rect x="230" y="260" width="55" height="80" rx="27" fill="#9F1239"/>
+  <rect x="330" y="260" width="55" height="80" rx="27" fill="#9F1239"/>
+  <rect x="430" y="260" width="55" height="80" rx="27" fill="#9F1239"/>
+  <rect x="530" y="260" width="55" height="80" rx="27" fill="#9F1239"/>
+  <rect y="460" width="800" height="100" fill="#4C0519"/>
+  <text x="48" y="82" fill="#FFF1F2" font-family="system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="3">JAIPUR • RAJASTHAN</text>
+</svg>

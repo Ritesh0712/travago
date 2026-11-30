@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <defs>
+    <linearGradient id="dar" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E293B"/>
+      <stop offset="0.55" stop-color="#0F766E"/>
+      <stop offset="1" stop-color="#A7F3D0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#dar)"/>
+  <circle cx="170" cy="135" r="64" fill="#FDE68A" fill-opacity="0.88"/>
+  <path d="M0 400L250 185L430 330L610 190L800 365V560H0V400Z" fill="#334155"/>
+  <path d="M190 237L250 185L310 237L280 225L250 245L220 225L190 237Z" fill="#F8FAFC"/>
+  <path d="M0 420C210 385 410 435 610 395C710 375 760 400 800 390V560H0V420Z" fill="#065F46"/>
+  <text x="48" y="82" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="3">DARJEELING • WEST BENGAL</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <defs>
+    <linearGradient id="parisBg" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E1B4B"/>
+      <stop offset="0.6" stop-color="#312E81"/>
+      <stop offset="1" stop-color="#BE185D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#parisBg)"/>
+  <circle cx="170" cy="140" r="65" fill="#FDE68A" fill-opacity="0.9"/>
+  <path d="M400 85L414 250L455 450H422L400 370L378 450H345L386 250L400 85Z" fill="#F59E0B"/>
+  <rect x="364" y="275" width="72" height="12" fill="#FDE68A"/>
+  <rect x="352" y="355" width="96" height="14" fill="#FDE68A"/>
+  <rect x="100" y="350" width="140" height="110" rx="8" fill="#1E1B4B" fill-opacity="0.75"/>
+  <rect x="550" y="320" width="160" height="140" rx="8" fill="#1E1B4B" fill-opacity="0.75"/>
+  <rect y="450" width="800" height="110" fill="#111827"/>
+  <text x="48" y="84" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="3">PARIS • FRANCE</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <defs>
+    <linearGradient id="ldk" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0C4A6E"/>
+      <stop offset="0.55" stop-color="#0284C7"/>
+      <stop offset="1" stop-color="#BAE6FD"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#ldk)"/>
+  <circle cx="160" cy="135" r="62" fill="#FEF08A" fill-opacity="0.9"/>
+  <path d="M0 420L210 210L390 365L570 175L800 395V560H0V420Z" fill="#334155"/>
+  <path d="M160 260L210 210L260 260L235 250L210 268L185 250L160 260Z" fill="#F8FAFC"/>
+  <path d="M510 235L570 175L630 235L600 222L570 242L540 222L510 235Z" fill="#F8FAFC"/>
+  <rect y="430" width="800" height="130" fill="#0369A1"/>
+  <text x="48" y="82" fill="#F0F9FF" font-family="system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="3">LEH • LADAKH</text>
+</svg>

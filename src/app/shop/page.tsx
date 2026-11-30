@@ -1,0 +1,208 @@
+"use client";
+
+import React, { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { CheckCircle2, ExternalLink, Search, ShoppingBag, Tag } from "lucide-react";
+
+interface AffiliateProduct {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  price: number;
+  affiliateLink: string;
+  category: string;
+}
+
+function ShopContent() {
+  const searchParams = useSearchParams();
+  const [products, setProducts] = useState<AffiliateProduct[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch("/api/products", { cache: "no-store" });
+        const data = await res.json();
+        if (res.ok) {
+          setProducts(data.products ?? []);
+          setCategories(data.categories ?? []);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadProducts();
+  }, []);
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return products.filter((p) => {
+      if (
+        selectedCategory !== "All" &&
+        p.category.toLowerCase() !== selectedCategory.toLowerCase()
+      ) {
+        return false;
+      }
+      if (q) {
+        const text = `${p.name} ${p.description} ${p.category}`.toLowerCase();
+        if (!text.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [products, selectedCategory, searchQuery]);
+
+  const filterChips = ["All", ...categories];
+
+  return (
+    <div className="bg-white">
+      {/* Shop Hero Section */}
+      <section className="bg-gradient-to-b from-[#F9F9F7] via-[#FBFBFA] to-white border-b border-neutral-200/80 py-8 sm:py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="space-y-2 max-w-3xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/25 text-[#006B43] text-xs font-extrabold uppercase tracking-wider">
+              <ShoppingBag className="w-3.5 h-3.5 text-[#00AA6C]" />
+              Travago India Curated Store &bull; Field-Tested Travel Gear
+            </span>
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
+              Top Travel Essentials for Your Next Journey
+            </h1>
+            <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-2xl">
+              Tested cabin backpacks, Himalayan trekking footwear, and high-capacity power banks trusted across Indian railways, flights, and mountain passes.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Filter & Symmetrical Repeating Grid */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-fade-in-up">
+        <div className="bg-white rounded-3xl border border-neutral-200/90 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-neutral-600 mr-1">
+              <Tag className="w-3.5 h-3.5 text-[#00AA6C]" />
+              Category:
+            </span>
+            {filterChips.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all duration-300 whitespace-nowrap cursor-pointer ${
+                  selectedCategory === cat
+                    ? "bg-[#00AA6C] text-white shadow-sm"
+                    : "bg-[#F9F9F7] text-neutral-700 border border-neutral-200 hover:border-[#00AA6C] hover:text-[#00AA6C]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full md:w-72 shrink-0">
+            <Search className="w-4 h-4 text-neutral-500 absolute left-4 top-3" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search travel gear..."
+              className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-neutral-300 text-sm focus:ring-2 focus:ring-[#00AA6C] outline-none"
+            />
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div
+                key={n}
+                className="h-96 rounded-2xl bg-neutral-100 border border-neutral-200 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : filteredProducts.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+            {filteredProducts.map((product) => (
+              <article
+                key={product.id}
+                className="group h-full bg-white rounded-3xl border border-neutral-200/90 overflow-hidden card-interactive flex flex-col justify-between shadow-xs"
+              >
+                <div>
+                  <div className="h-44 sm:h-56 bg-[#F9F9F7] p-4 sm:p-6 flex items-center justify-center overflow-hidden">
+                    <img
+                      src={product.image || "/images/product-default.svg"}
+                      alt={product.name}
+                      className="max-h-full max-w-full object-contain group-hover:scale-110 transition-transform duration-500 ease-out"
+                    />
+                  </div>
+
+                  <div className="p-5 sm:p-6 space-y-2">
+                    <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-[#EAFBF4] text-[#006B43] border border-emerald-200/50">
+                      {product.category}
+                    </span>
+                    <h2 className="text-base sm:text-lg font-extrabold text-neutral-900 group-hover:text-[#00AA6C] transition-colors">
+                      {product.name}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed line-clamp-3 min-h-0 sm:min-h-[3.75rem]">
+                      {product.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-5 py-4 border-t border-neutral-100 flex items-center justify-between gap-3 bg-neutral-50/70 group-hover:bg-white transition-colors">
+                  <span className="text-xs font-bold text-[#00AA6C] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#00AA6C]" />
+                    Verified Gear
+                  </span>
+
+                  <a
+                    href={product.affiliateLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded-full bg-neutral-900 group-hover:bg-[#00AA6C] text-white text-xs sm:text-sm font-extrabold transition-all duration-300 whitespace-nowrap btn-shimmer group-hover:translate-x-0.5 shadow-2xs"
+                  >
+                    View Gear
+                    <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="bg-[#F2F1EC] rounded-3xl border border-neutral-200 p-12 text-center space-y-3">
+            <p className="font-extrabold text-black">
+              No products found in this category.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("All");
+                setSearchQuery("");
+              }}
+              className="px-6 py-2.5 rounded-full bg-black text-white text-sm font-bold whitespace-nowrap"
+            >
+              View All Essentials
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export default function ShopPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-12">
+          <div className="h-96 rounded-3xl bg-neutral-100 border border-neutral-200 animate-pulse" />
+        </div>
+      }
+    >
+      <ShopContent />
+    </Suspense>
+  );
+}

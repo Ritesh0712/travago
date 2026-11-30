@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <defs>
+    <linearGradient id="vns" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E1B4B"/>
+      <stop offset="0.55" stop-color="#B45309"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#vns)"/>
+  <circle cx="400" cy="180" r="82" fill="#FEF08A" fill-opacity="0.88"/>
+  <path d="M120 380L200 220L280 380H120ZM280 380L360 185L440 380H280ZM450 380L530 230L610 380H450Z" fill="#78350F"/>
+  <rect y="380" width="800" height="180" fill="#0F172A"/>
+  <path d="M0 420C180 400 320 440 500 415C650 395 730 430 800 415V560H0V420Z" fill="#1E3A8A" fill-opacity="0.7"/>
+  <circle cx="260" cy="445" r="8" fill="#FBBF24"/>
+  <circle cx="380" cy="465" r="9" fill="#FBBF24"/>
+  <circle cx="520" cy="442" r="8" fill="#FBBF24"/>
+  <text x="48" y="82" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="3">VARANASI • UTTAR PRADESH</text>
+</svg>

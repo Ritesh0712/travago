@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <defs>
+    <linearGradient id="marBg" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7F1D1D"/>
+      <stop offset="0.55" stop-color="#B45309"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#marBg)"/>
+  <circle cx="620" cy="145" r="78" fill="#FEF08A" fill-opacity="0.88"/>
+  <path d="M0 410C180 350 320 430 500 375C650 330 740 390 800 370V560H0V410Z" fill="#92400E"/>
+  <rect x="260" y="210" width="90" height="220" fill="#D97706"/>
+  <path d="M260 210L305 160L350 210H260Z" fill="#FDE68A"/>
+  <rect x="380" y="290" width="190" height="140" fill="#B45309"/>
+  <path d="M445 430V350C445 330 505 330 505 350V430H445Z" fill="#451A03"/>
+  <text x="48" y="84" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="3">MARRAKECH • MOROCCO</text>
+</svg>

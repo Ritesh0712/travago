@@ -1,0 +1,36 @@
+{
+  "name": "Travago — Travel Creator Marketplace & Multi-Day Tours",
+  "short_name": "Travago",
+  "description": "Hire vetted travel photographers, drone videographers, and book multi-day circuit tours across India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#00AA6C",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/images/travago-logo.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["travel", "photography", "lifestyle"],
+  "shortcuts": [
+    {
+      "name": "Explore Trips",
+      "url": "/trips",
+      "description": "Book multi-day circuit tours across India"
+    },
+    {
+      "name": "Hire Creators",
+      "url": "/creators",
+      "description": "Find top photographers & drone videographers"
+    },
+    {
+      "name": "My Bookings",
+      "url": "/marketplace/bookings",
+      "description": "View tickets and invoice passes"
+    }
+  ]
+}

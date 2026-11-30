@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <defs>
+    <linearGradient id="rsk" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#065F46"/>
+      <stop offset="0.55" stop-color="#0D9488"/>
+      <stop offset="1" stop-color="#67E8F9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#rsk)"/>
+  <circle cx="640" cy="135" r="65" fill="#FEF08A" fill-opacity="0.9"/>
+  <path d="M0 390L190 245L360 365L540 215L800 385V560H0V390Z" fill="#047857"/>
+  <path d="M120 340Q400 290 680 340" stroke="#F8FAFC" stroke-width="8" fill="none"/>
+  <rect y="420" width="800" height="140" fill="#0F766E"/>
+  <text x="48" y="82" fill="#ECFEFF" font-family="system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="3">RISHIKESH • UTTARAKHAND</text>
+</svg>
