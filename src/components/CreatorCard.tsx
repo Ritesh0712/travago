@@ -225,7 +225,7 @@ export function CreatorCard({ creator }: { creator: CreatorCardData }) {
               href={`/creators/${creator.slug}`}
               className="px-4 py-2 rounded-full bg-neutral-900 group-hover:bg-[#00AA6C] text-white text-xs font-extrabold transition-all duration-300 shadow-xs btn-shimmer group-hover:translate-x-0.5"
             >
-              Hire / View &rarr;
+              Hire / View →
             </Link>
           </div>
         </div>

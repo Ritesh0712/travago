@@ -327,8 +327,8 @@ function LoginFormContent() {
                   {submitting
                     ? "Verifying..."
                     : otpSent
-                    ? "Verify & Sign In &rarr;"
-                    : "Send Instant Login OTP &rarr;"}
+                    ? "Verify & Sign In →"
+                    : "Send Instant Login OTP →"}
                 </button>
               </form>
             )}
@@ -387,7 +387,7 @@ function LoginFormContent() {
                   disabled={submitting}
                   className="w-full py-3 rounded-full bg-black hover:bg-neutral-800 text-white font-black text-xs sm:text-sm transition-all disabled:opacity-50 cursor-pointer shadow-sm hover:scale-[1.01]"
                 >
-                  {submitting ? "Signing in..." : "Sign In &rarr;"}
+                  {submitting ? "Signing in..." : "Sign In →"}
                 </button>
               </form>
             )}
@@ -562,7 +562,7 @@ function LoginFormContent() {
               disabled={submitting}
               className="w-full py-3 rounded-full bg-black hover:bg-neutral-800 text-white font-black text-xs sm:text-sm transition-all disabled:opacity-50 cursor-pointer shadow-sm hover:scale-[1.01]"
             >
-              {submitting ? "Creating Account..." : "Create Account &rarr;"}
+              {submitting ? "Creating Account..." : "Create Account →"}
             </button>
           </form>
         )}

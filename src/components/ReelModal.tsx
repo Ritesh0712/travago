@@ -49,7 +49,12 @@ export function ReelModal({
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [likeCount, setLikeCount] = useState<Record<string, number>>({});
   const [copied, setCopied] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    setVideoError(false);
+  }, [currentIndex]);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -122,7 +127,7 @@ export function ReelModal({
     setLiked((prev) => ({ ...prev, [id]: !prev[id] }));
     setLikeCount((prev) => ({
       ...prev,
-      [id]: (prev[id] || 840) + (liked[id] ? -1 : 1),
+      [id]: (prev[id] || 1240) + (liked[id] ? -1 : 1),
     }));
   };
 
@@ -178,13 +183,22 @@ export function ReelModal({
             )}
           </div>
 
-          <button
-            onClick={() => setIsMuted((prev) => !prev)}
-            aria-label="Toggle Sound"
-            className="p-2 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-md text-white border border-white/15 transition-all cursor-pointer"
-          >
-            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#34E0A1]" />}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsMuted((prev) => !prev)}
+              aria-label="Toggle Sound"
+              className="p-2 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-md text-white border border-white/15 transition-all cursor-pointer"
+            >
+              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#34E0A1]" />}
+            </button>
+            <button
+              onClick={onClose}
+              aria-label="Close Reels Player"
+              className="p-2 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-md text-white border border-white/15 transition-all cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Video Canvas & Tap-to-Pause Layer */}
@@ -192,17 +206,29 @@ export function ReelModal({
           onClick={() => setIsPlaying((prev) => !prev)}
           className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer bg-neutral-950"
         >
-          <video
-            ref={videoRef}
-            src={currentReel.mediaUrl}
-            poster={currentReel.thumbnailUrl || undefined}
-            loop
-            playsInline
-            autoPlay
-            muted={isMuted}
-            onTimeUpdate={handleTimeUpdate}
-            className="w-full h-full object-cover"
-          />
+          {videoError && currentReel.thumbnailUrl ? (
+            <div className="absolute inset-0 bg-neutral-950 overflow-hidden">
+              <img
+                src={currentReel.thumbnailUrl}
+                alt={currentReel.title}
+                className="w-full h-full object-cover transition-transform duration-700 ease-out scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/50" />
+            </div>
+          ) : (
+            <video
+              ref={videoRef}
+              src={currentReel.mediaUrl}
+              poster={currentReel.thumbnailUrl || undefined}
+              loop
+              playsInline
+              autoPlay
+              muted={isMuted}
+              onError={() => setVideoError(true)}
+              onTimeUpdate={handleTimeUpdate}
+              className="w-full h-full object-cover"
+            />
+          )}
 
           {/* Pause overlay icon */}
           {!isPlaying && (
@@ -319,7 +345,7 @@ export function ReelModal({
                 onClick={onClose}
                 className="px-4 py-2 rounded-full bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs shadow-md transition-all transform hover:scale-105 shrink-0"
               >
-                Hire Creator &rarr;
+                Hire Creator →
               </Link>
             </div>
           )}

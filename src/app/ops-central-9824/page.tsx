@@ -1697,17 +1697,7 @@ export default function AdminConsolePage() {
                 </button>
               )}
 
-              {tab === "coupons" && (
-                <button
-                  onClick={() => {
-                    setSelectedItem(null);
-                    setModalType("add-coupon");
-                  }}
-                  className="px-4 py-2.5 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" /> Create New Coupon
-                </button>
-              )}
+
             </div>
           </div>
         )}
@@ -3043,7 +3033,7 @@ export default function AdminConsolePage() {
                             </span>
                           </td>
                           <td className="py-3.5 px-4 font-extrabold text-neutral-900">
-                            {coupon.discountType === "PERCENTAGE" ? (
+                            {coupon.discountType?.toLowerCase() === "percentage" ? (
                               <span className="text-emerald-700 font-black">{coupon.discountValue}% OFF</span>
                             ) : (
                               <span className="text-emerald-700 font-black">₹{coupon.discountValue.toLocaleString("en-IN")} OFF</span>

@@ -167,7 +167,7 @@ export function Navbar() {
           {/* Animated Tripadvisor-Style Sticky Search Bar (Animates into view across ALL pages on scroll) */}
           <div
             ref={searchContainerRef}
-            className={`hidden lg:block transition-all duration-300 ease-out origin-left flex-1 max-w-sm sm:max-w-md relative z-30 ${
+            className={`hidden lg:block transition-all duration-300 ease-out origin-left shrink-0 max-w-[170px] xl:max-w-[240px] relative z-30 ${
               isScrolled
                 ? "opacity-100 scale-100 translate-x-0"
                 : "opacity-0 scale-95 -translate-x-3 pointer-events-none max-w-0 overflow-hidden"
@@ -249,7 +249,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                className={`px-2 xl:px-3 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1 xl:gap-1.5 ${
                   isActive(link.href)
                     ? "bg-[#EAFBF4] text-[#004F32]"
                     : "text-neutral-800 hover:text-black hover:bg-neutral-100"
@@ -295,14 +295,14 @@ export function Navbar() {
                 {/* Bookings */}
                 <Link
                   href="/marketplace/bookings"
-                  className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                  className={`px-2.5 xl:px-3 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                     isActive("/marketplace/bookings")
                       ? "bg-[#EAFBF4] text-[#004F32]"
                       : "text-neutral-800 hover:text-black hover:bg-neutral-100"
                   }`}
                 >
-                  <Calendar className="w-4 h-4 shrink-0 text-neutral-500" />
-                  Bookings
+                  <Calendar className="w-3.5 h-3.5 shrink-0 text-neutral-500" />
+                  {t("nav.bookings", "Bookings")}
                 </Link>
               </>
             )}
@@ -311,14 +311,14 @@ export function Navbar() {
             {user?.role === "admin" && (
               <Link
                 href="/ops-central-9824"
-                className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                className={`px-2.5 xl:px-3 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                   isActive("/ops-central-9824")
                     ? "bg-[#34E0A1]/30 text-[#002B11]"
                     : "text-neutral-800 hover:text-black hover:bg-neutral-100"
                 }`}
               >
-                <ShieldCheck className="w-4 h-4 shrink-0 text-[#00AA6C]" />
-                Admin
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#00AA6C]" />
+                {t("nav.admin", "Admin")}
               </Link>
             )}
           </nav>
@@ -379,18 +379,18 @@ export function Navbar() {
                       ? "/planner/dashboard"
                       : "/marketplace/bookings"
                   }
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-neutral-200 hover:bg-neutral-50 transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-neutral-200 hover:bg-neutral-50 transition-colors"
                 >
                   <img
                     src={user.profilePhoto || "/images/avatar-default.svg"}
                     alt={user.name}
-                    className="w-7 h-7 rounded-full object-cover border border-neutral-200"
+                    className="w-6 h-6 rounded-full object-cover border border-neutral-200"
                   />
-                  <div className="text-left leading-tight">
-                    <p className="text-xs font-bold text-black max-w-[120px] truncate">
+                  <div className="text-left leading-tight hidden xl:block">
+                    <p className="text-xs font-bold text-black max-w-[100px] truncate">
                       {user.name}
                     </p>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#00AA6C]">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-[#00AA6C]">
                       {user.role}
                     </p>
                   </div>
@@ -398,11 +398,11 @@ export function Navbar() {
 
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold text-neutral-700 hover:text-rose-700 hover:bg-rose-50 border border-neutral-200 transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold text-neutral-700 hover:text-rose-700 hover:bg-rose-50 border border-neutral-200 transition-colors whitespace-nowrap cursor-pointer"
                   title="Log out"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>Logout</span>
+                  <span className="hidden xl:inline">{t("nav.logout", "Logout")}</span>
                 </button>
               </div>
             ) : (

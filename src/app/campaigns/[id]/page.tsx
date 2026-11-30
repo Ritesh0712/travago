@@ -217,7 +217,7 @@ export default function CampaignDetailPage({
                   Shoot Dates:
                 </span>
                 <span className="font-bold text-black">
-                  {campaign.travelStartDate || "Flexible"} &rarr; {campaign.travelEndDate || "Ongoing"}
+                  {campaign.travelStartDate || "Flexible"} → {campaign.travelEndDate || "Ongoing"}
                 </span>
               </div>
               <div className="p-4 rounded-xl border border-neutral-200">
@@ -267,7 +267,7 @@ export default function CampaignDetailPage({
                 onClick={() => setIsApplyOpen(true)}
                 className="w-full py-3 rounded-full bg-black hover:bg-neutral-800 text-white font-extrabold text-sm transition-colors shadow-xs cursor-pointer"
               >
-                Submit Proposal Pitch &rarr;
+                Submit Proposal Pitch →
               </button>
             )}
 
@@ -354,7 +354,7 @@ export default function CampaignDetailPage({
                   disabled={submittingProposal}
                   className="w-1/2 py-2.5 rounded-full bg-black text-white font-extrabold hover:bg-neutral-800 transition-colors disabled:opacity-50"
                 >
-                  {submittingProposal ? "Submitting..." : "Send Proposal &rarr;"}
+                  {submittingProposal ? "Submitting..." : "Send Proposal →"}
                 </button>
               </div>
             </form>

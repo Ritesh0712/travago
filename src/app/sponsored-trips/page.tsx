@@ -83,7 +83,7 @@ export default function SponsoredTripsPage() {
               href="/campaigns"
               className="inline-block px-5 py-2.5 rounded-full bg-black text-white text-xs font-bold"
             >
-              Browse All Campaigns &rarr;
+              Browse All Campaigns →
             </Link>
           </div>
         ) : (
@@ -150,7 +150,7 @@ export default function SponsoredTripsPage() {
                     href={`/campaigns/${item.id}`}
                     className="px-5 py-2.5 rounded-full bg-neutral-900 group-hover:bg-[#00AA6C] text-white text-xs font-extrabold transition-all duration-300 btn-shimmer whitespace-nowrap group-hover:translate-x-0.5 shadow-2xs"
                   >
-                    View Details &rarr;
+                    View Details →
                   </Link>
                 </div>
               </article>

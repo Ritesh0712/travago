@@ -518,7 +518,7 @@ export default function PlannerDashboardPage() {
                   href="/join/planner"
                   className="px-6 py-3 rounded-full bg-[#006B43] hover:bg-[#004F32] text-white font-extrabold text-xs sm:text-sm transition-colors"
                 >
-                  Re-apply with Updated Documents &rarr;
+                  Re-apply with Updated Documents →
                 </Link>
               </div>
             </div>
@@ -563,7 +563,7 @@ export default function PlannerDashboardPage() {
               href="/join/planner"
               className="px-6 py-3 rounded-full bg-[#34E0A1] hover:bg-[#22CE8E] text-black font-extrabold text-sm transition-colors shadow-sm"
             >
-              Apply as Trip Planner &rarr;
+              Apply as Trip Planner →
             </Link>
             {!user ? (
               <Link

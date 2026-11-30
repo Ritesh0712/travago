@@ -153,10 +153,12 @@ function ShopContent() {
                 </div>
 
                 <div className="px-5 py-4 border-t border-neutral-100 flex items-center justify-between gap-3 bg-neutral-50/70 group-hover:bg-white transition-colors">
-                  <span className="text-xs font-bold text-[#00AA6C] flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#00AA6C]" />
-                    Verified Gear
-                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Approx. Price</span>
+                    <span className="text-sm sm:text-base font-black text-neutral-900 font-display">
+                      ₹{product.price ? product.price.toLocaleString("en-IN") : "Best Price"}
+                    </span>
+                  </div>
 
                   <a
                     href={product.affiliateLink}

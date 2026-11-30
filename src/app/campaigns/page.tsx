@@ -235,7 +235,7 @@ function CampaignsContent() {
                     href={`/campaigns/${camp.id}`}
                     className="px-6 py-2.5 rounded-full bg-neutral-900 group-hover:bg-[#00AA6C] text-white text-xs font-extrabold transition-all duration-300 shadow-xs btn-shimmer whitespace-nowrap group-hover:translate-x-0.5"
                   >
-                    View &amp; Apply &rarr;
+                    View &amp; Apply →
                   </Link>
                 </div>
               </article>
@@ -262,7 +262,7 @@ function CampaignsContent() {
               href="/business/register"
               className="px-6 py-3 rounded-full bg-[#00AA6C] hover:bg-[#008A57] text-white text-xs sm:text-sm font-extrabold transition-all shadow-md hover:scale-105"
             >
-              Post a Campaign &rarr;
+              Post a Campaign →
             </Link>
             <Link
               href="/sponsored-trips"

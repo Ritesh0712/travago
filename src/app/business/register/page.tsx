@@ -296,7 +296,7 @@ export default function BusinessRegisterPage() {
                 disabled={loading || !user}
                 className="w-full py-3.5 rounded-full bg-black hover:bg-neutral-800 text-white font-extrabold text-sm transition-all disabled:opacity-50 cursor-pointer shadow-sm hover:scale-[1.01]"
               >
-                {loading ? "Registering Brand..." : "Register Brand Profile &rarr;"}
+                {loading ? "Registering Brand..." : "Register Brand Profile →"}
               </button>
             </div>
           </form>

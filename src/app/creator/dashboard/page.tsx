@@ -121,7 +121,7 @@ export default function CreatorDashboardPage() {
             href="/creator/register"
             className="inline-block w-full py-3 rounded-full bg-black text-white text-xs font-extrabold hover:bg-neutral-800 transition-colors"
           >
-            Create Creator Profile &rarr;
+            Create Creator Profile →
           </Link>
         </div>
       </div>
@@ -248,7 +248,7 @@ export default function CreatorDashboardPage() {
               className="text-xs font-bold text-[#006B43] hover:underline flex items-center gap-1"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              Chat with Clients &rarr;
+              Chat with Clients →
             </Link>
           </div>
 

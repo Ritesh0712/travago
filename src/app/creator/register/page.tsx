@@ -359,7 +359,7 @@ export default function CreatorRegisterPage() {
               disabled={loading}
               className="w-full py-3.5 rounded-full bg-black hover:bg-neutral-800 text-white font-extrabold text-sm transition-colors shadow-md disabled:opacity-50 cursor-pointer"
             >
-              {loading ? "Publishing Creator Profile..." : "Publish Creator Profile &rarr;"}
+              {loading ? "Publishing Creator Profile..." : "Publish Creator Profile →"}
             </button>
           </form>
         </div>

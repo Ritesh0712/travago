@@ -353,7 +353,7 @@ function CreatorsMarketplaceContent() {
               href="/creator/register"
               className="px-6 py-3 rounded-full bg-[#00AA6C] hover:bg-[#008A57] text-white text-xs sm:text-sm font-extrabold transition-all shadow-md hover:scale-105"
             >
-              Join as Creator &rarr;
+              Join as Creator →
             </Link>
             <Link
               href="/business/register"

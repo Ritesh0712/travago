@@ -393,7 +393,7 @@ function TripCheckoutContent({ bookingId }: { bookingId: string }) {
               ) : (
                 <>
                   <ShieldCheck className="w-4 h-4 text-emerald-300" />
-                  Pay {formatCurrency(booking.totalAmount)} with Razorpay
+                  Pay {formatCurrency(currentPayableAmount)} with Razorpay
                 </>
               )}
             </button>

@@ -30,7 +30,7 @@ export const INDIA_TRAVEL_HUBS: IndiaHub[] = [
   {
     id: "ladakh",
     name: "Ladakh & Pangong",
-    state: "Ladakh",
+    state: "Ladakh (UT)",
     tagline: "Roof of the World • High Altitude Passes & Glacial Lakes",
     highlights: ["Khardung La (17,982 ft)", "Pangong Tso Blue Waters", "Nubra Sand Dunes"],
     x: 36,
@@ -314,7 +314,7 @@ export function IndiaMapExplorer({
                   onClick={() => onSelectState && onSelectState(activeHub.state)}
                   className="w-full py-3 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
                 >
-                  Explore {activeHub.state} ({target === "trips" ? "Tours" : "Creators"}) &rarr;
+                  Explore {activeHub.state.replace(" (UT)", "")} ({target === "trips" ? "Tours" : "Creators"}) →
                 </button>
               </div>
             </div>

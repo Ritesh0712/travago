@@ -244,7 +244,7 @@ export default function BusinessDashboardPage() {
             href="/business/register"
             className="inline-block w-full py-3 rounded-full bg-black text-white text-xs font-extrabold hover:bg-neutral-800 transition-colors"
           >
-            Register Brand Account &rarr;
+            Register Brand Account →
           </Link>
         </div>
       </div>
@@ -362,7 +362,7 @@ export default function BusinessDashboardPage() {
               className="text-xs font-bold text-[#006B43] hover:underline flex items-center gap-1 self-start sm:self-auto"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              Open Message Inbox &rarr;
+              Open Message Inbox →
             </Link>
           </div>
 
@@ -784,7 +784,7 @@ export default function BusinessDashboardPage() {
                   disabled={creatingCampaign}
                   className="px-6 py-2 rounded-full bg-[#006B43] hover:bg-[#004F32] text-white font-extrabold transition-colors disabled:opacity-50"
                 >
-                  {creatingCampaign ? "Publishing..." : "Publish Campaign &rarr;"}
+                  {creatingCampaign ? "Publishing..." : "Publish Campaign →"}
                 </button>
               </div>
             </form>

@@ -375,7 +375,7 @@ export default function CreatorDetailPage({
                 onClick={() => handleOpenBooking()}
                 className="px-6 py-3 rounded-full bg-black hover:bg-neutral-800 text-white font-extrabold text-xs sm:text-sm transition-colors shadow-xs cursor-pointer"
               >
-                Hire Creator &rarr;
+                Hire Creator →
               </button>
             </div>
           </div>
@@ -590,7 +590,7 @@ export default function CreatorDetailPage({
                         onClick={() => handleOpenBooking(svc)}
                         className="px-3.5 py-1.5 rounded-full bg-black hover:bg-[#00AA6C] text-white text-xs font-bold transition-colors cursor-pointer"
                       >
-                        Book Package &rarr;
+                        Book Package →
                       </button>
                     </div>
                   </div>
@@ -739,7 +739,7 @@ export default function CreatorDetailPage({
                   disabled={submittingBooking}
                   className="w-1/2 py-2.5 rounded-full bg-black text-white font-extrabold hover:bg-neutral-800 transition-colors disabled:opacity-50"
                 >
-                  {submittingBooking ? "Submitting..." : "Send Request &rarr;"}
+                  {submittingBooking ? "Submitting..." : "Send Request →"}
                 </button>
               </div>
             </form>

@@ -314,7 +314,7 @@ function TripsCatalogContent() {
                   <div className="space-y-2">
                     <p className="text-xs font-extrabold text-[#00AA6C] uppercase tracking-wider flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5" />
-                      {trip.originCity} &rarr; {trip.destination}
+                      {trip.originCity} → {trip.destination}
                     </p>
                     <h2 className="text-lg font-extrabold text-neutral-900 group-hover:text-[#00AA6C] transition-colors line-clamp-2">
                       {trip.title}
@@ -391,7 +391,7 @@ function TripsCatalogContent() {
               href="/join/planner"
               className="px-6 py-3 rounded-full bg-[#00AA6C] hover:bg-[#008A57] text-white text-xs sm:text-sm font-extrabold transition-all shadow-md hover:scale-105"
             >
-              List Your Trip &rarr;
+              List Your Trip →
             </Link>
             <Link
               href="/planner/dashboard"

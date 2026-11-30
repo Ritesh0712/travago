@@ -313,7 +313,7 @@ export default async function HomePage() {
                     <div className="p-4 sm:p-5 space-y-2.5">
                       <p className="text-[11px] sm:text-xs font-extrabold text-[#00AA6C] uppercase tracking-wider flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5" />
-                        {trip.originCity} &rarr; {trip.destination}
+                        {trip.originCity} → {trip.destination}
                       </p>
                       <h3 className="text-base sm:text-lg font-extrabold text-neutral-900 group-hover:text-[#00AA6C] transition-colors line-clamp-2">
                         {trip.title}
@@ -346,7 +346,7 @@ export default async function HomePage() {
                       </p>
                     </div>
                     <span className="px-4 py-1.5 rounded-full bg-neutral-900 group-hover:bg-[#00AA6C] text-white text-xs font-extrabold transition-all duration-300 whitespace-nowrap btn-shimmer group-hover:translate-x-0.5">
-                      View Plan &rarr;
+                      View Plan →
                     </span>
                   </div>
                 </Link>
@@ -469,7 +469,7 @@ export default async function HomePage() {
                     href={`/campaigns/${camp.id}`}
                     className="px-5 py-2.5 rounded-full bg-neutral-900 hover:bg-[#00AA6C] text-white text-xs font-extrabold transition-all duration-300 btn-shimmer hover:translate-x-0.5 shadow-2xs"
                   >
-                    Pitch Proposal &rarr;
+                    Pitch Proposal →
                   </Link>
                 </div>
               </div>
@@ -548,7 +548,7 @@ export default async function HomePage() {
                     Best: <strong className="text-black">{item.bestSeason}</strong>
                   </span>
                   <span className="font-bold text-[#006B43] group-hover:underline shrink-0 ml-1">
-                    View &rarr;
+                    View →
                   </span>
                 </div>
               </Link>
@@ -611,7 +611,7 @@ export default async function HomePage() {
               href="/creators"
               className="text-xs sm:text-sm font-bold text-[#006B43] hover:underline"
             >
-              Hire a verified creator &rarr;
+              Hire a verified creator →
             </Link>
           </div>
 
@@ -706,7 +706,7 @@ export default async function HomePage() {
                     rel="noopener noreferrer"
                     className="px-4 py-1.5 rounded-full bg-black hover:bg-[#34E0A1] text-white hover:text-black text-xs font-bold transition-colors"
                   >
-                    View Gear &rarr;
+                    View Gear →
                   </a>
                 </div>
               </div>
@@ -777,7 +777,7 @@ export default async function HomePage() {
                   href="/creator/register"
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#00AA6C] hover:bg-[#008A57] text-white text-xs font-extrabold shadow-sm hover:shadow transition-all group-hover:translate-x-0.5"
                 >
-                  Join as Creator &rarr;
+                  Join as Creator →
                 </Link>
               </div>
             </div>
@@ -827,7 +827,7 @@ export default async function HomePage() {
                   href="/business/register"
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-neutral-900 hover:bg-black text-white text-xs font-extrabold shadow-sm hover:shadow transition-all group-hover:translate-x-0.5"
                 >
-                  Register Brand &rarr;
+                  Register Brand →
                 </Link>
               </div>
             </div>
@@ -877,7 +877,7 @@ export default async function HomePage() {
                   href="/join/planner"
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm hover:shadow transition-all group-hover:translate-x-0.5"
                 >
-                  Apply as Planner &rarr;
+                  Apply as Planner →
                 </Link>
               </div>
             </div>

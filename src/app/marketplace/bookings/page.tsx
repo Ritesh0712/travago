@@ -189,7 +189,7 @@ export default function MarketplaceBookingsPage() {
               href="/creators"
               className="inline-block px-5 py-2 rounded-full bg-black text-white text-xs font-bold"
             >
-              Discover Creators &rarr;
+              Discover Creators →
             </Link>
           </div>
         ) : (
@@ -273,7 +273,7 @@ export default function MarketplaceBookingsPage() {
                         rel="noopener noreferrer"
                         className="text-purple-700 underline font-semibold mt-0.5 inline-block"
                       >
-                        {b.deliverablesUrl} &rarr;
+                        {b.deliverablesUrl} →
                       </a>
                     </div>
                     {b.status === "DeliverablesSubmitted" && (
@@ -282,7 +282,7 @@ export default function MarketplaceBookingsPage() {
                         onClick={() => handleApproveWork(b.id)}
                         className="px-4 py-2 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-extrabold transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
                       >
-                        Approve &amp; Release Payment &rarr;
+                        Approve &amp; Release Payment →
                       </button>
                     )}
                   </div>
@@ -305,7 +305,7 @@ export default function MarketplaceBookingsPage() {
                         className="px-4 py-1.5 rounded-full bg-black hover:bg-neutral-800 text-white text-xs font-extrabold transition-colors inline-flex items-center gap-1.5"
                       >
                         <CreditCard className="w-3.5 h-3.5 text-[#34E0A1]" />
-                        Pay via Travago Pay &rarr;
+                        Pay via Travago Pay →
                       </Link>
                     )}
 
@@ -316,7 +316,7 @@ export default function MarketplaceBookingsPage() {
                         className="px-4 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-[#006B43] text-xs font-extrabold transition-colors inline-flex items-center gap-1.5"
                       >
                         <CreditCard className="w-3.5 h-3.5 text-[#00AA6C]" />
-                        Tax Invoice &amp; Pass &rarr;
+                        Tax Invoice &amp; Pass →
                       </Link>
                     )}
                   </div>
@@ -402,7 +402,7 @@ export default function MarketplaceBookingsPage() {
                   disabled={submittingReview}
                   className="px-5 py-2 rounded-full bg-black hover:bg-neutral-800 text-white font-extrabold transition-colors disabled:opacity-50"
                 >
-                  {submittingReview ? "Submitting..." : "Submit Review &rarr;"}
+                  {submittingReview ? "Submitting..." : "Submit Review →"}
                 </button>
               </div>
             </form>

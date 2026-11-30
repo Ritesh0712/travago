@@ -106,7 +106,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
       {/* Action Bar (Hidden when printing) */}
       <div className="max-w-4xl mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
-          href={isTrip ? "/dashboard" : "/marketplace/bookings"}
+          href="/marketplace/bookings"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-neutral-200 text-xs font-bold text-neutral-700 hover:text-black hover:border-black transition-colors shadow-2xs"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -137,10 +137,10 @@ function TicketContent({ bookingId }: { bookingId: string }) {
               </span>
             </div>
             <p className="text-xs text-neutral-400">
-              Travago India Private Limited &bull; GSTIN: <strong>07AAACT1234F1Z5</strong>
+              Travago India Technologies Pvt. Ltd. &bull; GSTIN: <strong>27AABCT4920K1Z4</strong>
             </p>
             <p className="text-[11px] text-neutral-500">
-              HSN/SAC: {isTrip ? "998553 (Tour Packages)" : "998311 (Media & Creator Services)"} &bull; Reg: New Delhi, India
+              HSN/SAC: {isTrip ? "998553 (Tour Packages)" : "998311 (Media & Creator Services)"} &bull; Reg: Mumbai &amp; New Delhi, India
             </p>
           </div>
 
