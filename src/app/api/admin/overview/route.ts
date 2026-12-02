@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { parseGalleryImages, parseTripItinerary } from "@/lib/trips";
 import { getPlatformSettings } from "@/lib/platform-settings";
+import { getLiveTopDestinations } from "@/lib/top-destinations";
 
 export async function GET() {
   const auth = await requireAdmin();
@@ -129,10 +130,14 @@ export async function GET() {
     ).length;
 
     const totalGMV = tripRevenue + marketplaceRevenue;
-    const platformSettings = await getPlatformSettings();
+    const [platformSettings, topDestinationsData] = await Promise.all([
+      getPlatformSettings(),
+      getLiveTopDestinations(8),
+    ]);
 
     return NextResponse.json({
       platformSettings,
+      topDestinationsData,
       stats: {
         usersCount: users.length,
         creatorsCount: creators.length,

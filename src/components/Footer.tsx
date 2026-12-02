@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { TravagoLogo } from "./TravagoLogo";
 import { useLanguage } from "@/context/LanguageContext";
+import { trState } from "@/lib/translations";
+import { getStateDirectoryInfo, IndianStateInfo } from "@/lib/india-data";
 import {
   DEFAULT_PLATFORM_SETTINGS,
   PlatformSettings,
@@ -27,6 +29,11 @@ export function Footer() {
   const { language, t } = useLanguage();
   const [settings, setSettings] = useState<PlatformSettings>(
     DEFAULT_PLATFORM_SETTINGS
+  );
+  const [topDestinations, setTopDestinations] = useState<IndianStateInfo[]>(() =>
+    DEFAULT_PLATFORM_SETTINGS.topDestinations
+      .slice(0, 7)
+      .map((s) => getStateDirectoryInfo(s))
   );
 
   useEffect(() => {
@@ -39,14 +46,19 @@ export function Footer() {
           if (data.settings && isMounted) {
             setSettings((prev) => ({ ...prev, ...data.settings }));
           }
+          if (Array.isArray(data.topDestinations) && data.topDestinations.length > 0 && isMounted) {
+            setTopDestinations(data.topDestinations.slice(0, 7));
+          }
         }
       } catch {
         // use default fallback
       }
     }
     loadSettings();
+    window.addEventListener("travago-settings-updated", loadSettings);
     return () => {
       isMounted = false;
+      window.removeEventListener("travago-settings-updated", loadSettings);
     };
   }, []);
 
@@ -161,68 +173,31 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Destinations Column */}
+          {/* Destinations Column (Dynamic + Admin Managed) */}
           <div className="md:col-span-3 space-y-3.5">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#34E0A1]">
               {t("footer.topDest", "Top Destinations")}
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm text-neutral-400">
-              <li>
-                <Link
-                  href="/creators?state=Rajasthan"
-                  className="hover:text-white transition-colors"
-                >
-                  {language === "hi" ? "राजस्थान (जयपुर, उदयपुर, जोधपुर)" : "Rajasthan (Jaipur, Udaipur, Jodhpur)"}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/creators?state=Kerala"
-                  className="hover:text-white transition-colors"
-                >
-                  {language === "hi" ? "केरल (मुन्नार, अलेप्पी बैकवाटर्स)" : "Kerala (Munnar, Alleppey Backwaters)"}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/trips"
-                  className="hover:text-white transition-colors"
-                >
-                  {language === "hi" ? "उत्तराखंड (केदारनाथ व ऋषिकेश)" : "Uttarakhand (Kedarnath & Rishikesh)"}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/creators?state=Himachal%20Pradesh"
-                  className="hover:text-white transition-colors"
-                >
-                  {language === "hi" ? "हिमाचल प्रदेश (मनाली, स्पीति वैली)" : "Himachal Pradesh (Manali, Spiti Valley)"}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/creators?state=Ladakh%20(UT)"
-                  className="hover:text-white transition-colors"
-                >
-                  {language === "hi" ? "लद्दाख (लेह, नुब्रा वैली, पैंगोंग)" : "Ladakh (Leh, Nubra Valley, Pangong)"}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/creators?state=Goa"
-                  className="hover:text-white transition-colors"
-                >
-                  {language === "hi" ? "गोवा (पणजी, कोस्टल बीच शूट्स)" : "Goa (Panaji, Coastal Beach Shoots)"}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/creators?state=Jammu%20and%20Kashmir"
-                  className="hover:text-white transition-colors"
-                >
-                  {language === "hi" ? "कश्मीर (गुलमर्ग, डल झील, पहलगाम)" : "Kashmir (Gulmarg, Dal Lake, Pahalgam)"}
-                </Link>
-              </li>
+              {topDestinations.slice(0, 7).map((dest) => {
+                const topHubs = dest.hubs
+                  .split(",")
+                  .slice(0, 2)
+                  .map((h) => h.trim())
+                  .filter(Boolean)
+                  .join(", ");
+                return (
+                  <li key={dest.state}>
+                    <Link
+                      href={`/creators?state=${encodeURIComponent(dest.state)}`}
+                      className="hover:text-white transition-colors"
+                    >
+                      {trState(dest.state, language)}
+                      {topHubs ? ` (${topHubs})` : ""}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 

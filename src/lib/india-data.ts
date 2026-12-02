@@ -91,6 +91,150 @@ export const INDIAN_STATES_DIRECTORY: IndianStateInfo[] = [
   },
 ];
 
+export const EXTRA_STATES_METADATA: IndianStateInfo[] = [
+  {
+    state: "Himachal Pradesh",
+    region: "Himalayas",
+    hubs: "Manali, Shimla, Spiti Valley, Kasol, Dharamshala",
+    languages: "Hindi, Pahari, English",
+    bestSeason: "Mar – Jun, Oct – Feb",
+    highlight: "Alpine passes, Spiti 4x4 circuits, pine valleys & snow peaks",
+    image:
+      "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    state: "Meghalaya",
+    region: "Northeast India",
+    hubs: "Shillong, Cherrapunji, Dawki, Mawlynnong",
+    languages: "Khasi, English, Hindi",
+    bestSeason: "Oct – May",
+    highlight: "Living root bridges, crystal Umngot river & misty canyons",
+    image:
+      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    state: "Jammu & Kashmir (UT)",
+    region: "Himalayas (UT)",
+    hubs: "Srinagar, Gulmarg, Pahalgam, Sonamarg",
+    languages: "Kashmiri, Urdu, Hindi, English",
+    bestSeason: "Apr – Oct, Dec – Feb",
+    highlight: "Dal Lake shikaras, alpine meadows & snow gondola trails",
+    image:
+      "https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    state: "Karnataka",
+    region: "South India",
+    hubs: "Coorg, Hampi, Bengaluru, Gokarna, Chikmagalur",
+    languages: "Kannada, English, Hindi",
+    bestSeason: "Oct – Mar",
+    highlight: "UNESCO Hampi ruins, coffee estates & Arabian Sea beaches",
+    image:
+      "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    state: "Tamil Nadu",
+    region: "South India",
+    hubs: "Ooty, Kodaikanal, Madurai, Mahabalipuram, Pondicherry border",
+    languages: "Tamil, English, Hindi",
+    bestSeason: "Nov – Mar",
+    highlight: "Dravidian temple architecture, Nilgiri hills & coastal heritage",
+    image:
+      "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    state: "Sikkim",
+    region: "Northeast Himalayas",
+    hubs: "Gangtok, Lachung, Pelling, Nathula, Gurudongmar",
+    languages: "Nepali, Bhutia, Hindi, English",
+    bestSeason: "Mar – Jun, Oct – Dec",
+    highlight: "Kanchenjunga panoramas, glacial lakes & Buddhist monasteries",
+    image:
+      "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    state: "Andaman & Nicobar Islands (UT)",
+    region: "Islands (UT)",
+    hubs: "Port Blair, Havelock Island, Neil Island, Baratang",
+    languages: "Hindi, Bengali, Tamil, English",
+    bestSeason: "Nov – Apr",
+    highlight: "Turquoise coral reefs, Radhanagar beach & scuba diving",
+    image:
+      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    state: "Gujarat",
+    region: "West India",
+    hubs: "Kutch, Gir, Somnath, Dwarka, Ahmedabad",
+    languages: "Gujarati, Hindi, English",
+    bestSeason: "Nov – Feb",
+    highlight: "White Rann desert festival, Asiatic lions & coastal shrines",
+    image:
+      "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    state: "Madhya Pradesh",
+    region: "Central India",
+    hubs: "Khajuraho, Ujjain, Pachmarhi, Bandhavgarh, Indore",
+    languages: "Hindi, Bundeli, English",
+    bestSeason: "Oct – Mar",
+    highlight: "Tiger reserves, ancient Khajuraho temples & Mahakal trails",
+    image:
+      "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    state: "Delhi (NCT)",
+    region: "North India (NCT)",
+    hubs: "Old Delhi, Mehrauli, Humayun's Tomb, Connaught Place",
+    languages: "Hindi, English, Punjabi",
+    bestSeason: "Oct – Mar",
+    highlight: "Mughal monuments, heritage food walks & studio hubs",
+    image:
+      "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=800&q=80",
+  },
+];
+
+export function normalizeStateKey(stateName: string): string {
+  const cleaned = stateName.trim().toLowerCase().replace(/\s*\(ut\)|\s*\(nct\)/gi, "").trim();
+  if (cleaned === "jammu and kashmir" || cleaned === "jammu & kashmir" || cleaned === "kashmir") {
+    return "jammu & kashmir";
+  }
+  return cleaned;
+}
+
+export function canonicalizeIndianState(stateName: string): string {
+  const norm = normalizeStateKey(stateName);
+  const found = ALL_INDIAN_STATES_AND_UTS.find(
+    (s) => normalizeStateKey(s) === norm
+  );
+  return found || stateName.trim();
+}
+
+export function getStateDirectoryInfo(stateName: string): IndianStateInfo {
+  const norm = normalizeStateKey(stateName);
+  const allRich = [...INDIAN_STATES_DIRECTORY, ...EXTRA_STATES_METADATA];
+  const matched = allRich.find((item) => normalizeStateKey(item.state) === norm);
+  if (matched) {
+    return {
+      ...matched,
+      state: canonicalizeIndianState(matched.state),
+    };
+  }
+
+  const canonical = canonicalizeIndianState(stateName);
+  const cities = CITIES_BY_STATE[canonical] || [];
+  return {
+    state: canonical,
+    region: canonical.includes("(UT)") ? "Union Territory" : "India",
+    hubs: cities.slice(0, 4).join(", ") || canonical,
+    languages: "Hindi, Regional, English",
+    bestSeason: "Oct – Mar",
+    highlight: `Verified travel creators, curated trails & local shoots in ${canonical.replace(/\s*\(UT\)/i, "")}`,
+    image:
+      "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80",
+  };
+}
+
 /**
  * Complete list of all 28 States and 8 Union Territories in India (Total 36).
  */

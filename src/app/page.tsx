@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { parseTripItinerary } from "@/lib/trips";
 import { CreatorCardData } from "@/components/CreatorCard";
 import { HomeClient } from "@/components/HomeClient";
+import { getLiveTopDestinations } from "@/lib/top-destinations";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export default async function HomePage() {
     approvedTrips,
     approvedTripsCount,
     recentReviews,
+    topDestData,
   ] = await Promise.all([
     prisma.heroSlide.findMany({
       where: { isActive: true },
@@ -72,6 +74,7 @@ export default async function HomePage() {
       },
       orderBy: { createdAt: "desc" },
     }),
+    getLiveTopDestinations(8),
   ]);
 
   const featuredCreators: CreatorCardData[] = rawCreators.map((c) => ({
@@ -171,6 +174,8 @@ export default async function HomePage() {
       featuredCreators={featuredCreators}
       totalCreatorsCount={allCreatorsCount.length}
       stateCreatorCounts={stateCreatorCounts}
+      topDestinations={topDestData.topDestinations}
+      topDestinationsMode={topDestData.mode}
       featuredCampaigns={mappedCampaigns}
       recentReviews={mappedReviews}
       featuredProducts={mappedProducts}

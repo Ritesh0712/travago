@@ -39,9 +39,22 @@ export async function updatePlatformSettings(
   updates: Partial<PlatformSettings>
 ): Promise<PlatformSettings> {
   const current = await getPlatformSettings();
+  const nextMode =
+    updates.topDestinationsMode === "manual" || updates.topDestinationsMode === "auto"
+      ? updates.topDestinationsMode
+      : current.topDestinationsMode;
+  const nextTopDestinations = Array.isArray(updates.topDestinations)
+    ? updates.topDestinations
+        .map((s) => String(s).trim())
+        .filter(Boolean)
+        .slice(0, 12)
+    : current.topDestinations;
+
   const updated: PlatformSettings = {
     ...current,
     ...updates,
+    topDestinationsMode: nextMode,
+    topDestinations: nextTopDestinations,
     creatorEarningsRate:
       updates.commissionRate !== undefined
         ? Math.max(0, 100 - Number(updates.commissionRate))

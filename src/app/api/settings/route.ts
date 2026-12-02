@@ -1,14 +1,24 @@
 import { NextResponse } from "next/server";
 import { getPlatformSettings } from "@/lib/platform-settings";
+import { getLiveTopDestinations } from "@/lib/top-destinations";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const settings = await getPlatformSettings();
+    const [settings, destData] = await Promise.all([
+      getPlatformSettings(),
+      getLiveTopDestinations(8),
+    ]);
     return NextResponse.json(
-      { settings },
+      {
+        settings,
+        topDestinations: destData.topDestinations,
+        topDestinationsMode: destData.mode,
+      },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=5, stale-while-revalidate=15",
+          "Cache-Control": "no-store",
         },
       }
     );

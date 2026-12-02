@@ -110,7 +110,35 @@ interface AdminOverviewData {
     whatsappUrl?: string;
     copyrightText?: string;
     currency: string;
+    topDestinationsMode?: "auto" | "manual";
+    topDestinations?: string[];
     updatedAt?: string;
+  };
+  topDestinationsData?: {
+    mode: "auto" | "manual";
+    manualStates: string[];
+    topDestinations: Array<{
+      state: string;
+      canonicalState: string;
+      region: string;
+      hubs: string;
+      creatorsCount: number;
+      tripsCount: number;
+      bookingsCount: number;
+      campaignsCount: number;
+      score: number;
+    }>;
+    allStateStats: Array<{
+      state: string;
+      canonicalState: string;
+      region: string;
+      hubs: string;
+      creatorsCount: number;
+      tripsCount: number;
+      bookingsCount: number;
+      campaignsCount: number;
+      score: number;
+    }>;
   };
   users: Array<{
     id: string;
@@ -355,6 +383,11 @@ export default function AdminConsolePage() {
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
+  // Top Destinations Admin control states
+  const [destMode, setDestMode] = useState<"auto" | "manual">("auto");
+  const [selectedDestinations, setSelectedDestinations] = useState<string[]>([]);
+  const [savingDestinations, setSavingDestinations] = useState(false);
+
   // Admin Login state for non-admin view
   const [adminEmail, setAdminEmail] = useState("admin@travago.in");
   const [adminPassword, setAdminPassword] = useState("admin123");
@@ -386,6 +419,14 @@ export default function AdminConsolePage() {
       if (res.ok) {
         const json = await res.json();
         setData(json);
+        setDestMode(
+          json.platformSettings?.topDestinationsMode === "manual" ? "manual" : "auto"
+        );
+        setSelectedDestinations(
+          Array.isArray(json.platformSettings?.topDestinations)
+            ? json.platformSettings.topDestinations
+            : json.topDestinationsData?.manualStates || []
+        );
       }
     } catch (err) {
       console.error("Failed to load admin overview:", err);
@@ -971,6 +1012,7 @@ export default function AdminConsolePage() {
       if (res.ok) {
         showToast("Platform parameters and settings updated!");
         setModalType(null);
+        window.dispatchEvent(new Event("travago-settings-updated"));
         await loadOverview();
       } else {
         setFormError(resJson.error || "Failed to update platform settings.");
@@ -980,6 +1022,61 @@ export default function AdminConsolePage() {
     } finally {
       setFormSubmitting(false);
     }
+  };
+
+  const handleSaveTopDestinations = async () => {
+    setSavingDestinations(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topDestinationsMode: destMode,
+          topDestinations: selectedDestinations,
+        }),
+      });
+      if (res.ok) {
+        showToast(
+          isHi
+            ? "टॉप डेस्टिनेशंस सेटिंग सेव हो गई!"
+            : "Top Destinations saved for Homepage & Footer!"
+        );
+        window.dispatchEvent(new Event("travago-settings-updated"));
+        await loadOverview();
+      } else {
+        const err = await res.json();
+        showToast(err.error || "Failed to update Top Destinations.");
+      }
+    } catch {
+      showToast("Network error while saving Top Destinations.");
+    } finally {
+      setSavingDestinations(false);
+    }
+  };
+
+  const toggleAdminDestination = (stateName: string) => {
+    setSelectedDestinations((prev) => {
+      if (prev.includes(stateName)) {
+        return prev.filter((s) => s !== stateName);
+      }
+      if (prev.length >= 10) {
+        showToast("You can select up to 10 Top Destinations.");
+        return prev;
+      }
+      return [...prev, stateName];
+    });
+  };
+
+  const moveAdminDestination = (index: number, direction: -1 | 1) => {
+    setSelectedDestinations((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const copy = [...prev];
+      const temp = copy[index];
+      copy[index] = copy[target];
+      copy[target] = temp;
+      return copy;
+    });
   };
 
   // ==========================================
@@ -3351,6 +3448,216 @@ export default function AdminConsolePage() {
                       <p className="font-bold text-neutral-900">{settings.copyrightText || "Travago India Technologies Pvt. Ltd. All rights reserved."}</p>
                     </div>
                   </div>
+                </div>
+              </div>
+
+              {/* Top Destinations Management Card (Dynamic + Admin Override) */}
+              <div className="bg-white rounded-3xl border border-neutral-200/80 p-6 shadow-xs space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-100 pb-4">
+                  <div>
+                    <h3 className="text-base font-extrabold text-black font-display flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-[#00AA6C]" />
+                      {isHi ? "टॉप डेस्टिनेशंस नियंत्रण (होमपेज और फ़ुटर)" : "Top Destinations Control (Homepage & Footer)"}
+                    </h3>
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      {isHi
+                        ? "ऑटो (लाइव डेटा के अनुसार) चुनें या एडमिन पैनल से मैन्युअल रूप से राज्य चुनें।"
+                        : "Switch between Auto (live creator, trip & booking score) or Manual Admin Selection."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSaveTopDestinations}
+                    disabled={savingDestinations}
+                    className="px-4 py-2.5 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50 self-start sm:self-auto"
+                  >
+                    {savingDestinations ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        {isHi ? "सेव हो रहा है..." : "Saving..."}
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        {isHi ? "डेस्टिनेशंस सेव करें" : "Save Top Destinations"}
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Mode Switcher */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setDestMode("auto")}
+                    className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                      destMode === "auto"
+                        ? "border-[#00AA6C] bg-[#EAFBF4]/70"
+                        : "border-neutral-200 bg-neutral-50/70 hover:border-neutral-300"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-extrabold text-sm text-neutral-900 flex items-center gap-1.5">
+                        <TrendingUp className="w-4 h-4 text-[#00AA6C]" />
+                        {isHi ? "डायनामिक / ऑटो रैंकिंग" : "Auto / Dynamic Ranking"}
+                      </span>
+                      {destMode === "auto" && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#00AA6C] text-white text-[10px] font-bold">
+                          Active
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-neutral-600 mt-1">
+                      {isHi
+                        ? "लाइव क्रिएटर्स, अप्रूव्ड ट्रिप्स, बुकिंग और कैंपेन के आधार पर अपने आप रैंक होता है।"
+                        : "Automatically ranks states using live Creators, Trips, Bookings & Campaigns."}
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDestMode("manual")}
+                    className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                      destMode === "manual"
+                        ? "border-[#00AA6C] bg-[#EAFBF4]/70"
+                        : "border-neutral-200 bg-neutral-50/70 hover:border-neutral-300"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-extrabold text-sm text-neutral-900 flex items-center gap-1.5">
+                        <Sliders className="w-4 h-4 text-[#00AA6C]" />
+                        {isHi ? "एडमिन द्वारा चयनित (मैन्युअल)" : "Admin Selected (Manual Order)"}
+                      </span>
+                      {destMode === "manual" && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#00AA6C] text-white text-[10px] font-bold">
+                          Active
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-neutral-600 mt-1">
+                      {isHi
+                        ? "होमपेज (8 कार्ड्स) और फ़ुटर (7 लिंक्स) के लिए खुद राज्य चुनें व क्रम तय करें।"
+                        : "Pick & reorder your exact states/UTs for Homepage (top 8) & Footer (top 7)."}
+                    </p>
+                  </button>
+                </div>
+
+                {/* Live Active Preview */}
+                <div className="space-y-2">
+                  <p className="text-xs font-extrabold text-neutral-700 uppercase tracking-wider">
+                    {destMode === "auto"
+                      ? isHi
+                        ? "वर्तमान लाइव रैंकिंग (ऑटो)"
+                        : "Currently Live Top 8 Destinations (Dynamic Score)"
+                      : isHi
+                      ? `चयनित क्रम (${selectedDestinations.length}/10)`
+                      : `Selected Custom Order (${selectedDestinations.length}/10)`}
+                  </p>
+
+                  {destMode === "auto" ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                      {(data.topDestinationsData?.topDestinations || []).map((st, idx) => (
+                        <div
+                          key={st.canonicalState}
+                          className="p-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-extrabold text-neutral-900 truncate">
+                              #{idx + 1} {st.canonicalState}
+                            </p>
+                            <p className="text-[11px] text-neutral-500 mt-0.5">
+                              {st.creatorsCount} Creators · {st.tripsCount} Trips
+                            </p>
+                          </div>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
+                            Score {st.score}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {/* Ordered Selected Chips */}
+                      {selectedDestinations.length === 0 ? (
+                        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 p-3 rounded-xl font-semibold">
+                          No states selected yet. Click states below to add them to Top Destinations (or keep Auto mode).
+                        </p>
+                      ) : (
+                        <div className="flex flex-wrap gap-2">
+                          {selectedDestinations.map((stateName, idx) => (
+                            <div
+                              key={stateName}
+                              className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-xl bg-[#EAFBF4] border border-[#00AA6C]/40 text-xs font-bold text-[#004F32]"
+                            >
+                              <span>#{idx + 1} {stateName}</span>
+                              <button
+                                type="button"
+                                onClick={() => moveAdminDestination(idx, -1)}
+                                disabled={idx === 0}
+                                className="p-0.5 rounded hover:bg-white/80 disabled:opacity-30 cursor-pointer"
+                                title="Move Up"
+                              >
+                                <ChevronUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moveAdminDestination(idx, 1)}
+                                disabled={idx === selectedDestinations.length - 1}
+                                className="p-0.5 rounded hover:bg-white/80 disabled:opacity-30 cursor-pointer"
+                                title="Move Down"
+                              >
+                                <ChevronDown className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => toggleAdminDestination(stateName)}
+                                className="p-0.5 rounded hover:bg-rose-100 text-rose-600 cursor-pointer"
+                                title="Remove"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* All 36 States Picker with Live Counts */}
+                      <div>
+                        <p className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-2">
+                          Click any State / UT below to add or remove:
+                        </p>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1">
+                          {(data.topDestinationsData?.allStateStats || []).map((st) => {
+                            const isPicked = selectedDestinations.includes(st.canonicalState);
+                            return (
+                              <button
+                                key={st.canonicalState}
+                                type="button"
+                                onClick={() => toggleAdminDestination(st.canonicalState)}
+                                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 text-xs ${
+                                  isPicked
+                                    ? "border-[#00AA6C] bg-[#EAFBF4] text-[#004F32] font-bold"
+                                    : "border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800"
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <p className="truncate font-semibold">{st.canonicalState}</p>
+                                  <p className="text-[10px] text-neutral-500">
+                                    {st.creatorsCount}C · {st.tripsCount}T
+                                  </p>
+                                </div>
+                                {isPicked ? (
+                                  <Check className="w-3.5 h-3.5 text-[#00AA6C] shrink-0" />
+                                ) : (
+                                  <Plus className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

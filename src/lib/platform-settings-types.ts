@@ -20,6 +20,8 @@ export interface PlatformSettings {
   whatsappUrl: string;
   copyrightText: string;
   currency: string;
+  topDestinationsMode: "auto" | "manual";
+  topDestinations: string[];
   updatedAt?: string;
 }
 
@@ -46,5 +48,16 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   whatsappUrl: "https://wa.me/912248903100",
   copyrightText: "Travago India Technologies Pvt. Ltd. All rights reserved.",
   currency: "INR (₹)",
+  topDestinationsMode: "auto",
+  topDestinations: [
+    "Rajasthan",
+    "Kerala",
+    "Uttarakhand",
+    "Ladakh (UT)",
+    "Himachal Pradesh",
+    "Goa",
+    "Meghalaya",
+    "Uttar Pradesh",
+  ],
   updatedAt: new Date().toISOString(),
 };

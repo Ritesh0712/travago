@@ -19,6 +19,7 @@ import {
   INDIAN_LANGUAGES_LIST,
   INDIAN_STATES_DIRECTORY,
 } from "@/lib/india-data";
+import type { TopDestinationCard } from "@/lib/top-destinations";
 import { CreatorCard, CreatorCardData } from "@/components/CreatorCard";
 import { StarRatingDisplay } from "@/components/StarRating";
 import { TripadvisorHeroSearch } from "@/components/TripadvisorHeroSearch";
@@ -79,6 +80,8 @@ interface HomeClientProps {
   featuredCreators: CreatorCardData[];
   totalCreatorsCount: number;
   stateCreatorCounts: Record<string, number>;
+  topDestinations?: TopDestinationCard[];
+  topDestinationsMode?: "auto" | "manual";
   featuredCampaigns: HomeCampaignCard[];
   recentReviews: HomeReviewCard[];
   featuredProducts: HomeProductCard[];
@@ -91,6 +94,7 @@ export function HomeClient({
   featuredCreators,
   totalCreatorsCount,
   stateCreatorCounts,
+  topDestinations,
   featuredCampaigns,
   recentReviews,
   featuredProducts,
@@ -473,11 +477,18 @@ export function HomeClient({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 items-stretch">
-          {INDIAN_STATES_DIRECTORY.map((item) => {
-            const count =
-              stateCreatorCounts[item.state] ||
-              stateCreatorCounts[`${item.state} (UT)`] ||
-              0;
+          {(topDestinations && topDestinations.length > 0
+            ? topDestinations
+            : INDIAN_STATES_DIRECTORY
+          ).map((item) => {
+            const liveCount =
+              "creatorsCount" in item
+                ? Number(item.creatorsCount)
+                : stateCreatorCounts[item.state] ||
+                  stateCreatorCounts[`${item.state} (UT)`] ||
+                  0;
+            const tripsCount =
+              "tripsCount" in item ? Number(item.tripsCount) : 0;
             return (
               <Link
                 key={item.state}
@@ -495,17 +506,22 @@ export function HomeClient({
                     <span className="absolute top-2 left-2 sm:top-3 sm:left-3 px-2 py-0.5 rounded-full bg-white/95 text-black text-[10px] sm:text-[11px] font-bold">
                       {item.region}
                     </span>
-                    <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 flex items-end justify-between text-white">
+                    <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 flex items-end justify-between text-white gap-2">
                       <h3 className="text-sm sm:text-lg font-extrabold leading-tight">
                         {trState(item.state, language)}
                       </h3>
-                      <span className="text-[10px] sm:text-xs font-bold text-[#34E0A1] shrink-0">
-                        {count}{" "}
+                      <span className="text-[10px] sm:text-xs font-bold text-[#34E0A1] shrink-0 text-right">
+                        {liveCount}{" "}
                         {isHi
                           ? "क्रिएटर्स"
-                          : count === 1
+                          : liveCount === 1
                           ? "Creator"
                           : "Creators"}
+                        {tripsCount > 0 && (
+                          <span className="block text-[9px] text-white/85 font-semibold">
+                            {tripsCount} {isHi ? "टूर" : tripsCount === 1 ? "Trip" : "Trips"}
+                          </span>
+                        )}
                       </span>
                     </div>
                   </div>
