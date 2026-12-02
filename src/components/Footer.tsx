@@ -117,7 +117,7 @@ export function Footer() {
 
             <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-sm">
               {language === "hi"
-                ? "भारत का प्रमुख ट्रैवल क्रिएटर मार्केटप्लेस और सत्यापित बहु-दिवसीय यात्रा प्लेटफॉर्म। सभी 36 राज्यों और केंद्रशासित प्रदेशों में फोटोग्राफर्स, ड्रोन पायलट्स और टूर पैकेज बुक करें।"
+                ? settings.footerDescriptionHi || DEFAULT_PLATFORM_SETTINGS.footerDescriptionHi
                 : settings.footerDescription || DEFAULT_PLATFORM_SETTINGS.footerDescription}
             </p>
 

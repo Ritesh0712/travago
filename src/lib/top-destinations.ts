@@ -81,7 +81,7 @@ export async function getLiveTopDestinations(limit = 8): Promise<{
   }
 
   const buildCard = (stateName: string): TopDestinationCard => {
-    const info = getStateDirectoryInfo(stateName);
+    const info = getStateDirectoryInfo(stateName, settings.stateOverrides);
     const key = normalizeStateKey(info.state);
     const creatorsCount = creatorMap[key] || 0;
     const tripsCount = tripMap[key] || 0;

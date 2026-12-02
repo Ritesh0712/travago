@@ -26,6 +26,10 @@ import { formatCurrency } from "@/lib/slots";
 import { TravagoLogo } from "@/components/TravagoLogo";
 import { useLanguage } from "@/context/LanguageContext";
 import { trStatus } from "@/lib/translations";
+import {
+  DEFAULT_PLATFORM_SETTINGS,
+  PlatformSettings,
+} from "@/lib/platform-settings-types";
 
 function TicketContent({ bookingId }: { bookingId: string }) {
   const { language, t } = useLanguage();
@@ -34,31 +38,43 @@ function TicketContent({ bookingId }: { bookingId: string }) {
   const type = searchParams.get("type") || "trip"; // "trip" | "marketplace"
 
   const [booking, setBooking] = useState<any>(null);
+  const [settings, setSettings] = useState<PlatformSettings>(
+    DEFAULT_PLATFORM_SETTINGS
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const fetchBooking = async () => {
+    const fetchBookingAndSettings = async () => {
       setLoading(true);
       try {
         const endpoint =
           type === "marketplace"
             ? `/api/marketplace/bookings/${bookingId}`
             : `/api/trip-bookings/${bookingId}`;
-        const res = await fetch(endpoint);
+        const [res, settingsRes] = await Promise.all([
+          fetch(endpoint),
+          fetch("/api/settings", { cache: "no-store" }),
+        ]);
         const data = await res.json();
         if (!res.ok) {
           setError(data.error || "Booking details not found.");
           return;
         }
         setBooking(data.booking);
+        if (settingsRes.ok) {
+          const settingsJson = await settingsRes.json();
+          if (settingsJson.settings) {
+            setSettings((prev) => ({ ...prev, ...settingsJson.settings }));
+          }
+        }
       } catch {
         setError("Failed to load booking ticket.");
       } finally {
         setLoading(false);
       }
     };
-    fetchBooking();
+    fetchBookingAndSettings();
   }, [bookingId, type]);
 
   const handlePrint = () => {
@@ -100,7 +116,9 @@ function TicketContent({ bookingId }: { bookingId: string }) {
   const totalAmount = booking.totalAmount || 0;
   const discountAmount = booking.discountAmount || 0;
   const baseFare = totalAmount + discountAmount;
-  const gstRate = 5; // 5% GST for tour packages / 18% for creator services
+  const gstRate = isTrip
+    ? Number(settings.tripGstRate ?? 5)
+    : Number(settings.creatorGstRate ?? 18);
   const gstAmount = Math.round((totalAmount * gstRate) / (100 + gstRate));
   const netAmount = totalAmount - gstAmount;
   const txnRef = booking.paymentTxnRef || `TRV-TXN-${booking.id.slice(-8).toUpperCase()}`;
@@ -141,10 +159,10 @@ function TicketContent({ bookingId }: { bookingId: string }) {
               </span>
             </div>
             <p className="text-xs text-neutral-400">
-              Travago India Technologies Pvt. Ltd. &bull; GSTIN: <strong>27AABCT4920K1Z4</strong>
+              {settings.platformName} &bull; GSTIN: <strong>{settings.gstin}</strong>
             </p>
             <p className="text-[11px] text-neutral-500">
-              HSN/SAC: {isTrip ? (isHi ? "998553 (टूर पैकेज)" : "998553 (Tour Packages)") : (isHi ? "998311 (मीडिया व क्रिएटर सेवाएं)" : "998311 (Media & Creator Services)")} &bull; Reg: Mumbai &amp; New Delhi, India
+              HSN/SAC: {isTrip ? (isHi ? "998553 (टूर पैकेज)" : "998553 (Tour Packages)") : (isHi ? "998311 (मीडिया व क्रिएटर सेवाएं)" : "998311 (Media & Creator Services)")} &bull; {settings.headquarters}
             </p>
           </div>
 
@@ -273,10 +291,10 @@ function TicketContent({ bookingId }: { bookingId: string }) {
             <p className="font-bold text-neutral-900 text-sm">
               {isTrip ? booking.trip?.planner?.name || "Travago Verified Organizer" : booking.creator?.displayName || "Verified Creator"}
             </p>
-            <p className="text-neutral-500 text-[11px] flex items-center gap-3">
-              <span>{isHi ? "आपातकालीन हेल्पलाइन: +91 98765 43210" : "Emergency Helpline: +91 98765 43210"}</span>
+            <p className="text-neutral-500 text-[11px] flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>{isHi ? `सहायता: ${settings.supportPhone}` : `Helpline: ${settings.supportPhone}`}</span>
               <span>&bull;</span>
-              <span>support@travago.in</span>
+              <span>{settings.supportEmail}</span>
             </p>
           </div>
         </div>
@@ -350,7 +368,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
 
               <tr className="border-t-2 border-neutral-900 text-sm">
                 <td className="py-3 font-extrabold text-neutral-900">
-                  {isHi ? "Razorpay / Travago Pay द्वारा कुल भुगतान" : "Total Paid via Razorpay / Travago Pay"}
+                  {isHi ? "Razorpay द्वारा कुल भुगतान" : "Total Paid via Razorpay"}
                 </td>
                 <td className="py-3 text-center font-mono">-</td>
                 <td className="py-3 text-right font-black text-neutral-900 text-base">

@@ -230,8 +230,11 @@ export function IndiaMapExplorer({
   const [liveStateStats, setLiveStateStats] = useState<
     Record<string, { creatorsCount: number; tripsCount: number }>
   >({});
+  const [stateOverrides, setStateOverrides] = useState<
+    Record<string, { image?: string; hubs?: string; highlight?: string; bestSeason?: string }>
+  >({});
 
-  // Load real live state creator & trip counts from backend
+  // Load real live state creator/trip counts and admin state overrides
   useEffect(() => {
     let active = true;
     const loadMapStats = async () => {
@@ -239,6 +242,9 @@ export function IndiaMapExplorer({
         const res = await fetch("/api/settings", { cache: "no-store" });
         if (!res.ok) return;
         const json = await res.json();
+        if (active && json.settings?.stateOverrides) {
+          setStateOverrides(json.settings.stateOverrides);
+        }
         if (active && Array.isArray(json.allStateStats)) {
           const mapStats: Record<string, { creatorsCount: number; tripsCount: number }> = {};
           for (const item of json.allStateStats) {
@@ -251,7 +257,7 @@ export function IndiaMapExplorer({
           setLiveStateStats(mapStats);
         }
       } catch {
-        // silent fail, keep zero fallback
+        // silent fail
       }
     };
     loadMapStats();
@@ -283,29 +289,40 @@ export function IndiaMapExplorer({
   const activePreview = useMemo(() => {
     const baseState = customSelectedState || activeHub.state;
     const liveCounts = liveStateStats[normalizeStateKey(baseState)];
+    const overrideInfo = getStateDirectoryInfo(baseState, stateOverrides);
+    const hasCustomOverride = Boolean(
+      stateOverrides &&
+        Object.keys(stateOverrides).some(
+          (k) => normalizeStateKey(k) === normalizeStateKey(baseState)
+        )
+    );
 
     if (customSelectedState) {
-      const info = getStateDirectoryInfo(customSelectedState);
       return {
-        state: info.state,
-        name: info.hubs.split(",").slice(0, 2).join(" & ") || info.state,
-        tagline: `${info.region} • ${info.highlight}`,
-        highlights: info.hubs
+        state: overrideInfo.state,
+        name: overrideInfo.hubs.split(",").slice(0, 2).join(" & ") || overrideInfo.state,
+        tagline: `${overrideInfo.region} • ${overrideInfo.highlight}`,
+        highlights: overrideInfo.hubs
           .split(",")
           .map((h) => h.trim())
           .filter(Boolean)
           .slice(0, 3),
-        coverImage: info.image,
+        coverImage: overrideInfo.image,
         tripsCount: liveCounts?.tripsCount ?? 0,
         creatorsCount: liveCounts?.creatorsCount ?? 0,
       };
     }
     return {
       ...activeHub,
+      coverImage: hasCustomOverride ? overrideInfo.image : activeHub.coverImage,
+      tagline: hasCustomOverride ? `${overrideInfo.region} • ${overrideInfo.highlight}` : activeHub.tagline,
+      highlights: hasCustomOverride
+        ? overrideInfo.hubs.split(",").map((h) => h.trim()).filter(Boolean).slice(0, 3)
+        : activeHub.highlights,
       tripsCount: liveCounts ? liveCounts.tripsCount : activeHub.tripsCount,
       creatorsCount: liveCounts ? liveCounts.creatorsCount : activeHub.creatorsCount,
     };
-  }, [customSelectedState, activeHub, liveStateStats]);
+  }, [customSelectedState, activeHub, liveStateStats, stateOverrides]);
 
   const activeNormalizedState = normalizeStateKey(
     selectedState && selectedState !== "All"

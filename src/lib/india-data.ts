@@ -210,29 +210,57 @@ export function canonicalizeIndianState(stateName: string): string {
   return found || stateName.trim();
 }
 
-export function getStateDirectoryInfo(stateName: string): IndianStateInfo {
+export interface StateOverride {
+  image?: string;
+  hubs?: string;
+  highlight?: string;
+  bestSeason?: string;
+}
+
+export function getStateDirectoryInfo(
+  stateName: string,
+  stateOverrides?: Record<string, StateOverride>
+): IndianStateInfo {
   const norm = normalizeStateKey(stateName);
+  const canonical = canonicalizeIndianState(stateName);
   const allRich = [...INDIAN_STATES_DIRECTORY, ...EXTRA_STATES_METADATA];
   const matched = allRich.find((item) => normalizeStateKey(item.state) === norm);
-  if (matched) {
-    return {
-      ...matched,
-      state: canonicalizeIndianState(matched.state),
-    };
+
+  const base: IndianStateInfo = matched
+    ? {
+        ...matched,
+        state: canonicalizeIndianState(matched.state),
+      }
+    : {
+        state: canonical,
+        region: canonical.includes("(UT)") ? "Union Territory" : "India",
+        hubs: (CITIES_BY_STATE[canonical] || []).slice(0, 4).join(", ") || canonical,
+        languages: "Hindi, Regional, English",
+        bestSeason: "Oct – Mar",
+        highlight: `Verified travel creators, curated trails & local shoots in ${canonical.replace(/\s*\(UT\)/i, "")}`,
+        image:
+          "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80",
+      };
+
+  if (stateOverrides) {
+    const override =
+      stateOverrides[base.state] ||
+      stateOverrides[stateName] ||
+      Object.entries(stateOverrides).find(
+        ([k]) => normalizeStateKey(k) === norm
+      )?.[1];
+    if (override) {
+      return {
+        ...base,
+        image: override.image?.trim() || base.image,
+        hubs: override.hubs?.trim() || base.hubs,
+        highlight: override.highlight?.trim() || base.highlight,
+        bestSeason: override.bestSeason?.trim() || base.bestSeason,
+      };
+    }
   }
 
-  const canonical = canonicalizeIndianState(stateName);
-  const cities = CITIES_BY_STATE[canonical] || [];
-  return {
-    state: canonical,
-    region: canonical.includes("(UT)") ? "Union Territory" : "India",
-    hubs: cities.slice(0, 4).join(", ") || canonical,
-    languages: "Hindi, Regional, English",
-    bestSeason: "Oct – Mar",
-    highlight: `Verified travel creators, curated trails & local shoots in ${canonical.replace(/\s*\(UT\)/i, "")}`,
-    image:
-      "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80",
-  };
+  return base;
 }
 
 /**

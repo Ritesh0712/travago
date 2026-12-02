@@ -50,11 +50,37 @@ export async function updatePlatformSettings(
         .slice(0, 12)
     : current.topDestinations;
 
+  const nextTrendingItems = Array.isArray(updates.trendingSearchItems)
+    ? updates.trendingSearchItems
+        .filter((item) => item && item.name && item.href)
+        .map((item) => ({
+          name: String(item.name).trim(),
+          type: String(item.type || "Highlight").trim(),
+          href: String(item.href).trim(),
+        }))
+        .slice(0, 12)
+    : current.trendingSearchItems;
+
+  const nextStateOverrides =
+    updates.stateOverrides && typeof updates.stateOverrides === "object"
+      ? updates.stateOverrides
+      : current.stateOverrides;
+
   const updated: PlatformSettings = {
     ...current,
     ...updates,
     topDestinationsMode: nextMode,
     topDestinations: nextTopDestinations,
+    trendingSearchItems: nextTrendingItems,
+    stateOverrides: nextStateOverrides,
+    tripGstRate:
+      updates.tripGstRate !== undefined
+        ? Math.max(0, Math.min(28, Number(updates.tripGstRate)))
+        : current.tripGstRate,
+    creatorGstRate:
+      updates.creatorGstRate !== undefined
+        ? Math.max(0, Math.min(28, Number(updates.creatorGstRate)))
+        : current.creatorGstRate,
     creatorEarningsRate:
       updates.commissionRate !== undefined
         ? Math.max(0, 100 - Number(updates.commissionRate))

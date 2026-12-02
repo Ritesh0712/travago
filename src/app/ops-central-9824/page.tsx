@@ -102,6 +102,7 @@ interface AdminOverviewData {
     emergencyHelpline: string;
     railwayHelpline?: string;
     footerDescription?: string;
+    footerDescriptionHi?: string;
     instagramUrl?: string;
     youtubeUrl?: string;
     twitterUrl?: string;
@@ -110,8 +111,15 @@ interface AdminOverviewData {
     whatsappUrl?: string;
     copyrightText?: string;
     currency: string;
+    tripGstRate?: number;
+    creatorGstRate?: number;
     topDestinationsMode?: "auto" | "manual";
     topDestinations?: string[];
+    trendingSearchItems?: Array<{ name: string; type: string; href: string }>;
+    stateOverrides?: Record<
+      string,
+      { image?: string; hubs?: string; highlight?: string; bestSeason?: string }
+    >;
     updatedAt?: string;
   };
   topDestinationsData?: {
@@ -388,6 +396,19 @@ export default function AdminConsolePage() {
   const [selectedDestinations, setSelectedDestinations] = useState<string[]>([]);
   const [savingDestinations, setSavingDestinations] = useState(false);
 
+  // Trending Navbar Search Shortcuts & State Media Overrides
+  const [trendingNavItems, setTrendingNavItems] = useState<
+    Array<{ name: string; type: string; href: string }>
+  >([]);
+  const [savingTrending, setSavingTrending] = useState(false);
+
+  const [editStateName, setEditStateName] = useState<string>("Rajasthan");
+  const [stateEditImage, setStateEditImage] = useState("");
+  const [stateEditHubs, setStateEditHubs] = useState("");
+  const [stateEditHighlight, setStateEditHighlight] = useState("");
+  const [stateEditSeason, setStateEditSeason] = useState("");
+  const [savingStateCard, setSavingStateCard] = useState(false);
+
   // Admin Login state for non-admin view (clean blank inputs for production)
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
@@ -427,6 +448,21 @@ export default function AdminConsolePage() {
             ? json.platformSettings.topDestinations
             : json.topDestinationsData?.manualStates || []
         );
+        setTrendingNavItems(
+          Array.isArray(json.platformSettings?.trendingSearchItems)
+            ? json.platformSettings.trendingSearchItems
+            : []
+        );
+        const allStats = json.topDestinationsData?.allStateStats || [];
+        const initialSt =
+          allStats.find((s: any) => s.canonicalState === editStateName) || allStats[0];
+        if (initialSt) {
+          setEditStateName(initialSt.canonicalState);
+          setStateEditImage(initialSt.image || "");
+          setStateEditHubs(initialSt.hubs || "");
+          setStateEditHighlight(initialSt.highlight || "");
+          setStateEditSeason(initialSt.bestSeason || "");
+        }
       }
     } catch (err) {
       console.error("Failed to load admin overview:", err);
@@ -958,6 +994,8 @@ export default function AdminConsolePage() {
     const formData = new FormData(e.currentTarget);
     const payload = {
       commissionRate: Number(formData.get("commissionRate")),
+      tripGstRate: Number(formData.get("tripGstRate")),
+      creatorGstRate: Number(formData.get("creatorGstRate")),
       escrowWindowHours: Number(formData.get("escrowWindowHours")),
       paymentGatewayProvider: formData.get("paymentGatewayProvider"),
       platformName: formData.get("platformName"),
@@ -969,6 +1007,7 @@ export default function AdminConsolePage() {
       emergencyHelpline: formData.get("emergencyHelpline"),
       railwayHelpline: formData.get("railwayHelpline"),
       footerDescription: formData.get("footerDescription"),
+      footerDescriptionHi: formData.get("footerDescriptionHi"),
       instagramUrl: formData.get("instagramUrl"),
       youtubeUrl: formData.get("youtubeUrl"),
       twitterUrl: formData.get("twitterUrl"),
@@ -1027,6 +1066,86 @@ export default function AdminConsolePage() {
       showToast("Network error while saving Top Destinations.");
     } finally {
       setSavingDestinations(false);
+    }
+  };
+
+  const handleSaveTrendingShortcuts = async () => {
+    setSavingTrending(true);
+    try {
+      const cleaned = trendingNavItems
+        .filter((i) => i.name.trim() && i.href.trim())
+        .map((i) => ({
+          name: i.name.trim(),
+          type: i.type.trim() || "Destination",
+          href: i.href.trim(),
+        }));
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trendingSearchItems: cleaned }),
+      });
+      if (res.ok) {
+        showToast("Navbar Trending Search shortcuts saved!");
+        window.dispatchEvent(new Event("travago-settings-updated"));
+        await loadOverview();
+      } else {
+        showToast("Failed to save trending shortcuts.");
+      }
+    } catch {
+      showToast("Error saving trending shortcuts.");
+    } finally {
+      setSavingTrending(false);
+    }
+  };
+
+  const handleSelectEditState = (stateKey: string) => {
+    setEditStateName(stateKey);
+    const found = data?.topDestinationsData?.allStateStats?.find(
+      (s: any) => s.canonicalState === stateKey
+    ) as any;
+    if (found) {
+      setStateEditImage(found.image || "");
+      setStateEditHubs(found.hubs || "");
+      setStateEditHighlight(found.highlight || "");
+      setStateEditSeason(found.bestSeason || "");
+    }
+  };
+
+  const handleSaveStateOverride = async (resetToDefault = false) => {
+    if (!editStateName) return;
+    setSavingStateCard(true);
+    try {
+      const existingOverrides = { ...(data?.platformSettings?.stateOverrides || {}) };
+      if (resetToDefault) {
+        delete existingOverrides[editStateName];
+      } else {
+        existingOverrides[editStateName] = {
+          image: stateEditImage.trim(),
+          hubs: stateEditHubs.trim(),
+          highlight: stateEditHighlight.trim(),
+          bestSeason: stateEditSeason.trim(),
+        };
+      }
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stateOverrides: existingOverrides }),
+      });
+      if (res.ok) {
+        showToast(
+          resetToDefault
+            ? `${editStateName} restored to default!`
+            : `${editStateName} card updated for Homepage, Footer & Map!`
+        );
+        window.dispatchEvent(new Event("travago-settings-updated"));
+        await loadOverview();
+      } else {
+        showToast("Failed to update state destination card.");
+      }
+    } catch {
+      showToast("Error updating state destination card.");
+    } finally {
+      setSavingStateCard(false);
     }
   };
 
@@ -1259,7 +1378,7 @@ export default function AdminConsolePage() {
         </div>
 
         <p className="text-[11px] text-neutral-600 mt-6 text-center">
-          Travago India Technologies Pvt Ltd • Authorized Access Only (Internal ID 1363/2025)
+          Travago India Technologies Pvt Ltd • Authorized Personnel Only
         </p>
       </div>
     );
@@ -1467,7 +1586,7 @@ export default function AdminConsolePage() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#004F32] flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5 text-[#00AA6C]" /> {isHi ? "प्लेटफॉर्म (10%)" : "Platform (10%)"}
+                <TrendingUp className="w-3.5 h-3.5 text-[#00AA6C]" /> {isHi ? `प्लेटफॉर्म (${data.platformSettings?.commissionRate ?? 10}%)` : `Platform (${data.platformSettings?.commissionRate ?? 10}%)`}
               </span>
               <ArrowUpRight className="w-3.5 h-3.5 text-[#00AA6C]/40 group-hover:text-[#00AA6C] transition-colors" />
             </div>
@@ -2422,7 +2541,7 @@ export default function AdminConsolePage() {
                       <th className="py-3 px-4">Client</th>
                       <th className="py-3 px-4">Creator</th>
                       <th className="py-3 px-4">Total Amount</th>
-                      <th className="py-3 px-4">10% Platform Fee</th>
+                      <th className="py-3 px-4">{data.platformSettings?.commissionRate ?? 10}% Platform Fee</th>
                       <th className="py-3 px-4">Escrow Status</th>
                       <th className="py-3 px-4 text-right">Escrow Actions</th>
                     </tr>
@@ -3624,6 +3743,238 @@ export default function AdminConsolePage() {
                   )}
                 </div>
               </div>
+
+              {/* Navbar Trending Search Shortcuts Manager */}
+              <div className="bg-white rounded-3xl border border-neutral-200/80 p-6 shadow-xs space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-100 pb-4">
+                  <div>
+                    <h3 className="text-base font-extrabold text-black font-display flex items-center gap-2">
+                      <Search className="w-4 h-4 text-[#00AA6C]" />
+                      {isHi ? "नेविगेशन ट्रेंडिंग खोज शॉर्टकट्स" : "Navbar Trending Search Shortcuts"}
+                    </h3>
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      {isHi
+                        ? "सर्च बार पर क्लिक करने पर दिखने वाले पॉपुलर डेस्टिनेशन लिंक्स प्रबंधित करें।"
+                        : "Customize quick trending destinations shown when users click the top Navbar search box."}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTrendingNavItems((prev) => [
+                          ...prev,
+                          { name: "", type: "Featured", href: "/trips" },
+                        ])
+                      }
+                      className="px-3 py-2 rounded-xl border border-neutral-200 hover:bg-neutral-100 text-xs font-bold text-neutral-800 inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Shortcut
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveTrendingShortcuts}
+                      disabled={savingTrending}
+                      className="px-4 py-2 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                    >
+                      {savingTrending ? (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Check className="w-3.5 h-3.5" /> Save Shortcuts
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2.5 text-xs">
+                  {trendingNavItems.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-2xl bg-neutral-50 border border-neutral-200/80"
+                    >
+                      <input
+                        type="text"
+                        placeholder="Title (e.g. Kedarnath Yatra)"
+                        value={item.name}
+                        onChange={(e) =>
+                          setTrendingNavItems((prev) =>
+                            prev.map((row, i) =>
+                              i === idx ? { ...row, name: e.target.value } : row
+                            )
+                          )
+                        }
+                        className="sm:col-span-4 px-3 py-2 rounded-xl border border-neutral-200 bg-white font-semibold outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Category tag (e.g. Trip Circuit)"
+                        value={item.type}
+                        onChange={(e) =>
+                          setTrendingNavItems((prev) =>
+                            prev.map((row, i) =>
+                              i === idx ? { ...row, type: e.target.value } : row
+                            )
+                          )
+                        }
+                        className="sm:col-span-3 px-3 py-2 rounded-xl border border-neutral-200 bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Target URL (e.g. /trips?q=Kedarnath)"
+                        value={item.href}
+                        onChange={(e) =>
+                          setTrendingNavItems((prev) =>
+                            prev.map((row, i) =>
+                              i === idx ? { ...row, href: e.target.value } : row
+                            )
+                          )
+                        }
+                        className="sm:col-span-4 px-3 py-2 rounded-xl border border-neutral-200 bg-white font-mono text-[11px] outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      />
+                      <div className="sm:col-span-1 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setTrendingNavItems((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="p-2 rounded-xl text-rose-600 hover:bg-rose-100 cursor-pointer"
+                          title="Remove shortcut"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* State Cards & India Map Media Editor */}
+              <div className="bg-white rounded-3xl border border-neutral-200/80 p-6 shadow-xs space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-100 pb-4">
+                  <div>
+                    <h3 className="text-base font-extrabold text-black font-display flex items-center gap-2">
+                      <ImageIcon className="w-4 h-4 text-[#00AA6C]" />
+                      {isHi ? "राज्य कार्ड, फ़ोटो व मैप विवरण एडिटर" : "State Cards, Map Media & Highlights Editor"}
+                    </h3>
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      {isHi
+                        ? "किसी भी राज्य/UT की कवर फ़ोटो, हब शहर, बेस्ट सीज़न और विवरण बदलें (होमपेज, फ़ुटर और मैप पर अपडेट होगा)।"
+                        : "Customize cover photos, hubs, taglines & best season for any of the 36 States/UTs across Homepage, Footer & Map."}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSaveStateOverride(true)}
+                      disabled={savingStateCard}
+                      className="px-3 py-2 rounded-xl border border-neutral-200 hover:bg-neutral-100 text-xs font-bold text-neutral-700 cursor-pointer disabled:opacity-50"
+                    >
+                      Reset Default
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveStateOverride(false)}
+                      disabled={savingStateCard}
+                      className="px-4 py-2 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                    >
+                      {savingStateCard ? (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Check className="w-3.5 h-3.5" /> Save State Card
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start text-xs">
+                  <div className="lg:col-span-4 space-y-3">
+                    <div>
+                      <label className="block font-bold text-neutral-700 mb-1">
+                        Select State / Union Territory
+                      </label>
+                      <select
+                        value={editStateName}
+                        onChange={(e) => handleSelectEditState(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 font-bold outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      >
+                        {(data.topDestinationsData?.allStateStats || []).map((st) => (
+                          <option key={st.canonicalState} value={st.canonicalState}>
+                            {st.canonicalState} ({st.creatorsCount}C · {st.tripsCount}T)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {stateEditImage && (
+                      <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100">
+                        <img
+                          src={stateEditImage}
+                          alt={editStateName}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block font-bold text-neutral-700 mb-1">
+                        Cover Image URL
+                      </label>
+                      <input
+                        type="url"
+                        value={stateEditImage}
+                        onChange={(e) => setStateEditImage(e.target.value)}
+                        placeholder="https://images.unsplash.com/..."
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 focus:bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-neutral-700 mb-1">
+                        Key Cities / Hubs (comma-separated)
+                      </label>
+                      <input
+                        type="text"
+                        value={stateEditHubs}
+                        onChange={(e) => setStateEditHubs(e.target.value)}
+                        placeholder="Jaipur, Udaipur, Jodhpur"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 focus:bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-neutral-700 mb-1">
+                        Best Travel Season
+                      </label>
+                      <input
+                        type="text"
+                        value={stateEditSeason}
+                        onChange={(e) => setStateEditSeason(e.target.value)}
+                        placeholder="Oct – Mar"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 focus:bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block font-bold text-neutral-700 mb-1">
+                        Highlight / Tagline Description
+                      </label>
+                      <input
+                        type="text"
+                        value={stateEditHighlight}
+                        onChange={(e) => setStateEditHighlight(e.target.value)}
+                        placeholder="Forts, desert camps, heritage havelis & royal crafts"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 focus:bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           );
         })()}
@@ -4516,6 +4867,37 @@ export default function AdminConsolePage() {
                           className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
                         />
                       </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                          <label className="block font-bold text-neutral-700 mb-1">
+                            Trip Package GST Rate (%)
+                          </label>
+                          <input
+                            name="tripGstRate"
+                            type="number"
+                            step="0.5"
+                            min="0"
+                            max="28"
+                            defaultValue={currentSettings.tripGstRate ?? 5}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-neutral-700 mb-1">
+                            Creator Service GST Rate (%)
+                          </label>
+                          <input
+                            name="creatorGstRate"
+                            type="number"
+                            step="0.5"
+                            min="0"
+                            max="28"
+                            defaultValue={currentSettings.creatorGstRate ?? 18}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                          />
+                        </div>
+                      </div>
                     </div>
 
                     {/* Business & Legal Identity */}
@@ -4704,12 +5086,23 @@ export default function AdminConsolePage() {
                       </h4>
                       <div>
                         <label className="block font-bold text-neutral-700 mb-1">
-                          Footer Brand Description / Bio
+                          Footer Brand Description (English)
                         </label>
                         <textarea
                           name="footerDescription"
                           rows={2}
                           defaultValue={currentSettings.footerDescription || "India's premier marketplace for booking verified travel photographers, drone videographers, multi-day yatra circuits, and sponsored brand campaigns."}
+                          className="w-full px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-xs outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-neutral-700 mb-1">
+                          Footer Brand Description (हिन्दी)
+                        </label>
+                        <textarea
+                          name="footerDescriptionHi"
+                          rows={2}
+                          defaultValue={currentSettings.footerDescriptionHi || "भारत का प्रमुख ट्रैवल क्रिएटर मार्केटप्लेस और सत्यापित बहु-दिवसीय यात्रा प्लेटफॉर्म।"}
                           className="w-full px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-xs outline-none focus:ring-2 focus:ring-[#00AA6C]"
                         />
                       </div>

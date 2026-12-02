@@ -30,6 +30,7 @@ import {
   ALL_INDIAN_CITIES,
   ALL_INDIAN_STATES_AND_UTS,
 } from "@/lib/india-data";
+import { DEFAULT_PLATFORM_SETTINGS } from "@/lib/platform-settings-types";
 
 export function Navbar() {
   const { user, loading, logout } = useAuth();
@@ -42,7 +43,36 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [navQuery, setNavQuery] = useState("");
   const [showNavSuggestions, setShowNavSuggestions] = useState(false);
+  const [trendingItems, setTrendingItems] = useState(
+    DEFAULT_PLATFORM_SETTINGS.trendingSearchItems
+  );
   const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadTrending = async () => {
+      try {
+        const res = await fetch("/api/settings", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (
+          active &&
+          Array.isArray(json.settings?.trendingSearchItems) &&
+          json.settings.trendingSearchItems.length > 0
+        ) {
+          setTrendingItems(json.settings.trendingSearchItems);
+        }
+      } catch {
+        // ignore, use default
+      }
+    };
+    loadTrending();
+    window.addEventListener("travago-settings-updated", loadTrending);
+    return () => {
+      active = false;
+      window.removeEventListener("travago-settings-updated", loadTrending);
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -103,15 +133,19 @@ export function Navbar() {
   const liveNavSuggestions = useMemo(() => {
     const q = navQuery.trim().toLowerCase();
     if (!q || q.length < 2) {
-      // Default trending quick destinations
-      return [
-        { name: "Kedarnath Yatra", type: "Trip Circuit", href: "/trips?q=Kedarnath", icon: Calendar },
-        { name: "Goa Creators", type: "Creators & Reels", href: "/creators?state=Goa", icon: Camera },
-        { name: "Spiti Valley 4x4", type: "Expedition", href: "/trips?q=Spiti", icon: Calendar },
-        { name: "Jaipur Heritage", type: "Creators & Shoots", href: "/creators?city=Jaipur", icon: MapPin },
-        { name: "Kerala Stays", type: "Sponsored Trips", href: "/sponsored-trips", icon: Sparkles },
-        { name: "Himachal Creators", type: "Drone & Film", href: "/creators?state=Himachal%20Pradesh", icon: Camera },
-      ];
+      // Live Admin-configurable trending quick destinations
+      return trendingItems.map((item) => ({
+        name: item.name,
+        type: item.type,
+        href: item.href,
+        icon: item.href.includes("/trips")
+          ? Calendar
+          : item.href.includes("/sponsored")
+          ? Sparkles
+          : item.href.includes("city=")
+          ? MapPin
+          : Camera,
+      }));
     }
 
     const matchedStates = ALL_INDIAN_STATES_AND_UTS.filter((s) =>

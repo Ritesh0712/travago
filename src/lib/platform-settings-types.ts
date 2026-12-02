@@ -12,6 +12,7 @@ export interface PlatformSettings {
   emergencyHelpline: string;
   railwayHelpline: string;
   footerDescription: string;
+  footerDescriptionHi: string;
   instagramUrl: string;
   youtubeUrl: string;
   twitterUrl: string;
@@ -20,8 +21,15 @@ export interface PlatformSettings {
   whatsappUrl: string;
   copyrightText: string;
   currency: string;
+  tripGstRate: number;
+  creatorGstRate: number;
   topDestinationsMode: "auto" | "manual";
   topDestinations: string[];
+  trendingSearchItems: Array<{ name: string; type: string; href: string }>;
+  stateOverrides: Record<
+    string,
+    { image?: string; hubs?: string; highlight?: string; bestSeason?: string }
+  >;
   updatedAt?: string;
 }
 
@@ -40,6 +48,8 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   railwayHelpline: "Dial 139 (IRCTC / RailMadad)",
   footerDescription:
     "India's premier marketplace for booking verified travel photographers, drone videographers, multi-day yatra circuits, and sponsored brand campaigns.",
+  footerDescriptionHi:
+    "भारत का प्रमुख ट्रैवल क्रिएटर मार्केटप्लेस और सत्यापित बहु-दिवसीय यात्रा प्लेटफॉर्म। सभी 36 राज्यों और केंद्रशासित प्रदेशों में फोटोग्राफर्स, ड्रोन पायलट्स और टूर पैकेज बुक करें।",
   instagramUrl: "https://instagram.com/travago.india",
   youtubeUrl: "https://youtube.com/@travago-india",
   twitterUrl: "https://x.com/travago_india",
@@ -48,6 +58,8 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   whatsappUrl: "https://wa.me/912248903100",
   copyrightText: "Travago India Technologies Pvt. Ltd. All rights reserved.",
   currency: "INR (₹)",
+  tripGstRate: 5,
+  creatorGstRate: 18,
   topDestinationsMode: "auto",
   topDestinations: [
     "Rajasthan",
@@ -59,5 +71,14 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
     "Meghalaya",
     "Uttar Pradesh",
   ],
+  trendingSearchItems: [
+    { name: "Kedarnath Yatra", type: "Trip Circuit", href: "/trips?q=Kedarnath" },
+    { name: "Goa Creators", type: "Creators & Reels", href: "/creators?state=Goa" },
+    { name: "Spiti Valley 4x4", type: "Expedition", href: "/trips?q=Spiti" },
+    { name: "Jaipur Heritage", type: "Creators & Shoots", href: "/creators?city=Jaipur" },
+    { name: "Kerala Stays", type: "Sponsored Trips", href: "/sponsored-trips" },
+    { name: "Himachal Creators", type: "Drone & Film", href: "/creators?state=Himachal%20Pradesh" },
+  ],
+  stateOverrides: {},
   updatedAt: new Date().toISOString(),
 };
