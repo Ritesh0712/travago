@@ -11,6 +11,8 @@ import {
   Play,
   Sparkles,
 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { trSlideText } from "@/lib/translations";
 
 export interface HeroSlideData {
   id: string;
@@ -87,6 +89,7 @@ export function HomeHeroSlider({
 }: {
   initialSlides?: HeroSlideData[];
 }) {
+  const { language, t } = useLanguage();
   const slides = initialSlides.length > 0 ? initialSlides : DEFAULT_SLIDES;
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -154,25 +157,25 @@ export function HomeHeroSlider({
         })}
 
         {/* Foreground Content for Current Slide */}
-        <div className="relative z-20 h-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 flex flex-col justify-end lg:justify-center pb-8 sm:pb-9 lg:pb-0">
+        <div className="relative z-20 h-full max-w-7xl mx-auto px-4 sm:px-14 lg:px-16 flex flex-col justify-end lg:justify-center pb-8 sm:pb-9 lg:pb-0">
           <div className="max-w-2xl space-y-1.5 sm:space-y-2.5">
             {/* Location / Category Badge */}
             {currentSlide.badge && (
               <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#34E0A1] text-black text-[10px] sm:text-xs font-extrabold shadow-md">
                 <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                <span>{currentSlide.badge}</span>
+                <span>{trSlideText(currentSlide.badge, language)}</span>
               </div>
             )}
 
             {/* Title - responsive sizing: clean & readable on mobile, elegant on desktop */}
             <h2 className="text-base xs:text-lg sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug text-white drop-shadow-md">
-              {currentSlide.title}
+              {trSlideText(currentSlide.title, language)}
             </h2>
 
             {/* Subtitle / Text - compact 1-2 lines */}
             {currentSlide.subtitle && currentSlide.subtitle.trim() !== "" && (
               <p className="text-[11px] sm:text-xs md:text-sm text-white/90 line-clamp-1 sm:line-clamp-2 leading-relaxed max-w-xl">
-                {currentSlide.subtitle}
+                {trSlideText(currentSlide.subtitle, language)}
               </p>
             )}
 
@@ -183,7 +186,7 @@ export function HomeHeroSlider({
                   href={currentSlide.ctaLink}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full bg-[#34E0A1] hover:bg-[#22CE8E] text-black font-extrabold text-xs sm:text-sm transition-all shadow-md hover:scale-[1.02]"
                 >
-                  <span>{currentSlide.ctaText?.trim() || "Explore Now"}</span>
+                  <span>{trSlideText(currentSlide.ctaText?.trim() || "Explore Now", language) || t("hero.exploreNow", "Explore Now")}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

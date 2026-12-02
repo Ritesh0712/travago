@@ -14,8 +14,11 @@ import {
   Sparkles,
   Utensils,
 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function SponsoredTripsPage() {
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
   const [sponsored, setSponsored] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -47,13 +50,13 @@ export default function SponsoredTripsPage() {
           <div className="space-y-2 max-w-3xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/25 text-[#006B43] text-xs font-extrabold uppercase tracking-wider">
               <Gift className="w-3.5 h-3.5 text-[#00AA6C]" />
-              Sponsored Travel &bull; Luxury Stays &bull; Barter Collabs
+              {t("camp.sponsoredEyebrow", "Sponsored Travel • Luxury Stays • Barter Collabs")}
             </span>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
-              Sponsored Trips &amp; Resort Collaborations
+              {t("camp.sponsoredHeading", "Sponsored Trips & Resort Collaborations")}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-2xl">
-              Travel across India on all-inclusive creator sponsorships. Luxury heritage villas, trans-Himalayan expeditions, and boutique wellness stays looking for content partners.
+              {t("camp.sponsoredSub", "Travel across India on all-inclusive creator sponsorships. Luxury heritage villas, trans-Himalayan expeditions, and boutique wellness stays looking for content partners.")}
             </p>
           </div>
         </div>
@@ -97,7 +100,7 @@ export default function SponsoredTripsPage() {
                   <div className="p-5 pb-3 bg-gradient-to-br from-[#EAFBF4] to-[#F7FAF8] border-b border-emerald-100 flex items-center justify-between">
                     <span className="px-3 py-1 rounded-full bg-[#00AA6C] text-white text-[11px] font-extrabold flex items-center gap-1 shadow-2xs">
                       <Gift className="w-3 h-3 text-[#34E0A1]" />
-                      {item.isBarter ? "Barter Stay" : "Paid + Stay Included"}
+                      {item.isBarter ? (isHi ? "बार्टर स्टे" : "Barter Stay") : (isHi ? "पेड + स्टे शामिल" : "Paid + Stay Included")}
                     </span>
                     <span className="text-xs font-bold text-neutral-700 flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-[#00AA6C]" />
@@ -127,10 +130,10 @@ export default function SponsoredTripsPage() {
 
                     <div className="p-3.5 rounded-2xl bg-[#F9F9F7] border border-neutral-100 text-neutral-800 text-xs font-semibold space-y-1">
                       <p className="text-[11px] uppercase tracking-wider text-neutral-400 font-bold">
-                        Hospitality Package:
+                        {isHi ? "हॉस्पिटैलिटी पैकेज:" : "Hospitality Package:"}
                       </p>
                       <p className="text-xs font-bold text-neutral-900">
-                        {item.accommodationDetails || "Complimentary deluxe stay"}
+                        {item.accommodationDetails || (isHi ? "मुफ्त डीलक्स रिसॉर्ट स्टे" : "Complimentary deluxe stay")}
                       </p>
                     </div>
                   </div>
@@ -139,10 +142,10 @@ export default function SponsoredTripsPage() {
                 <div className="p-5 pt-3 border-t border-neutral-100 flex items-center justify-between gap-3 bg-neutral-50/70 group-hover:bg-white transition-colors">
                   <div>
                     <span className="text-[10px] uppercase font-bold text-neutral-400 block">
-                      Creator Stipend
+                      {isHi ? "क्रिएटर मानदेय" : "Creator Stipend"}
                     </span>
                     <span className="text-base font-extrabold text-[#00AA6C]">
-                      {item.isBarter ? "Free Stay & Food" : `₹${item.budget.toLocaleString("en-IN")}`}
+                      {item.isBarter ? (isHi ? "मुफ्त रहना व खाना" : "Free Stay & Food") : `₹${item.budget.toLocaleString("en-IN")}`}
                     </span>
                   </div>
 
@@ -150,7 +153,7 @@ export default function SponsoredTripsPage() {
                     href={`/campaigns/${item.id}`}
                     className="px-5 py-2.5 rounded-full bg-neutral-900 group-hover:bg-[#00AA6C] text-white text-xs font-extrabold transition-all duration-300 btn-shimmer whitespace-nowrap group-hover:translate-x-0.5 shadow-2xs"
                   >
-                    View Details →
+                    {isHi ? "विवरण देखें →" : "View Details →"}
                   </Link>
                 </div>
               </article>

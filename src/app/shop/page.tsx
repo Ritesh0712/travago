@@ -3,6 +3,8 @@
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, ExternalLink, Search, ShoppingBag, Tag } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { trCategory } from "@/lib/translations";
 
 interface AffiliateProduct {
   id: string;
@@ -15,6 +17,8 @@ interface AffiliateProduct {
 }
 
 function ShopContent() {
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
   const searchParams = useSearchParams();
   const [products, setProducts] = useState<AffiliateProduct[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
@@ -66,13 +70,13 @@ function ShopContent() {
           <div className="space-y-2 max-w-3xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/25 text-[#006B43] text-xs font-extrabold uppercase tracking-wider">
               <ShoppingBag className="w-3.5 h-3.5 text-[#00AA6C]" />
-              Travago India Curated Store &bull; Field-Tested Travel Gear
+              {t("shop.eyebrow", "Travago India Curated Store • Field-Tested Travel Gear")}
             </span>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
-              Top Travel Essentials for Your Next Journey
+              {t("shop.pageHeading", "Top Travel Essentials for Your Next Journey")}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-2xl">
-              Tested cabin backpacks, Himalayan trekking footwear, and high-capacity power banks trusted across Indian railways, flights, and mountain passes.
+              {t("shop.pageSub", "Tested cabin backpacks, Himalayan trekking footwear, and high-capacity power banks trusted across Indian railways, flights, and mountain passes.")}
             </p>
           </div>
         </div>
@@ -84,7 +88,7 @@ function ShopContent() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-neutral-600 mr-1">
               <Tag className="w-3.5 h-3.5 text-[#00AA6C]" />
-              Category:
+              {t("shop.categoryLabel", "Category:")}
             </span>
             {filterChips.map((cat) => (
               <button
@@ -97,7 +101,7 @@ function ShopContent() {
                     : "bg-[#F9F9F7] text-neutral-700 border border-neutral-200 hover:border-[#00AA6C] hover:text-[#00AA6C]"
                 }`}
               >
-                {cat}
+                {trCategory(cat, language)}
               </button>
             ))}
           </div>
@@ -108,7 +112,7 @@ function ShopContent() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search travel gear..."
+              placeholder={t("shop.searchPh", "Search travel gear...")}
               className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-neutral-300 text-sm focus:ring-2 focus:ring-[#00AA6C] outline-none"
             />
           </div>
@@ -141,7 +145,7 @@ function ShopContent() {
 
                   <div className="p-5 sm:p-6 space-y-2">
                     <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-[#EAFBF4] text-[#006B43] border border-emerald-200/50">
-                      {product.category}
+                      {trCategory(product.category, language)}
                     </span>
                     <h2 className="text-base sm:text-lg font-extrabold text-neutral-900 group-hover:text-[#00AA6C] transition-colors">
                       {product.name}
@@ -154,9 +158,11 @@ function ShopContent() {
 
                 <div className="px-5 py-4 border-t border-neutral-100 flex items-center justify-between gap-3 bg-neutral-50/70 group-hover:bg-white transition-colors">
                   <div className="flex flex-col">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Approx. Price</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                      {t("shop.approxPrice", "Approx. Price")}
+                    </span>
                     <span className="text-sm sm:text-base font-black text-neutral-900 font-display">
-                      ₹{product.price ? product.price.toLocaleString("en-IN") : "Best Price"}
+                      ₹{product.price ? product.price.toLocaleString("en-IN") : (isHi ? "सर्वोत्तम मूल्य" : "Best Price")}
                     </span>
                   </div>
 
@@ -166,7 +172,7 @@ function ShopContent() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded-full bg-neutral-900 group-hover:bg-[#00AA6C] text-white text-xs sm:text-sm font-extrabold transition-all duration-300 whitespace-nowrap btn-shimmer group-hover:translate-x-0.5 shadow-2xs"
                   >
-                    View Gear
+                    {t("home.viewGear", "View Gear")}
                     <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </a>
                 </div>
@@ -176,7 +182,7 @@ function ShopContent() {
         ) : (
           <div className="bg-[#F2F1EC] rounded-3xl border border-neutral-200 p-12 text-center space-y-3">
             <p className="font-extrabold text-black">
-              No products found in this category.
+              {t("shop.noProducts", "No products found in this category.")}
             </p>
             <button
               type="button"
@@ -186,7 +192,7 @@ function ShopContent() {
               }}
               className="px-6 py-2.5 rounded-full bg-black text-white text-sm font-bold whitespace-nowrap"
             >
-              View All Essentials
+              {t("shop.viewAllEss", "View All Essentials")}
             </button>
           </div>
         )}

@@ -13,11 +13,14 @@ import {
   User,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 function MarketplaceMessagesContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, loading: authLoading } = useAuth();
+  const { language } = useLanguage();
+  const isHi = language === "hi";
 
   const initialWithUserId = searchParams.get("with") || searchParams.get("withUserId");
   const [activeWithUser, setActiveWithUser] = useState<any>(null);
@@ -152,9 +155,9 @@ function MarketplaceMessagesContent() {
           >
             <div className="p-4 border-b border-neutral-100 flex items-center justify-between">
               <div>
-                <h1 className="text-base font-extrabold text-black">Inbox</h1>
+                <h1 className="text-base font-extrabold text-black">{isHi ? "इनबॉक्स" : "Inbox"}</h1>
                 <p className="text-[11px] text-neutral-500">
-                  Creators, Brands &amp; Clients
+                  {isHi ? "क्रिएटर्स, ब्रांड्स व यात्री" : "Creators, Brands & Clients"}
                 </p>
               </div>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAFBF4] text-[#004F32]">

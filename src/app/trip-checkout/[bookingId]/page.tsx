@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { formatCurrency } from "@/lib/slots";
 import { initiateRazorpayPayment } from "@/lib/razorpay-client";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface TripBookingDetail {
   id: string;
@@ -46,6 +47,8 @@ interface TripBookingDetail {
 type PaymentMethod = "UPI" | "Card" | "NetBanking" | "Wallet";
 
 function TripCheckoutContent({ bookingId }: { bookingId: string }) {
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId") || "";
   const sig = searchParams.get("sig") || "";
@@ -333,11 +336,11 @@ function TripCheckoutContent({ bookingId }: { bookingId: string }) {
                 Travago Pay India Gateway
               </span>
               <h1 className="text-2xl font-extrabold text-black mt-1">
-                Complete Trip Payment
+                {t("checkout.completeTrip", "Complete Trip Payment")}
               </h1>
             </div>
             <span className="px-3 py-1 rounded-full bg-[#EAFBF4] text-[#004F32] text-xs font-extrabold">
-              256-Bit Secured
+              {isHi ? "256-बिट सुरक्षित" : "256-Bit Secured"}
             </span>
           </div>
 
@@ -393,7 +396,9 @@ function TripCheckoutContent({ bookingId }: { bookingId: string }) {
               ) : (
                 <>
                   <ShieldCheck className="w-4 h-4 text-emerald-300" />
-                  Pay {formatCurrency(currentPayableAmount)} with Razorpay
+                  {isHi
+                    ? `Razorpay द्वारा ${formatCurrency(currentPayableAmount)} भुगतान करें`
+                    : `Pay ${formatCurrency(currentPayableAmount)} with Razorpay`}
                 </>
               )}
             </button>
@@ -576,8 +581,8 @@ function TripCheckoutContent({ bookingId }: { bookingId: string }) {
             className="w-full py-3.5 rounded-full bg-[#34E0A1] hover:bg-[#22CE8E] text-black font-extrabold text-sm transition-colors disabled:opacity-60"
           >
             {paying
-              ? "Verifying Payment..."
-              : `Pay ${formatCurrency(currentPayableAmount)} & Confirm Trip`}
+              ? (isHi ? "भुगतान सत्यापित हो रहा है..." : "Verifying Payment...")
+              : (isHi ? `${formatCurrency(currentPayableAmount)} भुगतान करें और यात्रा कन्फर्म करें` : `Pay ${formatCurrency(currentPayableAmount)} & Confirm Trip`)}
           </button>
         </form>
 
@@ -601,22 +606,22 @@ function TripCheckoutContent({ bookingId }: { bookingId: string }) {
           <div className="space-y-2 text-xs text-neutral-700 pt-2 border-t border-neutral-100">
             <p className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-[#00AA6C]" />
-              Departure: <strong>{booking.startDate}</strong> ({booking.trip.durationDays}{" "}
-              Days)
+              {isHi ? "प्रस्थान:" : "Departure:"} <strong>{booking.startDate}</strong> ({booking.trip.durationDays}{" "}
+              {t("trips.days", "Days")})
             </p>
             <p className="flex items-center gap-2">
               <Users className="w-4 h-4 text-[#00AA6C]" />
-              Guests: <strong>{booking.guests}</strong>
+              {isHi ? "यात्री:" : "Guests:"} <strong>{booking.guests}</strong>
             </p>
             <p className="text-neutral-600">
-              Pickup: {booking.trip.pickupPoint}
+              {t("trips.pickup", "Pickup")}: {booking.trip.pickupPoint}
             </p>
           </div>
 
           {/* Promo Code Box */}
           <div className="pt-3 border-t border-neutral-100 space-y-2">
             <label className="block text-xs font-bold text-neutral-700">
-              Have a Promo Code / Coupon?
+              {t("checkout.couponCode", "Have a Promo Code / Coupon?")}
             </label>
             {appliedCoupon ? (
               <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between">
@@ -633,7 +638,7 @@ function TripCheckoutContent({ bookingId }: { bookingId: string }) {
                   onClick={handleRemoveCoupon}
                   className="text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
                 >
-                  Remove
+                  {t("checkout.remove", "Remove")}
                 </button>
               </div>
             ) : (
@@ -643,7 +648,7 @@ function TripCheckoutContent({ bookingId }: { bookingId: string }) {
                     type="text"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                    placeholder="e.g. TRAVAGO10, YATRA1000"
+                    placeholder={t("checkout.couponPh", "e.g. TRAVAGO10, YATRA1000")}
                     className="flex-1 px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono uppercase focus:border-black outline-none"
                   />
                   <button
@@ -652,11 +657,15 @@ function TripCheckoutContent({ bookingId }: { bookingId: string }) {
                     disabled={couponLoading || !promoInput.trim()}
                     className="px-4 py-2 rounded-xl bg-neutral-900 text-white text-xs font-bold hover:bg-black disabled:opacity-50 cursor-pointer"
                   >
-                    {couponLoading ? "..." : "Apply"}
+                    {couponLoading ? "..." : t("checkout.apply", "Apply")}
                   </button>
                 </div>
                 <p className="text-[10px] text-neutral-400">
-                  Try <strong>TRAVAGO10</strong> (10% off) or <strong>YATRA1000</strong> (Flat ₹1,000 off)
+                  {isHi ? (
+                    <>कूपन आज़माएं: <strong>TRAVAGO10</strong> (10% छूट) या <strong>YATRA1000</strong> (₹1,000 की छूट)</>
+                  ) : (
+                    <>Try <strong>TRAVAGO10</strong> (10% off) or <strong>YATRA1000</strong> (Flat ₹1,000 off)</>
+                  )}
                 </p>
               </div>
             )}
@@ -667,18 +676,18 @@ function TripCheckoutContent({ bookingId }: { bookingId: string }) {
 
           <div className="pt-3 border-t border-neutral-200 space-y-1.5">
             <div className="flex justify-between items-center text-xs text-neutral-600">
-              <span>Base Package Fare</span>
+              <span>{isHi ? "मूल पैकेज किराया" : "Base Package Fare"}</span>
               <span>{formatCurrency(booking.totalAmount)}</span>
             </div>
             {appliedCoupon && (
               <div className="flex justify-between items-center text-xs font-bold text-emerald-700">
-                <span>Promo Discount ({appliedCoupon.code})</span>
+                <span>{t("checkout.discount", "Promo Discount")} ({appliedCoupon.code})</span>
                 <span>-{formatCurrency(appliedCoupon.discount)}</span>
               </div>
             )}
             <div className="flex justify-between items-center pt-2 border-t border-neutral-200">
               <span className="text-sm font-bold text-neutral-900">
-                Total Payable Amount
+                {t("checkout.totalPayable", "Total Payable Amount")}
               </span>
               <span className="text-2xl font-black text-[#006B43]">
                 {formatCurrency(currentPayableAmount)}

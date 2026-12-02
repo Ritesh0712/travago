@@ -21,6 +21,8 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { trCategory, trState, trStatus } from "@/lib/translations";
 
 export default function CampaignDetailPage({
   params,
@@ -30,6 +32,8 @@ export default function CampaignDetailPage({
   const { id } = use(params);
   const router = useRouter();
   const { user } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
 
   const [campaign, setCampaign] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -130,21 +134,21 @@ export default function CampaignDetailPage({
             href="/campaigns"
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors mb-2"
           >
-            &larr; Back to Campaigns
+            ← {t("camp.back", "Back to Campaigns")}
           </Link>
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-3 py-1 rounded-full bg-[#34E0A1] text-black text-xs font-extrabold">
-              {campaign.categoryRequired}
+              {trCategory(campaign.categoryRequired, language)}
             </span>
             {campaign.isSponsoredTrip && (
               <span className="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold">
-                Sponsored Travel
+                {isHi ? "स्पॉन्सर्ड यात्रा" : "Sponsored Travel"}
               </span>
             )}
             <span className="text-white/80 text-xs flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-[#34E0A1]" />
-              {campaign.destination}, {campaign.state}
+              {campaign.destination}, {trState(campaign.state, language)}
             </span>
           </div>
 
@@ -172,7 +176,7 @@ export default function CampaignDetailPage({
         {/* Left Column (Brief, Deliverables, Accommodation) */}
         <div className="md:col-span-8 space-y-8">
           <section className="space-y-3">
-            <h2 className="text-xl font-extrabold text-black">Campaign Brief</h2>
+            <h2 className="text-xl font-extrabold text-black">{t("camp.brief", "Campaign Brief")}</h2>
             <p className="text-sm text-neutral-700 leading-relaxed whitespace-pre-line">
               {campaign.description}
             </p>
@@ -181,7 +185,7 @@ export default function CampaignDetailPage({
           <section className="space-y-3 p-5 rounded-2xl bg-[#FAFAF8] border border-neutral-200">
             <h3 className="text-base font-extrabold text-black flex items-center gap-2">
               <Briefcase className="w-4 h-4 text-[#00AA6C]" />
-              Required Deliverables
+              {t("camp.deliverables", "Required Deliverables")}
             </h3>
             <p className="text-sm font-semibold text-neutral-800">
               {campaign.deliverables}
@@ -193,14 +197,14 @@ export default function CampaignDetailPage({
             <section className="space-y-3 p-5 rounded-2xl bg-[#EAFBF4] border border-emerald-200">
               <h3 className="text-base font-extrabold text-[#004F32] flex items-center gap-2">
                 <Gift className="w-4 h-4 text-[#00AA6C]" />
-                Sponsored Travel Coverage &amp; Hospitality
+                {isHi ? "स्पॉन्सर्ड यात्रा सुविधाएं व आतिथ्य" : "Sponsored Travel Coverage & Hospitality"}
               </h3>
               <p className="text-sm text-[#004F32] font-medium">
-                {campaign.accommodationDetails || "Complimentary deluxe resort stay"}
+                {campaign.accommodationDetails || (isHi ? "मुफ्त डीलक्स रिसॉर्ट स्टे" : "Complimentary deluxe resort stay")}
               </p>
               <div className="flex flex-wrap gap-4 text-xs font-bold text-[#004F32] pt-1">
-                {campaign.mealsIncluded && <span>✔ All Meals Included</span>}
-                {campaign.travelCovered && <span>✔ Flight / Transfers Covered</span>}
+                {campaign.mealsIncluded && <span>✔ {isHi ? "सभी भोजन शामिल" : "All Meals Included"}</span>}
+                {campaign.travelCovered && <span>✔ {isHi ? "फ्लाइट / यात्रा खर्च शामिल" : "Flight / Transfers Covered"}</span>}
               </div>
             </section>
           )}
@@ -209,20 +213,20 @@ export default function CampaignDetailPage({
           <section className="space-y-3">
             <h2 className="text-lg font-extrabold text-black flex items-center gap-2">
               <Calendar className="w-4 h-4 text-neutral-500" />
-              Campaign Schedule
+              {t("camp.schedule", "Campaign Schedule")}
             </h2>
             <div className="grid grid-cols-2 gap-4 text-xs sm:text-sm">
               <div className="p-4 rounded-xl border border-neutral-200">
                 <span className="text-neutral-500 font-medium block">
-                  Shoot Dates:
+                  {isHi ? "शूट तिथियां:" : "Shoot Dates:"}
                 </span>
                 <span className="font-bold text-black">
-                  {campaign.travelStartDate || "Flexible"} → {campaign.travelEndDate || "Ongoing"}
+                  {campaign.travelStartDate || (isHi ? "लचीली तिथियां" : "Flexible")} → {campaign.travelEndDate || (isHi ? "जारी" : "Ongoing")}
                 </span>
               </div>
               <div className="p-4 rounded-xl border border-neutral-200">
                 <span className="text-neutral-500 font-medium block">
-                  Application Deadline:
+                  {isHi ? "आवेदन अंतिम तिथि:" : "Application Deadline:"}
                 </span>
                 <span className="font-bold text-rose-600">
                   {new Date(campaign.deadline).toLocaleDateString("en-IN", {
@@ -241,25 +245,25 @@ export default function CampaignDetailPage({
           <div className="p-6 rounded-3xl bg-[#FAFAF8] border border-neutral-200 space-y-4 shadow-xs sticky top-24">
             <div>
               <span className="text-xs uppercase font-bold text-neutral-500 block">
-                {campaign.isBarter ? "Opportunity Type" : "Offered Compensation"}
+                {campaign.isBarter ? (isHi ? "अवसर प्रकार" : "Opportunity Type") : (isHi ? "प्रस्तावित मानदेय" : "Offered Compensation")}
               </span>
               <span className="text-2xl sm:text-3xl font-black text-black">
-                {campaign.isBarter ? "Barter Stay" : `₹${campaign.budget.toLocaleString("en-IN")}`}
+                {campaign.isBarter ? (isHi ? "बार्टर स्टे" : "Barter Stay") : `₹${campaign.budget.toLocaleString("en-IN")}`}
               </span>
             </div>
 
             <div className="text-xs text-neutral-600 space-y-1.5 pt-2 border-t border-neutral-200">
               <p>
-                <strong>Creators Required:</strong> {campaign.creatorsRequired}
+                <strong>{isHi ? "आवश्यक क्रिएटर्स:" : "Creators Required:"}</strong> {campaign.creatorsRequired}
               </p>
               <p>
-                <strong>Proposals Received:</strong> {campaign.applicationCount} creators
+                <strong>{isHi ? "प्राप्त प्रस्ताव:" : "Proposals Received:"}</strong> {campaign.applicationCount} {isHi ? "क्रिएटर्स" : "creators"}
               </p>
             </div>
 
             {campaign.hasApplied ? (
               <div className="p-3.5 rounded-2xl bg-emerald-100 text-[#004F32] font-bold text-xs text-center">
-                ✔ Proposal Submitted ({campaign.myApplication?.status})
+                ✔ {isHi ? "प्रस्ताव सबमिट हुआ" : "Proposal Submitted"} ({trStatus(campaign.myApplication?.status || "Pending", language)})
               </div>
             ) : (
               <button
@@ -267,12 +271,12 @@ export default function CampaignDetailPage({
                 onClick={() => setIsApplyOpen(true)}
                 className="w-full py-3 rounded-full bg-black hover:bg-neutral-800 text-white font-extrabold text-sm transition-colors shadow-xs cursor-pointer"
               >
-                Submit Proposal Pitch →
+                {t("camp.submitPitch", "Submit Proposal Pitch")} →
               </button>
             )}
 
             <p className="text-[11px] text-neutral-500 text-center">
-              Requires a verified Travel Creator profile on Travago.
+              {isHi ? "आवेदन हेतु सत्यापित Travago क्रिएटर प्रोफ़ाइल आवश्यक है।" : "Requires a verified Travel Creator profile on Travago."}
             </p>
           </div>
         </div>

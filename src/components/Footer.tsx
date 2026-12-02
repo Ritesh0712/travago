@@ -17,12 +17,14 @@ import {
   Heart,
 } from "lucide-react";
 import { TravagoLogo } from "./TravagoLogo";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   DEFAULT_PLATFORM_SETTINGS,
   PlatformSettings,
 } from "@/lib/platform-settings-types";
 
 export function Footer() {
+  const { language, t } = useLanguage();
   const [settings, setSettings] = useState<PlatformSettings>(
     DEFAULT_PLATFORM_SETTINGS
   );
@@ -102,14 +104,15 @@ export function Footer() {
             </Link>
 
             <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-sm">
-              {settings.footerDescription ||
-                DEFAULT_PLATFORM_SETTINGS.footerDescription}
+              {language === "hi"
+                ? "भारत का प्रमुख ट्रैवल क्रिएटर मार्केटप्लेस और सत्यापित बहु-दिवसीय यात्रा प्लेटफॉर्म। सभी 36 राज्यों और केंद्रशासित प्रदेशों में फोटोग्राफर्स, ड्रोन पायलट्स और टूर पैकेज बुक करें।"
+                : settings.footerDescription || DEFAULT_PLATFORM_SETTINGS.footerDescription}
             </p>
 
             {/* Social Links Strip */}
             <div className="space-y-2 pt-1">
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400">
-                Follow Travago India
+                {t("footer.follow", "Follow Travago India")}
               </p>
               <div className="flex flex-wrap items-center gap-2.5">
                 {socialLinks.map((social) => {
@@ -161,7 +164,7 @@ export function Footer() {
           {/* Destinations Column */}
           <div className="md:col-span-3 space-y-3.5">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#34E0A1]">
-              Top Destinations
+              {t("footer.topDest", "Top Destinations")}
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm text-neutral-400">
               <li>
@@ -169,7 +172,7 @@ export function Footer() {
                   href="/creators?state=Rajasthan"
                   className="hover:text-white transition-colors"
                 >
-                  Rajasthan (Jaipur, Udaipur, Jodhpur)
+                  {language === "hi" ? "राजस्थान (जयपुर, उदयपुर, जोधपुर)" : "Rajasthan (Jaipur, Udaipur, Jodhpur)"}
                 </Link>
               </li>
               <li>
@@ -177,7 +180,7 @@ export function Footer() {
                   href="/creators?state=Kerala"
                   className="hover:text-white transition-colors"
                 >
-                  Kerala (Munnar, Alleppey Backwaters)
+                  {language === "hi" ? "केरल (मुन्नार, अलेप्पी बैकवाटर्स)" : "Kerala (Munnar, Alleppey Backwaters)"}
                 </Link>
               </li>
               <li>
@@ -185,7 +188,7 @@ export function Footer() {
                   href="/trips"
                   className="hover:text-white transition-colors"
                 >
-                  Uttarakhand (Kedarnath &amp; Rishikesh)
+                  {language === "hi" ? "उत्तराखंड (केदारनाथ व ऋषिकेश)" : "Uttarakhand (Kedarnath & Rishikesh)"}
                 </Link>
               </li>
               <li>
@@ -193,15 +196,15 @@ export function Footer() {
                   href="/creators?state=Himachal%20Pradesh"
                   className="hover:text-white transition-colors"
                 >
-                  Himachal Pradesh (Manali, Spiti Valley)
+                  {language === "hi" ? "हिमाचल प्रदेश (मनाली, स्पीति वैली)" : "Himachal Pradesh (Manali, Spiti Valley)"}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/creators?state=Ladakh"
+                  href="/creators?state=Ladakh%20(UT)"
                   className="hover:text-white transition-colors"
                 >
-                  Ladakh (Leh, Nubra Valley, Pangong)
+                  {language === "hi" ? "लद्दाख (लेह, नुब्रा वैली, पैंगोंग)" : "Ladakh (Leh, Nubra Valley, Pangong)"}
                 </Link>
               </li>
               <li>
@@ -209,7 +212,7 @@ export function Footer() {
                   href="/creators?state=Goa"
                   className="hover:text-white transition-colors"
                 >
-                  Goa (Panaji, Coastal Beach Shoots)
+                  {language === "hi" ? "गोवा (पणजी, कोस्टल बीच शूट्स)" : "Goa (Panaji, Coastal Beach Shoots)"}
                 </Link>
               </li>
               <li>
@@ -217,7 +220,7 @@ export function Footer() {
                   href="/creators?state=Jammu%20and%20Kashmir"
                   className="hover:text-white transition-colors"
                 >
-                  Kashmir (Gulmarg, Dal Lake, Pahalgam)
+                  {language === "hi" ? "कश्मीर (गुलमर्ग, डल झील, पहलगाम)" : "Kashmir (Gulmarg, Dal Lake, Pahalgam)"}
                 </Link>
               </li>
             </ul>
@@ -226,7 +229,7 @@ export function Footer() {
           {/* Marketplace Services Column */}
           <div className="md:col-span-2 space-y-3.5">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#34E0A1]">
-              Marketplace
+              {t("footer.marketplace", "Marketplace")}
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm text-neutral-400">
               <li>
@@ -234,7 +237,7 @@ export function Footer() {
                   href="/creators"
                   className="hover:text-white transition-colors"
                 >
-                  Travel Creators
+                  {t("home.cardCreators", "Travel Creators")}
                 </Link>
               </li>
               <li>
@@ -242,7 +245,7 @@ export function Footer() {
                   href="/trips"
                   className="hover:text-white transition-colors"
                 >
-                  Multi-Day Trips &amp; Yatras
+                  {t("home.cardTrips", "Multi-Day Trips & Yatras")}
                 </Link>
               </li>
               <li>
@@ -250,7 +253,7 @@ export function Footer() {
                   href="/campaigns"
                   className="hover:text-white transition-colors"
                 >
-                  Brand Campaigns
+                  {language === "hi" ? "ब्रांड अभियान" : "Brand Campaigns"}
                 </Link>
               </li>
               <li>
@@ -258,7 +261,7 @@ export function Footer() {
                   href="/sponsored-trips"
                   className="hover:text-white transition-colors"
                 >
-                  Sponsored Resort Trips
+                  {language === "hi" ? "स्पॉन्सर्ड रिसॉर्ट ट्रिप्स" : "Sponsored Resort Trips"}
                 </Link>
               </li>
               <li>
@@ -266,7 +269,7 @@ export function Footer() {
                   href="/shop"
                   className="hover:text-white transition-colors"
                 >
-                  Travel Gear Shop
+                  {language === "hi" ? "ट्रैवल गियर शॉप" : "Travel Gear Shop"}
                 </Link>
               </li>
               <li>
@@ -274,7 +277,7 @@ export function Footer() {
                   href="/creator/register"
                   className="hover:text-white transition-colors"
                 >
-                  Join as Creator
+                  {t("home.joinCreatorCta", "Join as Creator")}
                 </Link>
               </li>
               <li>
@@ -282,7 +285,7 @@ export function Footer() {
                   href="/business/register"
                   className="hover:text-white transition-colors"
                 >
-                  Partner as Brand / Hotel
+                  {t("home.joinBrandTitle", "Partner as Brand / Hotel")}
                 </Link>
               </li>
               <li>
@@ -290,7 +293,7 @@ export function Footer() {
                   href="/join/planner"
                   className="hover:text-white transition-colors"
                 >
-                  Apply as Trip Planner
+                  {language === "hi" ? "ट्रिप प्लानर आवेदन" : "Apply as Trip Planner"}
                 </Link>
               </li>
               <li>
@@ -298,7 +301,7 @@ export function Footer() {
                   href="/marketplace/bookings"
                   className="hover:text-white transition-colors"
                 >
-                  My Bookings &amp; Orders
+                  {t("bookings.title", "My Bookings & Orders")}
                 </Link>
               </li>
             </ul>
@@ -307,12 +310,12 @@ export function Footer() {
           {/* Safety & Helplines Column */}
           <div className="md:col-span-3 space-y-3.5">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#34E0A1]">
-              Safety &amp; Official Helplines
+              {t("footer.helplines", "Safety & Official Helplines")}
             </h3>
             <div className="space-y-2.5 text-xs">
               <div className="p-3 rounded-2xl bg-neutral-900/80 border border-neutral-800/90 space-y-0.5 hover:border-neutral-700 transition-colors">
                 <p className="font-bold text-white text-[11px]">
-                  Ministry of Tourism (Incredible India)
+                  {t("footer.ministry", "Ministry of Tourism (Incredible India)")}
                 </p>
                 <p className="text-[#34E0A1] font-extrabold">
                   {settings.touristHelpline ||
@@ -321,7 +324,7 @@ export function Footer() {
               </div>
               <div className="p-3 rounded-2xl bg-neutral-900/80 border border-neutral-800/90 space-y-0.5 hover:border-neutral-700 transition-colors">
                 <p className="font-bold text-white text-[11px]">
-                  National Emergency (Police, Medical, Fire)
+                  {t("footer.emergency", "National Emergency (Police, Medical, Fire)")}
                 </p>
                 <p className="text-[#34E0A1] font-extrabold">
                   {settings.emergencyHelpline ||
@@ -330,7 +333,7 @@ export function Footer() {
               </div>
               <div className="p-3 rounded-2xl bg-neutral-900/80 border border-neutral-800/90 space-y-0.5 hover:border-neutral-700 transition-colors">
                 <p className="font-bold text-white text-[11px]">
-                  Indian Railways (IRCTC / RailMadad)
+                  {t("footer.railways", "Indian Railways (IRCTC / RailMadad)")}
                 </p>
                 <p className="text-[#34E0A1] font-extrabold">
                   {settings.railwayHelpline ||
@@ -360,13 +363,13 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-3 text-neutral-400">
             <span className="flex items-center gap-1 text-neutral-300">
               <Globe2 className="w-3.5 h-3.5 text-[#34E0A1]" />
-              Currency: {settings.currency || "INR (₹)"}
+              {t("footer.currency", "Currency:")} {settings.currency || "INR (₹)"}
             </span>
             <span>&bull;</span>
             <span>IST (UTC+05:30)</span>
             <span>&bull;</span>
             <span className="flex items-center gap-1">
-              100% Made in India{" "}
+              {t("footer.madeInIndia", "100% Made in India")}{" "}
               <Heart className="w-3 h-3 text-rose-500 fill-rose-500 inline" />
             </span>
           </div>

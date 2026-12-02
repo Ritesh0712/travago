@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import { Download, X, Smartphone, Sparkles, Check } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function PwaInstallPrompt() {
+  const { language } = useLanguage();
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -94,14 +96,14 @@ export function PwaInstallPrompt() {
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <h4 className="font-extrabold text-white text-sm truncate font-display">
-                Install Travago App
+                {language === "hi" ? "Travago ऐप इंस्टॉल करें" : "Install Travago App"}
               </h4>
               <span className="px-2 py-0.5 rounded-full bg-[#00AA6C]/20 text-[#34E0A1] text-[10px] font-black uppercase">
                 PWA
               </span>
             </div>
             <p className="text-xs text-neutral-300 truncate mt-0.5">
-              1-tap access, offline booking tickets &amp; reels.
+              {language === "hi" ? "1-टैप एक्सेस, ऑफलाइन टिकट व रील्स" : "1-tap access, offline booking tickets & reels."}
             </p>
           </div>
         </div>
@@ -111,7 +113,7 @@ export function PwaInstallPrompt() {
             onClick={handleInstallClick}
             className="px-4 py-2 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5"
           >
-            <Download className="w-3.5 h-3.5" /> Install
+            <Download className="w-3.5 h-3.5" /> {language === "hi" ? "इंस्टॉल" : "Install"}
           </button>
           <button
             onClick={handleDismiss}

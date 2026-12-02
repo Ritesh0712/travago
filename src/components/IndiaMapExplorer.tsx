@@ -12,6 +12,8 @@ import {
   ChevronRight,
   Check,
 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { trState } from "@/lib/translations";
 
 export interface IndiaHub {
   id: string;
@@ -136,6 +138,7 @@ export function IndiaMapExplorer({
   onSelectState,
   target = "trips",
 }: IndiaMapExplorerProps) {
+  const { language, t } = useLanguage();
   const [activeHub, setActiveHub] = useState<IndiaHub>(INDIA_TRAVEL_HUBS[0]);
 
   const handleHubClick = (hub: IndiaHub) => {
@@ -159,11 +162,13 @@ export function IndiaMapExplorer({
               <Compass className="w-4 h-4 animate-spin-slow" />
             </span>
             <h3 className="text-xl sm:text-2xl font-black font-display tracking-tight text-white">
-              Interactive India Map Explorer
+              {t("map.heading", "Interactive India Map Explorer")}
             </h3>
           </div>
           <p className="text-xs text-neutral-400 mt-1">
-            Click any pin on the map to discover verified {target === "trips" ? "circuit tours" : "creators & drone pilots"} across India.
+            {target === "trips"
+              ? t("map.subTrips", "Click any pin on the map to discover verified circuit tours across India.")
+              : t("map.subCreators", "Click any pin on the map to discover verified creators & drone pilots across India.")}
           </p>
         </div>
 
@@ -172,7 +177,7 @@ export function IndiaMapExplorer({
             onClick={() => onSelectState && onSelectState("All")}
             className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
           >
-            Reset to All India ({selectedState}) &times;
+            {t("map.resetAll", "Reset to All India")} ({trState(selectedState, language)}) &times;
           </button>
         )}
       </div>
@@ -256,7 +261,7 @@ export function IndiaMapExplorer({
               <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-transparent" />
               <div className="absolute top-3 left-3">
                 <span className="px-2.5 py-1 rounded-full bg-[#00AA6C] text-black font-extrabold text-[11px] shadow-xs">
-                  {activeHub.state}
+                  {trState(activeHub.state, language)}
                 </span>
               </div>
               <div className="absolute bottom-3 left-3 right-3">
@@ -273,7 +278,7 @@ export function IndiaMapExplorer({
               {/* Highlights */}
               <div className="space-y-1.5">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400 block">
-                  Top Attractions &amp; Photo Spots
+                  {t("map.topSpots", "Top Attractions & Photo Spots")}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {activeHub.highlights.map((spot) => (
@@ -291,18 +296,18 @@ export function IndiaMapExplorer({
               <div className="grid grid-cols-2 gap-3 pt-2 border-t border-neutral-800/80">
                 <div className="bg-neutral-900/60 p-3 rounded-xl border border-neutral-800 text-center">
                   <span className="text-lg font-black text-[#34E0A1] block">
-                    {activeHub.tripsCount} Circuits
+                    {activeHub.tripsCount} {t("map.circuits", "Circuits")}
                   </span>
                   <span className="text-[10px] text-neutral-400 font-semibold uppercase">
-                    Multi-Day Tours
+                    {t("map.multiDayTours", "Multi-Day Tours")}
                   </span>
                 </div>
                 <div className="bg-neutral-900/60 p-3 rounded-xl border border-neutral-800 text-center">
                   <span className="text-lg font-black text-white block">
-                    {activeHub.creatorsCount} Pros
+                    {activeHub.creatorsCount} {t("map.pros", "Pros")}
                   </span>
                   <span className="text-[10px] text-neutral-400 font-semibold uppercase">
-                    Photographers &amp; Drone
+                    {t("map.photoDrone", "Photographers & Drone")}
                   </span>
                 </div>
               </div>
@@ -314,7 +319,7 @@ export function IndiaMapExplorer({
                   onClick={() => onSelectState && onSelectState(activeHub.state)}
                   className="w-full py-3 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
                 >
-                  Explore {activeHub.state.replace(" (UT)", "")} ({target === "trips" ? "Tours" : "Creators"}) →
+                  {t("map.explore", "Explore")} {trState(activeHub.state.replace(" (UT)", ""), language)} ({target === "trips" ? t("home.toursBadge", "Tours") : t("nav.creators", "Creators")}) →
                 </button>
               </div>
             </div>

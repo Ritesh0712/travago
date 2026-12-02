@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   ALL_INDIAN_CITIES,
   ALL_INDIAN_STATES_AND_UTS,
@@ -93,6 +94,8 @@ const STATUS_BADGE: Record<string, string> = {
 
 export default function PlannerDashboardPage() {
   const { user, loading: authLoading } = useAuth();
+  const { language } = useLanguage();
+  const isHi = language === "hi";
   const [activeTab, setActiveTab] = useState<PlannerTab>("trips");
   const [trips, setTrips] = useState<PlannerTrip[]>([]);
   const [bookings, setBookings] = useState<PlannerBooking[]>([]);
@@ -600,14 +603,15 @@ export default function PlannerDashboardPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#34E0A1] text-black text-xs font-extrabold mb-3">
               <Compass className="w-3.5 h-3.5" />
-              Trip Planner Studio • Moderation Enabled
+              {isHi ? "ट्रिप प्लानर स्टूडियो • मॉडरेशन सक्रिय" : "Trip Planner Studio • Moderation Enabled"}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Welcome, {user.name}
+              {isHi ? `स्वागत है, ${user.name}` : `Welcome, ${user.name}`}
             </h1>
             <p className="text-sm text-white/80 mt-1 max-w-2xl">
-              Build day-by-day itineraries with photos for every day. New and
-              edited trips undergo Admin review before travellers can book them.
+              {isHi
+                ? "हर दिन की तस्वीरों के साथ बहु-दिवसीय यात्रा कार्यक्रम बनाएं। एडमिन स्वीकृति के बाद यात्री इन्हें बुक कर सकते हैं।"
+                : "Build day-by-day itineraries with photos for every day. New and edited trips undergo Admin review before travellers can book them."}
             </p>
           </div>
 
@@ -620,7 +624,7 @@ export default function PlannerDashboardPage() {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#34E0A1] hover:bg-[#22CE8E] text-black font-extrabold text-sm transition-colors shrink-0 self-start md:self-auto"
           >
             <Plus className="w-4 h-4" />
-            Create New Trip Package
+            {isHi ? "नया टूर पैकेज बनाएं" : "Create New Trip Package"}
           </button>
         </div>
       </div>

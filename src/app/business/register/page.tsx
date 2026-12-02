@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { ALL_INDIAN_STATES_AND_UTS } from "@/lib/india-data";
 
 const BRAND_TYPES = [
@@ -30,6 +31,8 @@ const BRAND_TYPES = [
 export default function BusinessRegisterPage() {
   const router = useRouter();
   const { user, refreshUser } = useAuth();
+  const { language } = useLanguage();
+  const isHi = language === "hi";
 
   const [companyName, setCompanyName] = useState("");
   const [brandType, setBrandType] = useState(BRAND_TYPES[0]);
@@ -92,13 +95,15 @@ export default function BusinessRegisterPage() {
         <div className="text-center max-w-xl mx-auto space-y-2 mb-8">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] text-[#004F32] text-xs font-black uppercase tracking-wider">
             <Building2 className="w-3.5 h-3.5 text-[#00AA6C]" />
-            Business &amp; Brand Partner
+            {isHi ? "बिज़नेस व ब्रांड पार्टनर" : "Business & Brand Partner"}
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Register Your Brand on Travago
+            {isHi ? "Travago पर अपना ब्रांड रजिस्टर करें" : "Register Your Brand on Travago"}
           </h1>
           <p className="text-xs sm:text-sm text-neutral-600">
-            Hire elite travel creators, photographers &amp; videographers. Publish sponsored campaigns and boost your resort or property bookings.
+            {isHi
+              ? "शीर्ष ट्रैवल क्रिएटर्स, फोटोग्राफर्स और वीडियोग्राफर्स हायर करें। स्पॉन्सर्ड अभियान चलाएं और प्रॉपर्टी बुकिंग बढ़ाएं।"
+              : "Hire elite travel creators, photographers & videographers. Publish sponsored campaigns and boost your resort or property bookings."}
           </p>
         </div>
 

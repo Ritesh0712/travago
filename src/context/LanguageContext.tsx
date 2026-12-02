@@ -23,16 +23,27 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem("travago_lang") as Language | null;
       if (saved === "en" || saved === "hi") {
         setLanguageState(saved);
+        document.documentElement.lang = saved;
       }
     } catch {
       // ignore
     }
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "travago_lang" && (e.newValue === "en" || e.newValue === "hi")) {
+        setLanguageState(e.newValue);
+        document.documentElement.lang = e.newValue;
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     try {
       localStorage.setItem("travago_lang", lang);
+      document.documentElement.lang = lang;
     } catch {
       // ignore
     }

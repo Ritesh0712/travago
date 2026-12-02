@@ -16,6 +16,7 @@ import {
   Youtube,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { ALL_INDIAN_STATES_AND_UTS } from "@/lib/india-data";
 
 const CATEGORIES = [
@@ -33,6 +34,8 @@ const CATEGORIES = [
 export default function CreatorRegisterPage() {
   const router = useRouter();
   const { user, refreshUser } = useAuth();
+  const { language } = useLanguage();
+  const isHi = language === "hi";
 
   const [displayName, setDisplayName] = useState(user?.name || "");
   const [tagline, setTagline] = useState("");
@@ -114,13 +117,15 @@ export default function CreatorRegisterPage() {
         <div className="text-center space-y-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] text-[#004F32] text-xs font-bold">
             <Camera className="w-3.5 h-3.5 text-[#00AA6C]" />
-            Creator Onboarding
+            {isHi ? "क्रिएटर ऑनबोर्डिंग" : "Creator Onboarding"}
           </span>
           <h1 className="text-3xl font-extrabold text-black">
-            Join the Travel Creator Marketplace
+            {isHi ? "ट्रैवल क्रिएटर मार्केटप्लेस से जुड़ें" : "Join the Travel Creator Marketplace"}
           </h1>
           <p className="text-xs sm:text-sm text-neutral-600 max-w-md mx-auto">
-            Monetize your travel photography, drone video, and reels. Connect with hotels, resorts, tourism brands, and private travellers.
+            {isHi
+              ? "अपनी ट्रैवल फोटोग्राफी, ड्रोन वीडियो और रील्स से कमाई करें। होटल, रिसॉर्ट व यात्रियों से सीधे जुड़ें।"
+              : "Monetize your travel photography, drone video, and reels. Connect with hotels, resorts, tourism brands, and private travellers."}
           </p>
         </div>
 

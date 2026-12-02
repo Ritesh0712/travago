@@ -18,10 +18,14 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { trCategory, trStatus } from "@/lib/translations";
 
 export default function MarketplaceBookingsPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
 
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -131,13 +135,15 @@ export default function MarketplaceBookingsPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] text-[#004F32] text-xs font-extrabold uppercase tracking-wider mb-2">
               <ShieldCheck className="w-3.5 h-3.5 text-[#00AA6C]" />
-              Travago Pay Escrow Protection
+              {t("checkout.secureEscrow", "Travago Pay Escrow Protection")}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              My Creator Bookings &amp; Projects
+              {isHi ? "मेरी क्रिएटर बुकिंग व प्रोजेक्ट्स" : "My Creator Bookings & Projects"}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-600 mt-1">
-              Track creator deliverables, approve submitted work, chat, and submit ratings.
+              {isHi
+                ? "क्रिएटर के डिलिवरेबल्स ट्रैक करें, कार्य स्वीकृत करें, चैट करें और समीक्षा दें।"
+                : "Track creator deliverables, approve submitted work, chat, and submit ratings."}
             </p>
           </div>
 
@@ -146,7 +152,7 @@ export default function MarketplaceBookingsPage() {
               href="/creators"
               className="px-5 py-2.5 rounded-full bg-black hover:bg-neutral-800 text-white text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap"
             >
-              Hire More Creators
+              {isHi ? "और क्रिएटर्स हायर करें" : "Hire More Creators"}
             </Link>
           </div>
         </div>
@@ -166,10 +172,10 @@ export default function MarketplaceBookingsPage() {
                 }`}
               >
                 {st === "DeliverablesSubmitted"
-                  ? "Deliverables Ready"
+                  ? (isHi ? "डिलिवरेबल्स तैयार" : "Deliverables Ready")
                   : st === "All"
-                  ? `All Bookings (${bookings.length})`
-                  : st}
+                  ? `${isHi ? "सभी बुकिंग" : "All Bookings"} (${bookings.length})`
+                  : trStatus(st, language)}
               </button>
             )
           )}
@@ -221,10 +227,10 @@ export default function MarketplaceBookingsPage() {
                         )}
                       </div>
                       <p className="text-xs text-neutral-500">
-                        {b.creator?.primaryCategory} • {b.location}
+                        {trCategory(b.creator?.primaryCategory || "", language)} • {b.location}
                       </p>
                       <p className="text-xs font-semibold text-neutral-700 mt-1">
-                        Title: <strong className="text-black">{b.title}</strong>
+                        {isHi ? "शीर्षक:" : "Title:"} <strong className="text-black">{b.title}</strong>
                       </p>
                     </div>
                   </div>
@@ -243,19 +249,19 @@ export default function MarketplaceBookingsPage() {
                           : "bg-neutral-100 text-neutral-700"
                       }`}
                     >
-                      {b.status}
+                      {trStatus(b.status, language)}
                     </span>
                     <p className="text-lg font-black text-black mt-1">
                       ₹{b.totalAmount?.toLocaleString("en-IN")}
                     </p>
                     <p className="text-[10px] font-bold text-neutral-400 uppercase">
-                      Payment: {b.paymentStatus}
+                      {isHi ? "भुगतान:" : "Payment:"} {trStatus(b.paymentStatus, language)}
                     </p>
                   </div>
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-[#F2F1EC] text-xs space-y-1">
-                  <p className="font-bold text-neutral-700">Scope of Work:</p>
+                  <p className="font-bold text-neutral-700">{isHi ? "कार्य का विवरण:" : "Scope of Work:"}</p>
                   <p className="text-neutral-600">{b.requirements}</p>
                 </div>
 
@@ -296,7 +302,7 @@ export default function MarketplaceBookingsPage() {
                       className="px-3.5 py-1.5 rounded-full border border-neutral-300 hover:border-black text-xs font-bold transition-colors inline-flex items-center gap-1.5"
                     >
                       <MessageSquare className="w-3.5 h-3.5 text-[#00AA6C]" />
-                      Direct Chat
+                      {isHi ? "सीधी चैट" : "Direct Chat"}
                     </Link>
 
                     {b.paymentStatus === "Unpaid" && (
@@ -305,7 +311,7 @@ export default function MarketplaceBookingsPage() {
                         className="px-4 py-1.5 rounded-full bg-black hover:bg-neutral-800 text-white text-xs font-extrabold transition-colors inline-flex items-center gap-1.5"
                       >
                         <CreditCard className="w-3.5 h-3.5 text-[#34E0A1]" />
-                        Pay via Travago Pay →
+                        {isHi ? "Travago Pay से भुगतान करें →" : "Pay via Travago Pay →"}
                       </Link>
                     )}
 
@@ -316,7 +322,7 @@ export default function MarketplaceBookingsPage() {
                         className="px-4 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-[#006B43] text-xs font-extrabold transition-colors inline-flex items-center gap-1.5"
                       >
                         <CreditCard className="w-3.5 h-3.5 text-[#00AA6C]" />
-                        Tax Invoice &amp; Pass →
+                        {isHi ? "टैक्स चालान व पास →" : "Tax Invoice & Pass →"}
                       </Link>
                     )}
                   </div>
@@ -329,7 +335,7 @@ export default function MarketplaceBookingsPage() {
                         className="px-4 py-1.5 rounded-full bg-[#00AA6C] text-white text-xs font-extrabold hover:bg-[#008f5a] transition-colors cursor-pointer inline-flex items-center gap-1"
                       >
                         <Star className="w-3.5 h-3.5 fill-white" />
-                        Write Review
+                        {isHi ? "समीक्षा लिखें" : "Write Review"}
                       </button>
                     )}
 

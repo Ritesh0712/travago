@@ -21,64 +21,80 @@ import {
   ALL_INDIAN_STATES_AND_UTS,
   INDIAN_LANGUAGES_LIST,
 } from "@/lib/india-data";
+import { useLanguage } from "@/context/LanguageContext";
 
 type SearchTab = "all" | "trips" | "creators" | "states" | "languages" | "shop";
 
 const TABS: Array<{
   id: SearchTab;
+  labelKey: string;
   label: string;
+  phKey: string;
   placeholder: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   {
     id: "all",
+    labelKey: "search.tabAll",
     label: "Search All",
+    phKey: "search.phAll",
     placeholder: "Places to go, creators, Kedarnath trips...",
     icon: Globe2,
   },
   {
     id: "trips",
+    labelKey: "search.tabTrips",
     label: "Trip Packages",
+    phKey: "search.phTrips",
     placeholder: "Search Rishikesh to Kedarnath, Spiti Valley, Meghalaya...",
     icon: MapIcon,
   },
   {
     id: "creators",
+    labelKey: "search.tabCreators",
     label: "Travel Creators",
+    phKey: "search.phCreators",
     placeholder: "Search creator name, drone videographers, reel makers...",
     icon: Camera,
   },
   {
     id: "states",
+    labelKey: "search.tabStates",
     label: "States & UTs",
+    phKey: "search.phStates",
     placeholder: "Enter an Indian state (Rajasthan, Ladakh, Goa, Kerala...)",
     icon: MapPin,
   },
   {
     id: "languages",
+    labelKey: "search.tabLanguages",
     label: "By Language",
+    phKey: "search.phLanguages",
     placeholder: "Find creators in Hindi, Tamil, Malayalam, Marathi...",
     icon: Languages,
   },
   {
     id: "shop",
+    labelKey: "search.tabShop",
     label: "Travel Gear",
+    phKey: "search.phShop",
     placeholder: "Search backpacks, trekking shoes, power banks...",
     icon: ShoppingBag,
   },
 ];
 
 const TRENDING_SEARCHES = [
-  { label: "Kedarnath Yatra", type: "trips", query: "Kedarnath" },
-  { label: "Goa Reel Creators", type: "creators", query: "Goa" },
-  { label: "Rajasthan Photographers", type: "creators", query: "Rajasthan" },
-  { label: "Spiti 4x4 Expedition", type: "trips", query: "Spiti" },
-  { label: "Kerala Drone Shoots", type: "creators", query: "Kerala" },
-  { label: "Manali Travel Filmmakers", type: "creators", query: "Himachal Pradesh" },
+  { label: "Kedarnath Yatra", hi: "केदारनाथ यात्रा", type: "trips", query: "Kedarnath" },
+  { label: "Goa Reel Creators", hi: "गोवा रील क्रिएटर्स", type: "creators", query: "Goa" },
+  { label: "Rajasthan Photographers", hi: "राजस्थान फोटोग्राफर्स", type: "creators", query: "Rajasthan" },
+  { label: "Spiti 4x4 Expedition", hi: "स्पीति 4x4 अभियान", type: "trips", query: "Spiti" },
+  { label: "Kerala Drone Shoots", hi: "केरल ड्रोन शूट", type: "creators", query: "Kerala" },
+  { label: "Manali Travel Filmmakers", hi: "मनाली फिल्ममेकर्स", type: "creators", query: "Himachal Pradesh" },
 ];
 
 export function TripadvisorHeroSearch() {
   const router = useRouter();
+  const { language: appLang, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<SearchTab>("all");
   const [query, setQuery] = useState("");
   const [language, setLanguage] = useState("");
@@ -167,7 +183,7 @@ export function TripadvisorHeroSearch() {
               }`}
             >
               <tab.icon className="w-4 h-4 shrink-0" />
-              <span>{tab.label}</span>
+              <span>{t(tab.labelKey, tab.label)}</span>
             </button>
           );
         })}
@@ -191,7 +207,7 @@ export function TripadvisorHeroSearch() {
                 setShowSuggestions(true);
               }}
               onFocus={() => setShowSuggestions(true)}
-              placeholder={currentTab.placeholder}
+              placeholder={t(currentTab.phKey, currentTab.placeholder)}
               aria-label="Search destinations, creators, trips, or travel gear"
               className="w-full py-2 bg-transparent text-sm sm:text-base text-black placeholder:text-neutral-500 outline-none"
               autoComplete="off"
@@ -221,7 +237,7 @@ export function TripadvisorHeroSearch() {
                 onChange={(e) => setLanguage(e.target.value)}
                 className="w-full sm:w-36 py-2 px-1 bg-transparent text-xs sm:text-sm font-semibold text-neutral-800 outline-none cursor-pointer"
               >
-                <option value="">Any Language</option>
+                <option value="">{t("search.anyLang", "Any Language")}</option>
                 {INDIAN_LANGUAGES_LIST.map((lang) => (
                   <option key={lang} value={lang}>
                     {lang}
@@ -236,7 +252,7 @@ export function TripadvisorHeroSearch() {
             type="submit"
             className="px-7 py-2.5 sm:py-3 rounded-full bg-[#34E0A1] hover:bg-[#22CE8E] text-black font-extrabold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-sm"
           >
-            Search
+            {t("search.btn", "Search")}
           </button>
         </form>
 
@@ -244,13 +260,13 @@ export function TripadvisorHeroSearch() {
         {showSuggestions && liveSuggestions.length > 0 && (
           <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-neutral-200 shadow-xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-150">
             <div className="p-2 border-b border-neutral-100 bg-neutral-50/70 flex items-center justify-between text-[11px] font-bold text-neutral-500 uppercase tracking-wider px-3">
-              <span>Matching Destinations &amp; Circuits</span>
+              <span>{t("search.matching", "Matching Destinations & Circuits")}</span>
               <button
                 type="button"
                 onClick={() => setShowSuggestions(false)}
                 className="text-neutral-400 hover:text-black"
               >
-                Close
+                {t("common.close", "Close")}
               </button>
             </div>
             <div className="p-1.5 divide-y divide-neutral-100">
@@ -288,7 +304,7 @@ export function TripadvisorHeroSearch() {
       <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5 text-xs">
         <span className="inline-flex items-center gap-1 font-extrabold text-neutral-600 mr-1 text-[11px] uppercase tracking-wider">
           <Flame className="w-3.5 h-3.5 text-amber-500" />
-          Popular:
+          {appLang === "hi" ? "लोकप्रिय:" : "Popular:"}
         </span>
         {TRENDING_SEARCHES.map((chip) => (
           <button
@@ -300,7 +316,7 @@ export function TripadvisorHeroSearch() {
             }}
             className="px-3 py-1 rounded-full bg-white hover:bg-neutral-100 text-neutral-700 hover:text-black border border-neutral-200/80 hover:border-black text-[11px] font-semibold transition-all shadow-2xs hover:scale-105 cursor-pointer"
           >
-            {chip.label}
+            {appLang === "hi" ? chip.hi : chip.label}
           </button>
         ))}
       </div>

@@ -18,6 +18,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { initiateRazorpayPayment } from "@/lib/razorpay-client";
 
 type PayTab = "UPI" | "Card" | "NetBanking";
@@ -26,6 +27,8 @@ export default function MarketplaceCheckoutPage() {
   const params = useParams<{ bookingId: string }>();
   const router = useRouter();
   const { user } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
   const bookingId = params.bookingId;
 
   const [booking, setBooking] = useState<any>(null);
@@ -191,13 +194,15 @@ export default function MarketplaceCheckoutPage() {
         <div className="text-center max-w-lg mx-auto space-y-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] text-[#004F32] text-xs font-black uppercase tracking-wider">
             <ShieldCheck className="w-3.5 h-3.5 text-[#00AA6C]" />
-            Travago Pay Escrow Guarantee
+            {t("checkout.secureEscrow", "Travago Pay Escrow Guarantee")}
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Checkout &amp; Confirm Hire
+            {t("checkout.completeHire", "Checkout & Confirm Hire")}
           </h1>
           <p className="text-xs text-neutral-600">
-            Funds are held in secure Travago escrow and released to the creator only after you approve deliverables.
+            {isHi
+              ? "आपकी राशि Travago एस्क्रो में सुरक्षित रहती है और काम स्वीकृत होने पर ही क्रिएटर को जारी की जाती है।"
+              : "Funds are held in secure Travago escrow and released to the creator only after you approve deliverables."}
           </p>
         </div>
 
@@ -207,10 +212,10 @@ export default function MarketplaceCheckoutPage() {
             <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-black flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-[#00AA6C]" />
-                Select Payment Method
+                {isHi ? "भुगतान का तरीका चुनें" : "Select Payment Method"}
               </h2>
               <span className="text-[11px] font-bold text-neutral-500 flex items-center gap-1">
-                <Lock className="w-3 h-3 text-[#00AA6C]" /> 256-Bit Encrypted
+                <Lock className="w-3 h-3 text-[#00AA6C]" /> {isHi ? "256-बिट एन्क्रिप्टेड" : "256-Bit Encrypted"}
               </span>
             </div>
 
@@ -272,7 +277,9 @@ export default function MarketplaceCheckoutPage() {
                 ) : (
                   <>
                     <ShieldCheck className="w-4 h-4 text-emerald-300" />
-                    Pay ₹{booking.totalAmount?.toLocaleString("en-IN")} with Razorpay
+                    {isHi
+                      ? `Razorpay द्वारा ₹${booking.totalAmount?.toLocaleString("en-IN")} भुगतान करें`
+                      : `Pay ₹${booking.totalAmount?.toLocaleString("en-IN")} with Razorpay`}
                   </>
                 )}
               </button>

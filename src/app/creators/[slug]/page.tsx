@@ -24,6 +24,8 @@ import {
   Play,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { trCategory, trState } from "@/lib/translations";
 import { ReelModal, ReelItem } from "@/components/ReelModal";
 
 interface Service {
@@ -41,6 +43,7 @@ interface PortfolioItem {
   category: string;
   mediaType: string;
   mediaUrl: string;
+  thumbnailUrl?: string | null;
   location?: string | null;
 }
 
@@ -96,6 +99,8 @@ export default function CreatorDetailPage({
   const { slug } = use(params);
   const router = useRouter();
   const { user } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
 
   const [creator, setCreator] = useState<CreatorProfileData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -245,7 +250,7 @@ export default function CreatorDetailPage({
             href="/creators"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-bold transition-colors"
           >
-            &larr; All Creators
+            ← {isHi ? "सभी क्रिएटर्स" : "All Creators"}
           </Link>
         </div>
       </div>
@@ -267,11 +272,11 @@ export default function CreatorDetailPage({
                 {creator.isVerified && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAFBF4] text-[#006B43] text-xs font-bold border border-emerald-200">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#00AA6C]" />
-                    Verified Creator
+                    {isHi ? "सत्यापित क्रिएटर" : "Verified Creator"}
                   </span>
                 )}
                 <span className="px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-800 text-xs font-bold">
-                  {creator.primaryCategory}
+                  {trCategory(creator.primaryCategory, language)}
                 </span>
               </div>
 
@@ -284,12 +289,12 @@ export default function CreatorDetailPage({
               <p className="text-xs text-neutral-500 flex items-center gap-2">
                 <span className="flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-[#00AA6C]" />
-                  {creator.city}, {creator.state}
+                  {creator.city}, {trState(creator.state, language)}
                 </span>
                 <span>&bull;</span>
                 <span className="flex items-center gap-1 font-bold text-black">
                   <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  {creator.ratings.toFixed(1)} ({creator.reviewCount} reviews)
+                  {creator.ratings.toFixed(1)} ({creator.reviews.length > 0 ? creator.reviews.length : creator.reviewCount} {isHi ? "समीक्षाएं" : "reviews"})
                 </span>
               </p>
 
@@ -342,7 +347,7 @@ export default function CreatorDetailPage({
           <div className="flex flex-col sm:flex-row md:flex-col items-stretch md:items-end gap-2.5 shrink-0 pt-2 md:pt-0">
             <div className="text-left md:text-right">
               <span className="text-xs text-neutral-500 font-semibold block">
-                Starting Package
+                {t("creators.startingPkg", "Starting Package")}
               </span>
               <span className="text-2xl font-black text-black">
                 ₹{creator.startingPrice.toLocaleString("en-IN")}
@@ -360,7 +365,7 @@ export default function CreatorDetailPage({
                   className="px-4 py-3 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-white" />
-                  Watch Reels ({videoReels.length})
+                  {t("creators.watchReels", "Watch Reels")} ({videoReels.length})
                 </button>
               )}
               <Link
@@ -368,14 +373,14 @@ export default function CreatorDetailPage({
                 className="px-4 py-3 rounded-full border border-neutral-300 hover:bg-neutral-50 text-black font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
               >
                 <MessageCircle className="w-4 h-4 text-[#006B43]" />
-                Chat
+                {t("creators.chat", "Chat")}
               </Link>
               <button
                 type="button"
                 onClick={() => handleOpenBooking()}
                 className="px-6 py-3 rounded-full bg-black hover:bg-neutral-800 text-white font-extrabold text-xs sm:text-sm transition-colors shadow-xs cursor-pointer"
               >
-                Hire Creator →
+                {t("creators.hire", "Hire Creator")} →
               </button>
             </div>
           </div>
@@ -388,7 +393,7 @@ export default function CreatorDetailPage({
         <div className="lg:col-span-8 space-y-10">
           {/* About & Bio */}
           <section className="space-y-3">
-            <h2 className="text-xl font-extrabold text-black">About the Creator</h2>
+            <h2 className="text-xl font-extrabold text-black">{t("creators.about", "About the Creator")}</h2>
             <p className="text-sm text-neutral-700 leading-relaxed whitespace-pre-line">
               {creator.bio}
             </p>
@@ -396,7 +401,7 @@ export default function CreatorDetailPage({
             {skillsList.length > 0 && (
               <div className="pt-2">
                 <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider block mb-2">
-                  Skills &amp; Equipment
+                  {t("creators.skillsEquip", "Skills & Equipment")}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {skillsList.map((skill) => (
@@ -417,19 +422,20 @@ export default function CreatorDetailPage({
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-extrabold text-black flex items-center gap-2">
                 <Camera className="w-5 h-5 text-[#00AA6C]" />
-                Visual Portfolio ({creator.portfolios.length} items)
+                {t("creators.visualPortfolio", "Visual Portfolio")} ({creator.portfolios.length} {isHi ? "आइटम" : "items"})
               </h2>
             </div>
 
             {creator.portfolios.length === 0 ? (
               <p className="text-sm text-neutral-500 italic">
-                No portfolio media uploaded yet.
+                {isHi ? "अभी कोई पोर्टफोलियो मीडिया अपलोड नहीं किया गया है।" : "No portfolio media uploaded yet."}
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {creator.portfolios.map((item) => {
                   const isVideo = item.mediaType === "video" || item.category?.toLowerCase().includes("reel");
                   const vIndex = videoReels.findIndex((r) => r.id === item.id);
+                  const previewImg = item.mediaUrl.endsWith(".mp4") ? (item.thumbnailUrl || creator.coverImage) : item.mediaUrl;
                   return (
                     <div
                       key={item.id}
@@ -445,14 +451,13 @@ export default function CreatorDetailPage({
                     >
                       {isVideo ? (
                         <div className="relative w-full h-full bg-neutral-900">
-                          <video
-                            src={item.mediaUrl}
-                            muted
-                            playsInline
+                          <img
+                            src={previewImg}
+                            alt={item.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                           <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs z-10">
-                            <Play className="w-2.5 h-2.5 fill-white" /> Reel
+                            <Play className="w-2.5 h-2.5 fill-white" /> {t("creators.reelBtn", "Reel")}
                           </div>
                         </div>
                       ) : (
@@ -484,13 +489,15 @@ export default function CreatorDetailPage({
           <section className="space-y-4 pt-4 border-t border-neutral-200">
             <h2 className="text-xl font-extrabold text-black flex items-center gap-2">
               <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
-              Verified Client Reviews ({creator.reviews.length})
+              {t("creators.reviews", "Verified Client Reviews")} ({creator.reviews.length})
             </h2>
 
             {creator.reviews.length === 0 ? (
               <div className="bg-[#FAFAF8] p-6 rounded-2xl border border-neutral-200 text-center">
                 <p className="text-xs sm:text-sm text-neutral-600">
-                  This creator has maintained verified status. Client reviews appear here following completed assignments.
+                  {isHi
+                    ? "इस क्रिएटर की प्रोफ़ाइल सत्यापित है। पूर्ण किए गए प्रोजेक्ट्स के बाद ग्राहक समीक्षाएं यहां दिखाई देंगी।"
+                    : "This creator has maintained verified status. Client reviews appear here following completed assignments."}
                 </p>
               </div>
             ) : (
@@ -540,10 +547,10 @@ export default function CreatorDetailPage({
           <div className="bg-[#FAFAF8] rounded-3xl border border-neutral-200 p-5 sm:p-6 space-y-4 sticky top-24 shadow-xs">
             <div className="flex items-center justify-between">
               <h3 className="font-extrabold text-black text-base sm:text-lg">
-                Service Packages
+                {t("creators.services", "Service Packages")}
               </h3>
               <span className="text-xs font-bold text-[#006B43]">
-                {creator.services.length} available
+                {creator.services.length} {t("creators.available", "available")}
               </span>
             </div>
 
@@ -583,14 +590,14 @@ export default function CreatorDetailPage({
                     <div className="pt-2 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-500">
                       <span className="flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-neutral-400" />
-                        {svc.deliveryDays} Days Delivery
+                        {svc.deliveryDays} {t("creators.daysDelivery", "Days Delivery")}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleOpenBooking(svc)}
                         className="px-3.5 py-1.5 rounded-full bg-black hover:bg-[#00AA6C] text-white text-xs font-bold transition-colors cursor-pointer"
                       >
-                        Book Package →
+                        {t("creators.bookPackage", "Book Package")} →
                       </button>
                     </div>
                   </div>
@@ -648,20 +655,20 @@ export default function CreatorDetailPage({
 
             <div>
               <span className="text-[10px] uppercase font-bold tracking-wider text-[#006B43] bg-emerald-50 px-2.5 py-0.5 rounded-full">
-                Hire Creator
+                {t("creators.hire", "Hire Creator")}
               </span>
               <h3 className="text-xl font-black text-black mt-1">
-                Book {creator.displayName}
+                {isHi ? `${creator.displayName} को बुक करें` : `Book ${creator.displayName}`}
               </h3>
               <p className="text-xs text-neutral-600 mt-0.5">
-                {selectedService ? selectedService.title : "Custom Photography & Video Shoot"}
+                {selectedService ? selectedService.title : (isHi ? "कस्टम फोटोग्राफी व वीडियो शूट" : "Custom Photography & Video Shoot")}
               </p>
             </div>
 
             <form onSubmit={handleBookingSubmit} className="space-y-4 text-xs sm:text-sm">
               <div>
                 <label className="block font-bold text-neutral-800 mb-1">
-                  Shoot Location / Destination
+                  {isHi ? "शूट स्थान / गंतव्य" : "Shoot Location / Destination"}
                 </label>
                 <input
                   type="text"
@@ -676,7 +683,7 @@ export default function CreatorDetailPage({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-neutral-800 mb-1">
-                    Tentative Date
+                    {isHi ? "संभावित तिथि" : "Tentative Date"}
                   </label>
                   <input
                     type="date"
@@ -688,7 +695,7 @@ export default function CreatorDetailPage({
                 </div>
                 <div>
                   <label className="block font-bold text-neutral-800 mb-1">
-                    Budget (₹ INR)
+                    {isHi ? "बजट (₹ INR)" : "Budget (₹ INR)"}
                   </label>
                   <input
                     type="number"
@@ -703,26 +710,26 @@ export default function CreatorDetailPage({
 
               <div>
                 <label className="block font-bold text-neutral-800 mb-1">
-                  Deliverables &amp; Assignment Brief
+                  {isHi ? "डिलिवरेबल्स और शूट विवरण" : "Deliverables & Assignment Brief"}
                 </label>
                 <textarea
                   rows={3}
                   required
                   value={bookingRequirements}
                   onChange={(e) => setBookingRequirements(e.target.value)}
-                  placeholder="Describe what content you need (e.g. 2 Reels, drone b-roll, property photos, couple portraits)..."
+                  placeholder={isHi ? "बताएं कि आपको किस प्रकार का कंटेंट चाहिए..." : "Describe what content you need (e.g. 2 Reels, drone b-roll, property photos, couple portraits)..."}
                   className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                 />
               </div>
 
               <div className="bg-[#F2F1EC] p-3 rounded-xl text-neutral-700 text-xs space-y-1">
                 <div className="flex justify-between font-medium">
-                  <span>Project Amount:</span>
+                  <span>{isHi ? "प्रोजेक्ट राशि:" : "Project Amount:"}</span>
                   <span className="font-bold">₹{parseFloat(customAmount || "0").toLocaleString("en-IN")}</span>
                 </div>
                 <div className="flex justify-between text-neutral-500 text-[11px]">
-                  <span>Platform Fee (10%):</span>
-                  <span>Included</span>
+                  <span>{isHi ? "प्लेटफॉर्म शुल्क (10%):" : "Platform Fee (10%):"}</span>
+                  <span>{isHi ? "शामिल" : "Included"}</span>
                 </div>
               </div>
 
@@ -732,14 +739,14 @@ export default function CreatorDetailPage({
                   onClick={() => setIsBookingOpen(false)}
                   className="w-1/2 py-2.5 rounded-full border border-neutral-300 font-bold text-neutral-700"
                 >
-                  Cancel
+                  {t("common.cancel", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={submittingBooking}
                   className="w-1/2 py-2.5 rounded-full bg-black text-white font-extrabold hover:bg-neutral-800 transition-colors disabled:opacity-50"
                 >
-                  {submittingBooking ? "Submitting..." : "Send Request →"}
+                  {submittingBooking ? (isHi ? "सबमिट हो रहा है..." : "Submitting...") : (isHi ? "अनुरोध भेजें →" : "Send Request →")}
                 </button>
               </div>
             </form>

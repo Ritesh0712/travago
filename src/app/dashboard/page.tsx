@@ -14,6 +14,8 @@ import {
   UserCheck,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { trStatus } from "@/lib/translations";
 import { formatCurrency } from "@/lib/slots";
 import { ImageUploadField } from "@/components/ImageUploadField";
 
@@ -39,6 +41,8 @@ interface TripBookingItem {
 export default function DashboardPage() {
   const router = useRouter();
   const { user, loading: authLoading, refreshUser } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -140,7 +144,7 @@ export default function DashboardPage() {
           />
           <div>
             <h1 className="text-2xl font-extrabold text-black">
-              Namaste, {user.name}
+              {isHi ? `नमस्ते, ${user.name}` : `Namaste, ${user.name}`}
             </h1>
             <p className="text-sm text-neutral-600">
               {user.email} &bull;{" "}
@@ -158,28 +162,28 @@ export default function DashboardPage() {
               className="px-5 py-2.5 rounded-full bg-[#EAFBF4] border border-[#34E0A1] text-[#004F32] text-sm font-extrabold whitespace-nowrap inline-flex items-center gap-1.5"
             >
               <Compass className="w-4 h-4" />
-              Open Planner Studio
+              {isHi ? "प्लानर स्टूडियो खोलें" : "Open Planner Studio"}
             </Link>
           )}
           <Link
             href="/trips"
             className="px-5 py-2.5 rounded-full bg-white border border-neutral-300 hover:border-black text-black text-sm font-bold whitespace-nowrap"
           >
-            Browse Multi-Day Trips
+            {isHi ? "यात्राएं देखें" : "Browse Multi-Day Trips"}
           </Link>
           <Link
             href="/creators"
             className="px-5 py-2.5 rounded-full bg-[#00AA6C] hover:bg-[#008f5a] text-white text-sm font-extrabold whitespace-nowrap inline-flex items-center gap-1.5"
           >
             <Camera className="w-4 h-4" />
-            Hire Creators
+            {t("creators.hire", "Hire Creators")}
           </Link>
           <Link
             href="/marketplace/bookings"
             className="px-5 py-2.5 rounded-full bg-black hover:bg-neutral-800 text-white text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Calendar className="w-4 h-4 text-[#34E0A1]" />
-            Marketplace Hires
+            {t("bookings.title", "Marketplace Hires")}
           </Link>
         </div>
       </div>
@@ -194,7 +198,7 @@ export default function DashboardPage() {
               : "bg-white text-neutral-700 border border-neutral-300 hover:border-black"
           }`}
         >
-          My Trips &amp; Yatras ({myTripBookings.length})
+          {t("home.cardTrips", "My Trips & Yatras")} ({myTripBookings.length})
         </button>
 
         <Link
@@ -202,7 +206,7 @@ export default function DashboardPage() {
           className="px-5 py-2 rounded-full text-sm font-bold transition-colors whitespace-nowrap bg-white text-neutral-700 border border-neutral-300 hover:border-black inline-flex items-center gap-1.5"
         >
           <Camera className="w-4 h-4 text-[#00AA6C]" />
-          Creator Hires &amp; Escrow
+          {isHi ? "क्रिएटर हायर व एस्क्रो" : "Creator Hires & Escrow"}
         </Link>
 
         <button
@@ -214,7 +218,7 @@ export default function DashboardPage() {
               : "bg-white text-neutral-700 border border-neutral-300 hover:border-black"
           }`}
         >
-          Account Settings
+          {isHi ? "अकाउंट सेटिंग्स" : "Account Settings"}
         </button>
       </div>
 
@@ -222,7 +226,7 @@ export default function DashboardPage() {
         <div className="space-y-8">
           <section className="space-y-4">
             <h2 className="text-xl font-extrabold text-black">
-              Booked Multi-Day Trip Packages ({myTripBookings.length})
+              {isHi ? `बुक किए गए टूर पैकेज (${myTripBookings.length})` : `Booked Multi-Day Trip Packages (${myTripBookings.length})`}
             </h2>
             {myTripBookings.length === 0 ? (
               <div className="bg-[#F2F1EC] rounded-2xl border border-neutral-200 p-8 text-center text-sm text-neutral-600 space-y-3">

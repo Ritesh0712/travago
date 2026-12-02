@@ -24,8 +24,12 @@ import {
 } from "lucide-react";
 import { formatCurrency } from "@/lib/slots";
 import { TravagoLogo } from "@/components/TravagoLogo";
+import { useLanguage } from "@/context/LanguageContext";
+import { trStatus } from "@/lib/translations";
 
 function TicketContent({ bookingId }: { bookingId: string }) {
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
   const searchParams = useSearchParams();
   const type = searchParams.get("type") || "trip"; // "trip" | "marketplace"
 
@@ -110,7 +114,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-neutral-200 text-xs font-bold text-neutral-700 hover:text-black hover:border-black transition-colors shadow-2xs"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Bookings
+          {t("bookings.back", "Back to Bookings")}
         </Link>
 
         <div className="flex items-center gap-2">
@@ -120,7 +124,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#00AA6C] hover:bg-[#008f5a] text-white text-xs font-extrabold shadow-sm transition-all cursor-pointer"
           >
             <Printer className="w-4 h-4" />
-            Print / Save PDF Ticket
+            {t("invoice.printTicket", "Print / Save PDF Ticket")}
           </button>
         </div>
       </div>
@@ -133,26 +137,26 @@ function TicketContent({ bookingId }: { bookingId: string }) {
             <div className="flex items-center gap-3">
               <TravagoLogo variant="light" showTagline={false} />
               <span className="px-2.5 py-0.5 rounded-full bg-[#00AA6C] text-black text-[10px] font-black uppercase tracking-wider">
-                Confirmed Pass
+                {t("invoice.confirmedPass", "Confirmed Pass")}
               </span>
             </div>
             <p className="text-xs text-neutral-400">
               Travago India Technologies Pvt. Ltd. &bull; GSTIN: <strong>27AABCT4920K1Z4</strong>
             </p>
             <p className="text-[11px] text-neutral-500">
-              HSN/SAC: {isTrip ? "998553 (Tour Packages)" : "998311 (Media & Creator Services)"} &bull; Reg: Mumbai &amp; New Delhi, India
+              HSN/SAC: {isTrip ? (isHi ? "998553 (टूर पैकेज)" : "998553 (Tour Packages)") : (isHi ? "998311 (मीडिया व क्रिएटर सेवाएं)" : "998311 (Media & Creator Services)")} &bull; Reg: Mumbai &amp; New Delhi, India
             </p>
           </div>
 
           <div className="text-left sm:text-right space-y-1">
             <span className="text-[11px] font-mono text-neutral-400 uppercase tracking-widest block">
-              Booking Ref Number
+              {isHi ? "बुकिंग रेफरेंस नंबर" : "Booking Ref Number"}
             </span>
             <span className="text-lg font-mono font-black text-[#34E0A1] tracking-wider">
               {booking.id.toUpperCase()}
             </span>
             <p className="text-[11px] text-neutral-400">
-              Issued: {new Date(booking.createdAt).toLocaleDateString("en-IN", { dateStyle: "medium" })}
+              {isHi ? "जारी तिथि:" : "Issued:"} {new Date(booking.createdAt).toLocaleDateString("en-IN", { dateStyle: "medium" })}
             </p>
           </div>
         </div>
@@ -163,7 +167,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
             <div className="md:col-span-2 space-y-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#00AA6C]" />
-                {isTrip ? "Multi-Day Tour Boarding Pass" : "Creator Escrow Booking Pass"}
+                {isTrip ? t("invoice.tourPass", "Multi-Day Tour Boarding Pass") : t("invoice.creatorPass", "Creator Escrow Booking Pass")}
               </span>
               <h1 className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight">
                 {title}
@@ -197,7 +201,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
                   <rect x="70" y="44" width="14" height="6" />
                 </svg>
                 <span className="text-[10px] font-mono font-bold text-neutral-500 uppercase block">
-                  Scan to Verify
+                  {t("invoice.verifiedQR", "Scan to Verify")}
                 </span>
               </div>
             </div>
@@ -208,7 +212,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
         <div className="p-6 sm:p-8 grid grid-cols-2 sm:grid-cols-4 gap-6 border-b border-neutral-200 text-xs">
           <div>
             <p className="text-neutral-400 font-bold uppercase tracking-wider text-[10px] mb-1">
-              Start / Departure Date
+              {isHi ? "प्रस्थान / प्रारंभ तिथि" : "Start / Departure Date"}
             </p>
             <p className="text-sm font-extrabold text-neutral-900 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-[#00AA6C]" />
@@ -218,27 +222,27 @@ function TicketContent({ bookingId }: { bookingId: string }) {
 
           <div>
             <p className="text-neutral-400 font-bold uppercase tracking-wider text-[10px] mb-1">
-              {isTrip ? "Party Size" : "Booking Type"}
+              {isTrip ? (isHi ? "यात्रियों की संख्या" : "Party Size") : (isHi ? "बुकिंग प्रकार" : "Booking Type")}
             </p>
             <p className="text-sm font-extrabold text-neutral-900 flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-[#00AA6C]" />
-              {isTrip ? `${booking.guests} Traveller${booking.guests > 1 ? "s" : ""}` : booking.bookingType || "Direct"}
+              {isTrip ? `${booking.guests} ${isHi ? "यात्री" : `Traveller${booking.guests > 1 ? "s" : ""}`}` : booking.bookingType || "Direct"}
             </p>
           </div>
 
           <div>
             <p className="text-neutral-400 font-bold uppercase tracking-wider text-[10px] mb-1">
-              Payment Status
+              {isHi ? "भुगतान स्थिति" : "Payment Status"}
             </p>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-[11px]">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              {booking.paymentStatus}
+              {trStatus(booking.paymentStatus, language)}
             </span>
           </div>
 
           <div>
             <p className="text-neutral-400 font-bold uppercase tracking-wider text-[10px] mb-1">
-              Payment Ref / Gateway
+              {isHi ? "पेमेंट रेफरेंस / गेटवे" : "Payment Ref / Gateway"}
             </p>
             <p className="font-mono font-bold text-neutral-800 truncate" title={txnRef}>
               {txnRef}
@@ -250,25 +254,27 @@ function TicketContent({ bookingId }: { bookingId: string }) {
         <div className="p-6 sm:p-8 bg-neutral-50/60 grid grid-cols-1 sm:grid-cols-2 gap-6 border-b border-neutral-200 text-xs">
           <div className="space-y-1">
             <p className="font-bold text-neutral-500 uppercase tracking-wider text-[10px]">
-              Reporting / Pickup Station
+              {isHi ? "रिपोर्टिंग / पिकअप स्थान" : "Reporting / Pickup Station"}
             </p>
             <p className="font-bold text-neutral-900 text-sm">
               {isTrip ? booking.trip?.pickupPoint || "Designated Departure Point" : booking.location}
             </p>
             <p className="text-neutral-500 text-[11px]">
-              Please report 30 minutes prior to scheduled departure with valid Govt Photo ID.
+              {isHi
+                ? "कृपया प्रस्थान समय से 30 मिनट पहले वैध सरकारी फोटो पहचान पत्र के साथ उपस्थित हों।"
+                : "Please report 30 minutes prior to scheduled departure with valid Govt Photo ID."}
             </p>
           </div>
 
           <div className="space-y-1">
             <p className="font-bold text-neutral-500 uppercase tracking-wider text-[10px]">
-              {isTrip ? "Lead Trip Captain & Planner" : "Assigned Travel Creator"}
+              {isTrip ? (isHi ? "लीड ट्रिप कैप्टन व आयोजक" : "Lead Trip Captain & Planner") : (isHi ? "नियुक्त ट्रैवल क्रिएटर" : "Assigned Travel Creator")}
             </p>
             <p className="font-bold text-neutral-900 text-sm">
               {isTrip ? booking.trip?.planner?.name || "Travago Verified Organizer" : booking.creator?.displayName || "Verified Creator"}
             </p>
             <p className="text-neutral-500 text-[11px] flex items-center gap-3">
-              <span>Emergency Helpline: +91 98765 43210</span>
+              <span>{isHi ? "आपातकालीन हेल्पलाइन: +91 98765 43210" : "Emergency Helpline: +91 98765 43210"}</span>
               <span>&bull;</span>
               <span>support@travago.in</span>
             </p>
@@ -280,26 +286,26 @@ function TicketContent({ bookingId }: { bookingId: string }) {
           <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
             <h3 className="font-extrabold text-sm text-neutral-900 flex items-center gap-1.5 uppercase tracking-wider">
               <FileText className="w-4 h-4 text-[#00AA6C]" />
-              Tax Invoice &amp; Payment Breakdown
+              {t("invoice.taxBreakdown", "Tax Invoice & Payment Breakdown")}
             </h3>
             <span className="text-[11px] font-mono text-neutral-500">
-              Receipt No: RCPT-{booking.id.slice(-6).toUpperCase()}
+              {isHi ? "रसीद संख्या:" : "Receipt No:"} RCPT-{booking.id.slice(-6).toUpperCase()}
             </span>
           </div>
 
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-neutral-200 text-neutral-500 text-left">
-                <th className="py-2 font-bold">Item Description</th>
+                <th className="py-2 font-bold">{isHi ? "विवरण" : "Item Description"}</th>
                 <th className="py-2 font-bold text-center">HSN/SAC</th>
-                <th className="py-2 font-bold text-right">Amount (INR)</th>
+                <th className="py-2 font-bold text-right">{isHi ? "राशि (INR)" : "Amount (INR)"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100">
               <tr>
                 <td className="py-2.5 font-semibold text-neutral-900">
                   {isTrip
-                    ? `${booking.trip?.title} (${booking.guests} Guest${booking.guests > 1 ? "s" : ""})`
+                    ? `${booking.trip?.title} (${booking.guests} ${isHi ? "यात्री" : `Guest${booking.guests > 1 ? "s" : ""}`})`
                     : `${booking.title} - Creator Hire`}
                 </td>
                 <td className="py-2.5 text-center font-mono text-neutral-600">
@@ -313,7 +319,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
               {discountAmount > 0 && (
                 <tr className="text-emerald-700 bg-emerald-50/50">
                   <td className="py-2 font-bold">
-                    Promo Discount ({booking.couponCode || "SPECIAL OFFER"})
+                    {t("checkout.discount", "Promo Discount")} ({booking.couponCode || "SPECIAL OFFER"})
                   </td>
                   <td className="py-2 text-center font-mono">-</td>
                   <td className="py-2 text-right font-extrabold">
@@ -324,7 +330,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
 
               <tr>
                 <td className="py-2 text-neutral-600">
-                  Net Taxable Value
+                  {isHi ? "कर योग्य शुद्ध मूल्य (Net Taxable Value)" : "Net Taxable Value"}
                 </td>
                 <td className="py-2 text-center font-mono">-</td>
                 <td className="py-2 text-right font-semibold text-neutral-800">
@@ -334,7 +340,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
 
               <tr>
                 <td className="py-2 text-neutral-600">
-                  GST Included ({gstRate}%)
+                  {isHi ? `जीएसटी शामिल (${gstRate}%)` : `GST Included (${gstRate}%)`}
                 </td>
                 <td className="py-2 text-center font-mono">-</td>
                 <td className="py-2 text-right font-semibold text-neutral-800">
@@ -344,7 +350,7 @@ function TicketContent({ bookingId }: { bookingId: string }) {
 
               <tr className="border-t-2 border-neutral-900 text-sm">
                 <td className="py-3 font-extrabold text-neutral-900">
-                  Total Paid via Razorpay / Travago Pay
+                  {isHi ? "Razorpay / Travago Pay द्वारा कुल भुगतान" : "Total Paid via Razorpay / Travago Pay"}
                 </td>
                 <td className="py-3 text-center font-mono">-</td>
                 <td className="py-3 text-right font-black text-neutral-900 text-base">
@@ -358,16 +364,32 @@ function TicketContent({ bookingId }: { bookingId: string }) {
         {/* Footer Notes & Legal */}
         <div className="p-6 sm:p-8 bg-neutral-50 text-[11px] text-neutral-500 border-t border-neutral-200 space-y-2">
           <p className="font-bold text-neutral-700 uppercase tracking-wider text-[10px]">
-            Passenger Terms &amp; Advisory:
+            {isHi ? "यात्री नियम एवं सलाह:" : "Passenger Terms & Advisory:"}
           </p>
           <ul className="list-disc pl-4 space-y-1">
-            <li>Carrying valid government photo identification (Aadhaar / Voter ID / Passport) is mandatory during the entire tour.</li>
-            <li>In high-altitude Himalayan sectors (Kedarnath, Spiti, Ladakh), strict acclimatization guidelines must be adhered to.</li>
-            <li>In case of sudden weather disruptions or landslides, alternate routes will be arranged by the certified Trip Captain in the interest of safety.</li>
-            <li>This is a computer-generated tax invoice and boarding pass and does not require a physical signature.</li>
+            <li>
+              {isHi
+                ? "पूरी यात्रा के दौरान वैध सरकारी फोटो पहचान पत्र (आधार / वोटर आईडी / पासपोर्ट) साथ रखना अनिवार्य है।"
+                : "Carrying valid government photo identification (Aadhaar / Voter ID / Passport) is mandatory during the entire tour."}
+            </li>
+            <li>
+              {isHi
+                ? "केदारनाथ, स्पीति, लद्दाख जैसे ऊंचाई वाले क्षेत्रों में मौसम और स्वास्थ्य अनुकूलन निर्देशों का पालन अनिवार्य है।"
+                : "In high-altitude Himalayan sectors (Kedarnath, Spiti, Ladakh), strict acclimatization guidelines must be adhered to."}
+            </li>
+            <li>
+              {isHi
+                ? "अचानक मौसम खराब होने या भूस्खलन की स्थिति में यात्रियों की सुरक्षा हेतु प्रमाणित टूर कैप्टन द्वारा वैकल्पिक मार्ग की व्यवस्था की जाएगी।"
+                : "In case of sudden weather disruptions or landslides, alternate routes will be arranged by the certified Trip Captain in the interest of safety."}
+            </li>
+            <li>
+              {isHi
+                ? "यह कंप्यूटर-जनित टैक्स चालान और बोर्डिंग पास है, इस पर भौतिक हस्ताक्षर की आवश्यकता नहीं है।"
+                : "This is a computer-generated tax invoice and boarding pass and does not require a physical signature."}
+            </li>
           </ul>
           <p className="pt-2 text-center text-neutral-400">
-            Thank you for choosing Travago &bull; Discover the Real India
+            {isHi ? "Travago चुनने के लिए धन्यवाद • असली भारत की खोज करें" : "Thank you for choosing Travago • Discover the Real India"}
           </p>
         </div>
       </div>

@@ -16,6 +16,8 @@ import {
   Sparkles,
   Check,
 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { trCategory } from "@/lib/translations";
 
 export interface ReelItem {
   id: string;
@@ -43,6 +45,7 @@ export function ReelModal({
   reels,
   initialIndex = 0,
 }: ReelModalProps) {
+  const { language, t } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
@@ -174,11 +177,11 @@ export function ReelModal({
         <div className="relative z-30 flex items-center justify-between p-4 pt-5 bg-gradient-to-b from-black/80 via-black/30 to-transparent">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-1 rounded-full bg-[#00AA6C] text-black text-[11px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs">
-              <Sparkles className="w-3 h-3" /> Reel {currentIndex + 1} / {reels.length}
+              <Sparkles className="w-3 h-3" /> {t("creators.reelBtn", "Reel")} {currentIndex + 1} / {reels.length}
             </span>
             {currentReel.category && (
               <span className="px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-md text-white/90 text-[10px] font-semibold border border-white/10">
-                {currentReel.category}
+                {trCategory(currentReel.category, language)}
               </span>
             )}
           </div>
@@ -206,10 +209,10 @@ export function ReelModal({
           onClick={() => setIsPlaying((prev) => !prev)}
           className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer bg-neutral-950"
         >
-          {videoError && currentReel.thumbnailUrl ? (
+          {(videoError || !currentReel.mediaUrl.match(/\.(mp4|webm|mov)(\?|$)/i)) && (currentReel.thumbnailUrl || !currentReel.mediaUrl.match(/\.(mp4|webm|mov)(\?|$)/i)) ? (
             <div className="absolute inset-0 bg-neutral-950 overflow-hidden">
               <img
-                src={currentReel.thumbnailUrl}
+                src={currentReel.thumbnailUrl || currentReel.mediaUrl}
                 alt={currentReel.title}
                 className="w-full h-full object-cover transition-transform duration-700 ease-out scale-105"
               />
@@ -282,7 +285,7 @@ export function ReelModal({
               )}
             </div>
             <span className="text-[11px] font-bold drop-shadow-md">
-              {copied ? "Copied" : "Share"}
+              {copied ? (language === "hi" ? "कॉपी हुआ" : "Copied") : (language === "hi" ? "शेयर" : "Share")}
             </span>
           </button>
 
@@ -334,7 +337,7 @@ export function ReelModal({
                   </p>
                   {currentReel.creatorStartingPrice && (
                     <p className="text-[11px] text-emerald-300 font-semibold">
-                      From ₹{currentReel.creatorStartingPrice.toLocaleString("en-IN")} / day
+                      {language === "hi" ? `₹${currentReel.creatorStartingPrice.toLocaleString("en-IN")} / दिन से` : `From ₹${currentReel.creatorStartingPrice.toLocaleString("en-IN")} / day`}
                     </p>
                   )}
                 </div>
@@ -345,7 +348,7 @@ export function ReelModal({
                 onClick={onClose}
                 className="px-4 py-2 rounded-full bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs shadow-md transition-all transform hover:scale-105 shrink-0"
               >
-                Hire Creator →
+                {t("creators.hire", "Hire Creator")} →
               </Link>
             </div>
           )}

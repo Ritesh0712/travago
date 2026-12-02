@@ -27,11 +27,14 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { ALL_INDIAN_STATES_AND_UTS } from "@/lib/india-data";
 
 export default function BusinessDashboardPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const { language } = useLanguage();
+  const isHi = language === "hi";
 
   const [businessProfile, setBusinessProfile] = useState<any>(null);
   const [campaigns, setCampaigns] = useState<any[]>([]);
@@ -313,36 +316,36 @@ export default function BusinessDashboardPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white rounded-2xl border border-neutral-200 p-5 space-y-1 shadow-xs">
             <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">
-              Published Campaigns
+              {isHi ? "प्रकाशन अभियान" : "Published Campaigns"}
             </span>
             <p className="text-2xl font-black text-black">{campaigns.length}</p>
-            <p className="text-[10px] text-neutral-500">Active promoter briefs</p>
+            <p className="text-[10px] text-neutral-500">{isHi ? "सक्रिय प्रमोशन प्रोजेक्ट्स" : "Active promoter briefs"}</p>
           </div>
 
           <div className="bg-white rounded-2xl border border-neutral-200 p-5 space-y-1 shadow-xs">
             <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">
-              Total Applications
+              {isHi ? "कुल आवेदन" : "Total Applications"}
             </span>
             <p className="text-2xl font-black text-[#006B43]">
               {campaigns.reduce((sum, c) => sum + (c._count?.applications || 0), 0)}
             </p>
-            <p className="text-[10px] text-neutral-500">Creator proposals received</p>
+            <p className="text-[10px] text-neutral-500">{isHi ? "प्राप्त क्रिएटर प्रस्ताव" : "Creator proposals received"}</p>
           </div>
 
           <div className="bg-white rounded-2xl border border-neutral-200 p-5 space-y-1 shadow-xs">
             <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">
-              Active Hires &amp; Bookings
+              {isHi ? "सक्रिय हायर व बुकिंग" : "Active Hires & Bookings"}
             </span>
             <p className="text-2xl font-black text-blue-700">{bookings.length}</p>
-            <p className="text-[10px] text-neutral-500">Creators currently commissioned</p>
+            <p className="text-[10px] text-neutral-500">{isHi ? "नियुक्त क्रिएटर्स" : "Creators currently commissioned"}</p>
           </div>
 
           <div className="bg-white rounded-2xl border border-neutral-200 p-5 space-y-1 shadow-xs">
             <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">
-              Payment Protection
+              {isHi ? "भुगतान सुरक्षा" : "Payment Protection"}
             </span>
-            <p className="text-2xl font-black text-[#00AA6C]">Travago Escrow</p>
-            <p className="text-[10px] text-neutral-500">Release on work approval</p>
+            <p className="text-2xl font-black text-[#00AA6C]">{isHi ? "Travago एस्क्रो" : "Travago Escrow"}</p>
+            <p className="text-[10px] text-neutral-500">{isHi ? "कार्य स्वीकृति पर रिलीज़" : "Release on work approval"}</p>
           </div>
         </div>
 
@@ -351,10 +354,12 @@ export default function BusinessDashboardPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-100 pb-4">
             <div>
               <h2 className="text-lg font-extrabold text-black">
-                Your Published Campaigns &amp; Proposals ({campaigns.length})
+                {isHi ? `आपके प्रकाशित अभियान व प्रस्ताव (${campaigns.length})` : `Your Published Campaigns & Proposals (${campaigns.length})`}
               </h2>
               <p className="text-xs text-neutral-500">
-                Click on any campaign to review applicant creator portfolios, compare bids &amp; accept proposals.
+                {isHi
+                  ? "क्रिएटर्स के पोर्टफोलियो, प्रस्ताव और कीमत देखने के लिए किसी भी अभियान पर क्लिक करें।"
+                  : "Click on any campaign to review applicant creator portfolios, compare bids & accept proposals."}
               </p>
             </div>
             <Link
@@ -362,7 +367,7 @@ export default function BusinessDashboardPage() {
               className="text-xs font-bold text-[#006B43] hover:underline flex items-center gap-1 self-start sm:self-auto"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              Open Message Inbox →
+              {isHi ? "संदेश इनबॉक्स खोलें →" : "Open Message Inbox →"}
             </Link>
           </div>
 

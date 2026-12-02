@@ -21,6 +21,8 @@ import {
 import { TripDayItem } from "@/lib/trips";
 import { ALL_INDIAN_CITIES, ALL_INDIAN_STATES_AND_UTS } from "@/lib/india-data";
 import { IndiaMapExplorer } from "@/components/IndiaMapExplorer";
+import { useLanguage } from "@/context/LanguageContext";
+import { trState } from "@/lib/translations";
 
 interface PublicTrip {
   id: string;
@@ -46,6 +48,8 @@ interface PublicTrip {
 }
 
 function TripsCatalogContent() {
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
   const searchParams = useSearchParams();
   const [trips, setTrips] = useState<PublicTrip[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,13 +119,13 @@ function TripsCatalogContent() {
           <div className="space-y-2 max-w-3xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/25 text-[#006B43] text-xs font-extrabold uppercase tracking-wider">
               <Compass className="w-3.5 h-3.5 text-[#00AA6C]" />
-              Admin-Reviewed Multi-Day Indian Expeditions
+              {t("trips.eyebrow", "Admin-Reviewed Multi-Day Indian Expeditions")}
             </span>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
-              Curated Multi-Day Trip Packages
+              {t("trips.pageHeading", "Curated Multi-Day Trip Packages")}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-2xl">
-              Inspect full day-by-day plans, overnight stays, and real route photos for every day before you book securely in INR with Travago Pay.
+              {t("trips.pageSub", "Inspect full day-by-day plans, overnight stays, and real route photos for every day before you book securely in INR with Travago Pay.")}
             </p>
           </div>
         </div>
@@ -137,7 +141,7 @@ function TripsCatalogContent() {
               list="trip-search-cities"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search destination e.g. Kedarnath, Spiti, Leh, Manali..."
+              placeholder={t("trips.searchPh", "Search destination e.g. Kedarnath, Spiti, Leh, Manali...")}
               className="w-full pl-10 pr-4 py-2.5 rounded-full border border-neutral-300 text-sm outline-none focus:ring-2 focus:ring-[#00AA6C]"
             />
             <datalist id="trip-search-cities">
@@ -153,10 +157,10 @@ function TripsCatalogContent() {
               onChange={(e) => setStateFilter(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-full border border-neutral-300 text-sm bg-white font-medium outline-none focus:ring-2 focus:ring-[#00AA6C]"
             >
-              <option value="All">All 36 States &amp; UTs</option>
+              <option value="All">{t("trips.allStates", "All 36 States & UTs")}</option>
               {ALL_INDIAN_STATES_AND_UTS.map((st) => (
                 <option key={st} value={st}>
-                  {st}
+                  {trState(st, language)}
                 </option>
               ))}
             </select>
@@ -168,10 +172,10 @@ function TripsCatalogContent() {
               onChange={(e) => setMaxDays(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-full border border-neutral-300 text-sm bg-white font-medium outline-none focus:ring-2 focus:ring-[#00AA6C]"
             >
-              <option value="All">Any Duration</option>
-              <option value="3">Up to 3 Days</option>
-              <option value="5">Up to 5 Days</option>
-              <option value="7">Up to 7 Days</option>
+              <option value="All">{t("trips.anyDuration", "Any Duration")}</option>
+              <option value="3">{t("trips.upTo3", "Up to 3 Days")}</option>
+              <option value="5">{t("trips.upTo5", "Up to 5 Days")}</option>
+              <option value="7">{t("trips.upTo7", "Up to 7 Days")}</option>
             </select>
           </div>
 
@@ -186,7 +190,7 @@ function TripsCatalogContent() {
                 }}
                 className="px-3 py-2 text-xs font-bold text-[#006B43] hover:underline whitespace-nowrap"
               >
-                Reset
+                {t("common.reset", "Reset")}
               </button>
             )}
           </div>
@@ -195,8 +199,9 @@ function TripsCatalogContent() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-6 mb-4">
           <p className="text-sm font-bold text-neutral-700 flex items-center gap-1.5">
             <Filter className="w-4 h-4 text-[#00AA6C]" />
-            Showing {sortedTrips.length} Admin-Approved Trip Package
-            {sortedTrips.length === 1 ? "" : "s"}
+            {isHi
+              ? `${sortedTrips.length} एडमिन-स्वीकृत टूर पैकेज दिखाए जा रहे हैं`
+              : `Showing ${sortedTrips.length} Admin-Approved Trip Package${sortedTrips.length === 1 ? "" : "s"}`}
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -211,7 +216,7 @@ function TripsCatalogContent() {
                     : "text-neutral-600 hover:text-black"
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" /> Grid
+                <LayoutGrid className="w-3.5 h-3.5" /> {t("trips.gridView", "Grid")}
               </button>
               <button
                 type="button"
@@ -222,21 +227,21 @@ function TripsCatalogContent() {
                     : "text-neutral-600 hover:text-black"
                 }`}
               >
-                <Map className="w-3.5 h-3.5" /> India Map
+                <Map className="w-3.5 h-3.5" /> {t("trips.mapView", "India Map")}
               </button>
             </div>
 
             {/* Modern TripAdvisor Interactive Pill Tabs for Sorting */}
             <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
               <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider hidden sm:inline">
-                Sort:
+                {t("common.sort", "Sort:")}
               </span>
               <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F2F1EC] rounded-full border border-neutral-200/80">
                 {[
-                  { id: "recommended", label: "Recommended" },
-                  { id: "duration-asc", label: "Shortest Duration" },
-                  { id: "duration-desc", label: "Longest Duration" },
-                  { id: "title-asc", label: "Name A–Z" },
+                  { id: "recommended", label: t("trips.sortRecommended", "Recommended") },
+                  { id: "duration-asc", label: t("trips.sortShortest", "Shortest Duration") },
+                  { id: "duration-desc", label: t("trips.sortLongest", "Longest Duration") },
+                  { id: "title-asc", label: t("trips.sortAZ", "Name A–Z") },
                 ].map((opt) => (
                   <button
                     key={opt.id}
@@ -279,11 +284,10 @@ function TripsCatalogContent() {
         ) : sortedTrips.length === 0 ? (
           <div className="rounded-3xl bg-[#F2F1EC] p-12 text-center space-y-3">
             <p className="text-lg font-extrabold text-black">
-              No approved trips match your filters
+              {t("trips.noMatch", "No approved trips match your filters")}
             </p>
             <p className="text-sm text-neutral-600">
-              Try clearing filters or submit your own multi-day route in Trip
-              Planner Studio.
+              {t("trips.clearTry", "Try clearing filters or submit your own multi-day route in Trip Planner Studio.")}
             </p>
           </div>
         ) : (
@@ -303,10 +307,10 @@ function TripsCatalogContent() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-white text-xs font-extrabold inline-flex items-center gap-1.5 border border-white/10 shadow-xs">
                     <Calendar className="w-3.5 h-3.5 text-[#34E0A1]" />
-                    {trip.durationDays} Days / {Math.max(1, trip.durationDays - 1)} Nights
+                    {trip.durationDays} {t("trips.days", "Days")} / {Math.max(1, trip.durationDays - 1)} {t("trips.nights", "Nights")}
                   </span>
                   <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-[#34E0A1] text-black text-xs font-black shadow-xs">
-                    {trip.state}
+                    {trState(trip.state, language)}
                   </span>
                 </div>
 
@@ -353,16 +357,16 @@ function TripsCatalogContent() {
                     <div>
                       <p className="text-[11px] font-semibold text-neutral-500 flex items-center gap-1">
                         <Users className="w-3.5 h-3.5" />
-                        By {trip.planner.name}
+                        {isHi ? `आयोजक: ${trip.planner.name}` : `By ${trip.planner.name}`}
                       </p>
                       <p className="text-xs font-bold text-[#00AA6C] flex items-center gap-1 mt-0.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#00AA6C]" />
-                        Verified Itinerary &amp; Stays
+                        {t("trips.verifiedItinerary", "Verified Itinerary & Stays")}
                       </p>
                     </div>
 
                     <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-900 group-hover:bg-[#00AA6C] text-white text-xs font-extrabold transition-all duration-300 btn-shimmer group-hover:translate-x-0.5 shadow-2xs">
-                      View Plan
+                      {t("trips.viewPlan", "View Plan")}
                       <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -377,13 +381,15 @@ function TripsCatalogContent() {
           <div className="space-y-2 max-w-2xl text-center md:text-left">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#34E0A1] text-xs font-bold uppercase tracking-wider">
               <Compass className="w-3.5 h-3.5" />
-              Trip Planner Studio &bull; Partner Network
+              {isHi ? "ट्रिप प्लानर स्टूडियो • पार्टनर नेटवर्क" : "Trip Planner Studio • Partner Network"}
             </span>
             <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              Are you an Expedition Leader or Tour Operator?
+              {isHi ? "क्या आप एक एक्सपीडिशन लीडर या टूर ऑपरेटर हैं?" : "Are you an Expedition Leader or Tour Operator?"}
             </h3>
             <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-              Publish your curated multi-day itineraries, group departure dates, and inclusive stay packages on Travago. Reach thousands of verified travellers across India with guaranteed INR payouts.
+              {isHi
+                ? "Travago पर अपने बहु-दिवसीय टूर पैकेज, ग्रुप प्रस्थान तिथियां और स्टे पैकेज प्रकाशित करें और पूरे भारत से सत्यापित यात्रियों की बुकिंग पाएं।"
+                : "Publish your curated multi-day itineraries, group departure dates, and inclusive stay packages on Travago. Reach thousands of verified travellers across India with guaranteed INR payouts."}
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
@@ -391,13 +397,13 @@ function TripsCatalogContent() {
               href="/join/planner"
               className="px-6 py-3 rounded-full bg-[#00AA6C] hover:bg-[#008A57] text-white text-xs sm:text-sm font-extrabold transition-all shadow-md hover:scale-105"
             >
-              List Your Trip →
+              {isHi ? "अपनी यात्रा लिस्ट करें →" : "List Your Trip →"}
             </Link>
             <Link
               href="/planner/dashboard"
               className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition-colors"
             >
-              Planner Studio
+              {isHi ? "प्लानर स्टूडियो" : "Planner Studio"}
             </Link>
           </div>
         </div>

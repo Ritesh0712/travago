@@ -67,6 +67,7 @@ import {
   Youtube,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { formatCurrency } from "@/lib/slots";
 import { TripDayItem } from "@/lib/trips";
 
@@ -312,6 +313,8 @@ type TabType =
 
 export default function AdminConsolePage() {
   const { user, refreshUser, logout, loading: authLoading } = useAuth();
+  const { language } = useLanguage();
+  const isHi = language === "hi";
   const [data, setData] = useState<AdminOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<TabType>("overview");
@@ -1327,7 +1330,7 @@ export default function AdminConsolePage() {
               className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-all flex items-center gap-1.5"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#34E0A1]" : ""}`} />
-              Refresh
+              {isHi ? "रिफ्रेश" : "Refresh"}
             </button>
             <Link
               href="/"
@@ -1335,7 +1338,7 @@ export default function AdminConsolePage() {
               className="px-3.5 py-1.5 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs transition-all flex items-center gap-1.5 shadow-sm"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              Live Site
+              {isHi ? "लाइव साइट" : "Live Site"}
             </Link>
             <button
               onClick={handleAdminLogout}
@@ -1343,7 +1346,7 @@ export default function AdminConsolePage() {
               title="Lock Administrator Console & Sign Out"
             >
               <Lock className="w-3.5 h-3.5 text-rose-400" />
-              Lock Console
+              {isHi ? "कंसोल लॉक करें" : "Lock Console"}
             </button>
           </div>
         </div>
@@ -1371,7 +1374,7 @@ export default function AdminConsolePage() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
-                <IndianRupee className="w-3.5 h-3.5 text-[#00AA6C]" /> Total GMV
+                <IndianRupee className="w-3.5 h-3.5 text-[#00AA6C]" /> {isHi ? "कुल GMV" : "Total GMV"}
               </span>
               <ArrowUpRight className="w-3.5 h-3.5 text-neutral-300 group-hover:text-[#00AA6C] transition-colors" />
             </div>
@@ -1380,8 +1383,8 @@ export default function AdminConsolePage() {
                 {formatCurrency(data.stats.totalGMV || data.stats.totalRevenue)}
               </p>
               <div className="flex items-center justify-between mt-0.5">
-                <p className="text-[10px] text-neutral-500">Trips + Marketplace</p>
-                <span className="text-[9px] font-bold text-[#00AA6C] group-hover:underline">View →</span>
+                <p className="text-[10px] text-neutral-500">{isHi ? "यात्राएं + मार्केटप्लेस" : "Trips + Marketplace"}</p>
+                <span className="text-[9px] font-bold text-[#00AA6C] group-hover:underline">{isHi ? "देखें →" : "View →"}</span>
               </div>
             </div>
           </div>
@@ -1403,7 +1406,7 @@ export default function AdminConsolePage() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#004F32] flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5 text-[#00AA6C]" /> Platform (10%)
+                <TrendingUp className="w-3.5 h-3.5 text-[#00AA6C]" /> {isHi ? "प्लेटफॉर्म (10%)" : "Platform (10%)"}
               </span>
               <ArrowUpRight className="w-3.5 h-3.5 text-[#00AA6C]/40 group-hover:text-[#00AA6C] transition-colors" />
             </div>
@@ -1412,8 +1415,8 @@ export default function AdminConsolePage() {
                 {formatCurrency(data.stats.platformCommission || Math.round(data.stats.totalRevenue * 0.1))}
               </p>
               <div className="flex items-center justify-between mt-0.5">
-                <p className="text-[10px] text-[#006B43]">Platform Net Fee</p>
-                <span className="text-[9px] font-bold text-[#004F32] group-hover:underline">View →</span>
+                <p className="text-[10px] text-[#006B43]">{isHi ? "शुद्ध प्लेटफॉर्म शुल्क" : "Platform Net Fee"}</p>
+                <span className="text-[9px] font-bold text-[#004F32] group-hover:underline">{isHi ? "देखें →" : "View →"}</span>
               </div>
             </div>
           </div>
@@ -1435,7 +1438,7 @@ export default function AdminConsolePage() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-amber-600" /> Escrow Funds
+                <Lock className="w-3.5 h-3.5 text-amber-600" /> {isHi ? "एस्क्रो फंड्स" : "Escrow Funds"}
               </span>
               <ArrowUpRight className="w-3.5 h-3.5 text-amber-400 group-hover:text-amber-700 transition-colors" />
             </div>
@@ -1444,8 +1447,8 @@ export default function AdminConsolePage() {
                 {formatCurrency(data.stats.escrowBalance || 0)}
               </p>
               <div className="flex items-center justify-between mt-0.5">
-                <p className="text-[10px] text-amber-700">Secured Payouts</p>
-                <span className="text-[9px] font-bold text-amber-800 group-hover:underline">View →</span>
+                <p className="text-[10px] text-amber-700">{isHi ? "सुरक्षित पेआउट्स" : "Secured Payouts"}</p>
+                <span className="text-[9px] font-bold text-amber-800 group-hover:underline">{isHi ? "देखें →" : "View →"}</span>
               </div>
             </div>
           </div>
@@ -1467,7 +1470,7 @@ export default function AdminConsolePage() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
-                <Camera className="w-3.5 h-3.5 text-[#00AA6C]" /> Creators
+                <Camera className="w-3.5 h-3.5 text-[#00AA6C]" /> {isHi ? "क्रिएटर्स" : "Creators"}
               </span>
               <ArrowUpRight className="w-3.5 h-3.5 text-neutral-300 group-hover:text-[#00AA6C] transition-colors" />
             </div>
@@ -1476,10 +1479,10 @@ export default function AdminConsolePage() {
                 {data.creators.length}
               </p>
               <span className="text-[10px] font-bold text-[#00AA6C] bg-[#EAFBF4] px-1.5 py-0.5 rounded-md">
-                {data.creators.filter((c) => c.isVerified).length} Verified
+                {data.creators.filter((c) => c.isVerified).length} {isHi ? "सत्यापित" : "Verified"}
               </span>
             </div>
-            <p className="text-[9px] font-bold text-[#00AA6C] mt-1 group-hover:underline">Manage Creators →</p>
+            <p className="text-[9px] font-bold text-[#00AA6C] mt-1 group-hover:underline">{isHi ? "क्रिएटर्स प्रबंधित करें →" : "Manage Creators →"}</p>
           </div>
 
           {/* 5. Campaigns */}
@@ -1499,7 +1502,7 @@ export default function AdminConsolePage() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
-                <Megaphone className="w-3.5 h-3.5 text-[#00AA6C]" /> Campaigns
+                <Megaphone className="w-3.5 h-3.5 text-[#00AA6C]" /> {isHi ? "अभियान" : "Campaigns"}
               </span>
               <ArrowUpRight className="w-3.5 h-3.5 text-neutral-300 group-hover:text-[#00AA6C] transition-colors" />
             </div>
@@ -1508,10 +1511,10 @@ export default function AdminConsolePage() {
                 {data.campaigns.length}
               </p>
               <span className="text-[10px] font-bold text-neutral-600 bg-neutral-100 px-1.5 py-0.5 rounded-md">
-                {data.businesses.length} Brands
+                {data.businesses.length} {isHi ? "ब्रांड्स" : "Brands"}
               </span>
             </div>
-            <p className="text-[9px] font-bold text-[#00AA6C] mt-1 group-hover:underline">Manage Campaigns →</p>
+            <p className="text-[9px] font-bold text-[#00AA6C] mt-1 group-hover:underline">{isHi ? "अभियान प्रबंधित करें →" : "Manage Campaigns →"}</p>
           </div>
 
           {/* 6. Total Users */}
@@ -1531,7 +1534,7 @@ export default function AdminConsolePage() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-[#00AA6C]" /> Total Users
+                <Users className="w-3.5 h-3.5 text-[#00AA6C]" /> {isHi ? "कुल यूजर्स" : "Total Users"}
               </span>
               <ArrowUpRight className="w-3.5 h-3.5 text-neutral-300 group-hover:text-[#00AA6C] transition-colors" />
             </div>
@@ -1541,13 +1544,13 @@ export default function AdminConsolePage() {
               </p>
               {(data.stats.pendingPartnersCount ?? 0) > 0 ? (
                 <span className="text-[10px] font-extrabold text-amber-900 bg-amber-200 px-1.5 py-0.5 rounded-md">
-                  {data.stats.pendingPartnersCount} IDs Pending
+                  {data.stats.pendingPartnersCount} {isHi ? "लंबित" : "IDs Pending"}
                 </span>
               ) : (
-                <span className="text-[10px] font-bold text-neutral-400">All Active</span>
+                <span className="text-[10px] font-bold text-neutral-400">{isHi ? "सभी सक्रिय" : "All Active"}</span>
               )}
             </div>
-            <p className="text-[9px] font-bold text-[#00AA6C] mt-1 group-hover:underline">Manage Users →</p>
+            <p className="text-[9px] font-bold text-[#00AA6C] mt-1 group-hover:underline">{isHi ? "यूजर्स प्रबंधित करें →" : "Manage Users →"}</p>
           </div>
         </div>
 
@@ -1556,18 +1559,18 @@ export default function AdminConsolePage() {
         {/* ========================================== */}
         <div className="bg-white rounded-2xl border border-neutral-200/80 p-2 shadow-xs flex flex-wrap items-center gap-1.5">
           {[
-            { id: "overview", label: "Overview", icon: Activity, count: null },
-            { id: "creators", label: "Creators", icon: Camera, count: data.creators.length },
-            { id: "campaigns", label: "Campaigns", icon: Megaphone, count: data.campaigns.length },
-            { id: "businesses", label: "Brands & Hotels", icon: Building, count: data.businesses.length },
-            { id: "trips", label: "Trips & Yatras", icon: Compass, count: (data.tripPackages || []).length },
-            { id: "marketplace-bookings", label: "Bookings & Escrow", icon: IndianRupee, count: data.marketplaceBookings.length },
-            { id: "users", label: "Users & Roles", icon: Users, count: data.users.length },
-            { id: "partner-applications", label: "ID Verification", icon: FileCheck, count: data.stats.pendingPartnersCount || null },
-            { id: "products", label: "Shop Gear", icon: ShoppingBag, count: data.products.length },
-            { id: "slides", label: "Hero Banners", icon: Sliders, count: (data.heroSlides || []).length },
-            { id: "coupons", label: "Coupons & Offers", icon: Tag, count: (data.coupons || []).length },
-            { id: "settings", label: "Platform Info", icon: Settings, count: null },
+            { id: "overview", label: isHi ? "अवलोकन" : "Overview", icon: Activity, count: null },
+            { id: "creators", label: isHi ? "क्रिएटर्स" : "Creators", icon: Camera, count: data.creators.length },
+            { id: "campaigns", label: isHi ? "अभियान" : "Campaigns", icon: Megaphone, count: data.campaigns.length },
+            { id: "businesses", label: isHi ? "ब्रांड व होटल" : "Brands & Hotels", icon: Building, count: data.businesses.length },
+            { id: "trips", label: isHi ? "यात्राएं व टूर" : "Trips & Yatras", icon: Compass, count: (data.tripPackages || []).length },
+            { id: "marketplace-bookings", label: isHi ? "बुकिंग व एस्क्रो" : "Bookings & Escrow", icon: IndianRupee, count: data.marketplaceBookings.length },
+            { id: "users", label: isHi ? "यूजर्स व भूमिकाएं" : "Users & Roles", icon: Users, count: data.users.length },
+            { id: "partner-applications", label: isHi ? "आईडी सत्यापन" : "ID Verification", icon: FileCheck, count: data.stats.pendingPartnersCount || null },
+            { id: "products", label: isHi ? "शॉप गियर" : "Shop Gear", icon: ShoppingBag, count: data.products.length },
+            { id: "slides", label: isHi ? "हीरो बैनर" : "Hero Banners", icon: Sliders, count: (data.heroSlides || []).length },
+            { id: "coupons", label: isHi ? "कूपन व ऑफर्स" : "Coupons & Offers", icon: Tag, count: (data.coupons || []).length },
+            { id: "settings", label: isHi ? "प्लेटफॉर्म जानकारी" : "Platform Info", icon: Settings, count: null },
           ].map((item) => {
             const Icon = item.icon;
             const isActive = tab === item.id;

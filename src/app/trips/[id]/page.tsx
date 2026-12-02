@@ -18,6 +18,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { trState } from "@/lib/translations";
 import { formatCurrency } from "@/lib/slots";
 import { TripDayItem } from "@/lib/trips";
 
@@ -54,6 +56,8 @@ export default function TripDetailPage({
   const { id } = use(params);
   const router = useRouter();
   const { user } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
 
   const [trip, setTrip] = useState<TripDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -180,7 +184,7 @@ export default function TripDetailPage({
           className="inline-flex items-center gap-1.5 text-sm font-bold text-neutral-700 hover:text-black"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to All Multi-Day Trips
+          {t("trips.backToAll", "Back to All Multi-Day Trips")}
         </Link>
 
         {/* Hero Gallery + Booking Layout */}
@@ -192,20 +196,20 @@ export default function TripDetailPage({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#34E0A1] text-black text-xs font-extrabold">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  Admin Verified Trip
+                  {t("trips.adminVerifiedTrip", "Admin Verified Trip")}
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#002B11] text-white text-xs font-bold">
-                  {trip.durationDays} Days / {Math.max(1, trip.durationDays - 1)} Nights
+                  {trip.durationDays} {t("trips.days", "Days")} / {Math.max(1, trip.durationDays - 1)} {t("trips.nights", "Nights")}
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#F2F1EC] text-black text-xs font-bold">
-                  {trip.state}
+                  {trState(trip.state, language)}
                 </span>
               </div>
 
               <div>
                 <p className="text-sm font-extrabold text-[#006B43] flex items-center gap-1.5 mb-1">
                   <MapPin className="w-4 h-4" />
-                  Route: {trip.originCity} → {trip.destination}
+                  {t("trips.route", "Route:")} {trip.originCity} → {trip.destination}
                 </p>
                 <h1 className="text-2xl sm:text-4xl font-extrabold text-black tracking-tight">
                   {trip.title}
@@ -251,20 +255,20 @@ export default function TripDetailPage({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-neutral-100 text-xs">
                 <div className="p-3 rounded-xl bg-[#F2F1EC]">
-                  <p className="font-bold text-neutral-500 uppercase">Pickup</p>
+                  <p className="font-bold text-neutral-500 uppercase">{t("trips.pickup", "Pickup")}</p>
                   <p className="font-bold text-black mt-0.5">{trip.pickupPoint}</p>
                 </div>
                 <div className="p-3 rounded-xl bg-[#F2F1EC]">
                   <p className="font-bold text-neutral-500 uppercase flex items-center gap-1">
                     <Languages className="w-3.5 h-3.5 text-[#00AA6C]" />
-                    Languages
+                    {t("trips.languages", "Languages")}
                   </p>
                   <p className="font-bold text-black mt-0.5">{trip.languages}</p>
                 </div>
                 <div className="p-3 rounded-xl bg-[#F2F1EC]">
                   <p className="font-bold text-neutral-500 uppercase flex items-center gap-1">
                     <Compass className="w-3.5 h-3.5 text-[#00AA6C]" />
-                    Trip Planner
+                    {t("trips.tripPlanner", "Trip Planner")}
                   </p>
                   <p className="font-bold text-black mt-0.5">{trip.planner.name}</p>
                 </div>
@@ -275,14 +279,17 @@ export default function TripDetailPage({
             <div className="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 space-y-6">
               <div>
                 <span className="text-xs font-extrabold uppercase tracking-wider text-[#00AA6C]">
-                  Complete Route Breakdown
+                  {t("trips.completeRoute", "Complete Route Breakdown")}
                 </span>
                 <h2 className="text-2xl font-extrabold text-black mt-1">
-                  All {trip.durationDays} Days Itinerary &amp; Daily Photos
+                  {isHi
+                    ? `सभी ${trip.durationDays} दिनों की यात्रा योजना व तस्वीरें`
+                    : `All ${trip.durationDays} Days Itinerary & Daily Photos`}
                 </h2>
                 <p className="text-sm text-neutral-600 mt-1">
-                  Review each day&apos;s journey, overnight accommodation, meals,
-                  and destination preview before confirming your seat.
+                  {isHi
+                    ? "अपनी सीट कन्फर्म करने से पहले हर दिन का सफर, होटल स्टे, भोजन और तस्वीरों का विवरण देखें।"
+                    : "Review each day's journey, overnight accommodation, meals, and destination preview before confirming your seat."}
                 </p>
               </div>
 
@@ -299,7 +306,7 @@ export default function TripDetailPage({
                         className="w-full h-full object-cover"
                       />
                       <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black text-white text-xs font-extrabold">
-                        Day {day.day}
+                        {t("trips.dayWord", "Day")} {day.day}
                       </span>
                     </div>
 
@@ -338,7 +345,7 @@ export default function TripDetailPage({
               <div className="bg-white rounded-3xl border border-neutral-200 p-6 space-y-3">
                 <h3 className="text-base font-extrabold text-[#004F32] flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5 text-[#00AA6C]" />
-                  Included in Package
+                  {t("trips.includedPkg", "Included in Package")}
                 </h3>
                 <ul className="space-y-2 text-sm text-neutral-700">
                   {inclusionsList.map((inc, idx) => (
@@ -353,7 +360,7 @@ export default function TripDetailPage({
               <div className="bg-white rounded-3xl border border-neutral-200 p-6 space-y-3">
                 <h3 className="text-base font-extrabold text-rose-700 flex items-center gap-2">
                   <XCircle className="w-5 h-5 text-rose-600" />
-                  Not Included
+                  {t("trips.notIncluded", "Not Included")}
                 </h3>
                 <ul className="space-y-2 text-sm text-neutral-700">
                   {exclusionsList.map((exc, idx) => (
@@ -376,20 +383,20 @@ export default function TripDetailPage({
               <div className="flex items-baseline justify-between border-b border-neutral-200 pb-4">
                 <div>
                   <p className="text-xs font-bold text-neutral-500 uppercase">
-                    Package Price
+                    {t("trips.pkgPrice", "Package Price")}
                   </p>
                   <p className="text-3xl font-extrabold text-black">
                     {formatCurrency(trip.price)}
                   </p>
                 </div>
                 <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#EAFBF4] text-[#004F32]">
-                  per traveller
+                  {t("trips.perTraveller", "per traveller")}
                 </span>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-black uppercase mb-1.5">
-                  Preferred Departure Date *
+                  {t("trips.depDate", "Preferred Departure Date *")}
                 </label>
                 <div className="relative">
                   <Calendar className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
@@ -405,7 +412,7 @@ export default function TripDetailPage({
 
               <div>
                 <label className="block text-xs font-bold text-black uppercase mb-1.5">
-                  Number of Travellers (Max {trip.maxGroupSize}) *
+                  {t("trips.guestsCount", "Number of Travellers")} ({isHi ? `अधिकतम ${trip.maxGroupSize}` : `Max ${trip.maxGroupSize}`}) *
                 </label>
                 <div className="relative">
                   <Users className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
@@ -430,7 +437,7 @@ export default function TripDetailPage({
 
               <div>
                 <label className="block text-xs font-bold text-black uppercase mb-1.5">
-                  WhatsApp / Contact Phone
+                  {t("trips.phoneLabel", "WhatsApp / Contact Phone")}
                 </label>
                 <input
                   type="tel"
@@ -443,13 +450,13 @@ export default function TripDetailPage({
 
               <div>
                 <label className="block text-xs font-bold text-black uppercase mb-1.5">
-                  Special Notes for Planner
+                  {t("trips.notesLabel", "Special Notes for Planner")}
                 </label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Jain food preference, senior citizen room request..."
+                  placeholder={isHi ? "जैन भोजन प्राथमिकता, वरिष्ठ नागरिक कक्ष अनुरोध..." : "Jain food preference, senior citizen room request..."}
                   className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 text-xs outline-none focus:ring-2 focus:ring-[#00AA6C]"
                 />
               </div>
@@ -457,15 +464,14 @@ export default function TripDetailPage({
               <div className="rounded-2xl bg-[#F2F1EC] p-4 space-y-2 text-sm">
                 <div className="flex justify-between text-neutral-700">
                   <span>
-                    {formatCurrency(trip.price)} × {guests} guest
-                    {guests > 1 ? "s" : ""}
+                    {formatCurrency(trip.price)} × {guests} {isHi ? "यात्री" : `guest${guests > 1 ? "s" : ""}`}
                   </span>
                   <span className="font-bold">
                     {formatCurrency(trip.price * guests)}
                   </span>
                 </div>
                 <div className="flex justify-between font-extrabold text-black text-base pt-2 border-t border-neutral-300">
-                  <span>Total Payable (INR)</span>
+                  <span>{t("checkout.totalPayable", "Total Payable (INR)")}</span>
                   <span>{formatCurrency(trip.price * guests)}</span>
                 </div>
               </div>
@@ -482,15 +488,16 @@ export default function TripDetailPage({
                 className="w-full py-3.5 rounded-full bg-[#34E0A1] hover:bg-[#22CE8E] text-black font-extrabold text-sm transition-colors disabled:opacity-60"
               >
                 {bookingSubmitting
-                  ? "Creating Reservation..."
+                  ? (isHi ? "बुकिंग बन रही है..." : "Creating Reservation...")
                   : user
-                  ? "Reserve & Pay via Travago Pay"
-                  : "Sign In to Book This Trip"}
+                  ? (isHi ? "सीट आरक्षित करें व Travago Pay से भुगतान करें" : "Reserve & Pay via Travago Pay")
+                  : (isHi ? "इस यात्रा को बुक करने के लिए साइन इन करें" : "Sign In to Book This Trip")}
               </button>
 
               <p className="text-[11px] text-neutral-500 text-center">
-                Pay securely via UPI, RuPay/Visa Cards, NetBanking, or Indian
-                Wallets in ₹ INR.
+                {isHi
+                  ? "UPI, RuPay/Visa कार्ड, NetBanking या वॉलेट से ₹ INR में सुरक्षित भुगतान करें।"
+                  : "Pay securely via UPI, RuPay/Visa Cards, NetBanking, or Indian Wallets in ₹ INR."}
               </p>
             </form>
           </div>

@@ -13,6 +13,8 @@ import {
   Play,
 } from "lucide-react";
 import { ReelModal, ReelItem } from "@/components/ReelModal";
+import { useLanguage } from "@/context/LanguageContext";
+import { trCategory, trState } from "@/lib/translations";
 
 export interface CreatorCardData {
   id: string;
@@ -37,6 +39,7 @@ export interface CreatorCardData {
   portfolios?: Array<{
     id: string;
     mediaUrl: string;
+    thumbnailUrl?: string | null;
     mediaType?: string;
     title: string;
     category?: string;
@@ -51,6 +54,7 @@ export interface CreatorCardData {
 
 export function CreatorCard({ creator }: { creator: CreatorCardData }) {
   const [reelModalOpen, setReelModalOpen] = useState(false);
+  const { language, t } = useLanguage();
 
   const formatFollowers = (count: number = 0) => {
     if (count >= 1000000) return `${(count / 1000000).toFixed(1)}M`;
@@ -65,7 +69,7 @@ export function CreatorCard({ creator }: { creator: CreatorCardData }) {
       title: p.title,
       category: p.category,
       mediaUrl: p.mediaUrl,
-      thumbnailUrl: p.mediaUrl.endsWith(".mp4") ? undefined : p.mediaUrl,
+      thumbnailUrl: p.thumbnailUrl || (p.mediaUrl.endsWith(".mp4") ? creator.coverImage : p.mediaUrl),
       location: p.location,
       creatorName: creator.displayName,
       creatorSlug: creator.slug,
@@ -93,14 +97,14 @@ export function CreatorCard({ creator }: { creator: CreatorCardData }) {
               ) : (
                 <Camera className="w-3.5 h-3.5 text-[#34E0A1]" />
               )}
-              {creator.primaryCategory}
+              {trCategory(creator.primaryCategory, language)}
             </span>
 
             {/* Verified Badge */}
             {creator.isVerified && (
               <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#EAFBF4] text-[#006B43] text-xs font-bold flex items-center gap-1 border border-emerald-200 shadow-xs animate-pulse-glow">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#00AA6C]" />
-                Verified
+                {t("creators.verified", "Verified")}
               </span>
             )}
 
@@ -159,7 +163,7 @@ export function CreatorCard({ creator }: { creator: CreatorCardData }) {
                 </div>
                 <p className="text-xs font-medium text-neutral-500 flex items-center gap-1 mt-0.5 truncate">
                   <MapPin className="w-3.5 h-3.5 text-[#00AA6C] shrink-0" />
-                  {creator.city}, {creator.state}
+                  {creator.city}, {trState(creator.state, language)}
                 </p>
               </div>
             </div>
@@ -183,7 +187,7 @@ export function CreatorCard({ creator }: { creator: CreatorCardData }) {
                     className="w-1/3 h-14 rounded-lg overflow-hidden bg-neutral-100 border border-neutral-200 shrink-0 relative"
                   >
                     <img
-                      src={p.mediaUrl}
+                      src={p.mediaUrl.endsWith(".mp4") ? (p.thumbnailUrl || creator.coverImage) : p.mediaUrl}
                       alt={p.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
@@ -203,7 +207,7 @@ export function CreatorCard({ creator }: { creator: CreatorCardData }) {
         <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-t border-neutral-100 flex items-center justify-between gap-2 bg-[#FAFAF8] group-hover:bg-white transition-colors">
           <div>
             <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-bold block">
-              Starting from
+              {t("creators.startingFrom", "Starting from")}
             </span>
             <span className="text-base font-extrabold text-neutral-900 group-hover:text-[#00AA6C] transition-colors">
               ₹{creator.startingPrice.toLocaleString("en-IN")}
@@ -218,14 +222,14 @@ export function CreatorCard({ creator }: { creator: CreatorCardData }) {
                 className="px-3 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <Play className="w-3 h-3 fill-rose-600" />
-                Reel
+                {t("creators.reelBtn", "Reel")}
               </button>
             )}
             <Link
               href={`/creators/${creator.slug}`}
               className="px-4 py-2 rounded-full bg-neutral-900 group-hover:bg-[#00AA6C] text-white text-xs font-extrabold transition-all duration-300 shadow-xs btn-shimmer group-hover:translate-x-0.5"
             >
-              Hire / View →
+              {t("creators.hireView", "Hire / View")} →
             </Link>
           </div>
         </div>

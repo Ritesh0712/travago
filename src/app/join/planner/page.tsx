@@ -18,6 +18,7 @@ import {
   User,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   ALL_INDIAN_STATES_AND_UTS,
   getCitiesForState,
@@ -27,6 +28,8 @@ import { ImageUploadField } from "@/components/ImageUploadField";
 
 export default function JoinPlannerPage() {
   const { user, refreshUser } = useAuth();
+  const { language } = useLanguage();
+  const isHi = language === "hi";
 
   // Basic Contact Info
   const [name, setName] = useState(user?.name ?? "");
@@ -223,21 +226,20 @@ export default function JoinPlannerPage() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#34E0A1] text-black text-xs font-extrabold">
               <Compass className="w-3.5 h-3.5" />
-              Travago India Planner Network
+              {isHi ? "Travago India प्लानर नेटवर्क" : "Travago India Planner Network"}
             </span>
             <span className="px-3 py-1 rounded-full bg-[#002B11] text-white text-xs font-bold">
-              Business Registration Verification
+              {isHi ? "व्यवसाय पंजीकरण सत्यापन" : "Business Registration Verification"}
             </span>
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-extrabold text-black tracking-tight">
-            Apply to Become a Verified Trip Planner
+            {isHi ? "सत्यापित ट्रिप प्लानर बनने के लिए आवेदन करें" : "Apply to Become a Verified Trip Planner"}
           </h1>
           <p className="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-2xl">
-            List curated multi-day tour packages (e.g. 5-day Kedarnath Yatra,
-            Spiti 4x4 Circuit, Kerala Houseboat Trails), accept direct traveler
-            reservations in INR (₹) with Travago Pay protection, and manage guest
-            rosters. All operators are verified by Admin before publishing.
+            {isHi
+              ? "अपने बहु-दिवसीय टूर पैकेज (जैसे केदारनाथ यात्रा, स्पीति 4x4 सर्किट, केरल हाउसबोट) लिस्ट करें और Travago Pay सुरक्षा के साथ यात्रियों से सीधी बुकिंग पाएं।"
+              : "List curated multi-day tour packages (e.g. 5-day Kedarnath Yatra, Spiti 4x4 Circuit, Kerala Houseboat Trails), accept direct traveler reservations in INR (₹) with Travago Pay protection, and manage guest rosters. All operators are verified by Admin before publishing."}
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">

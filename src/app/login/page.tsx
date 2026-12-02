@@ -23,6 +23,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { TravagoLogo } from "@/components/TravagoLogo";
 
 type LoginMethod = "phone_otp" | "password";
@@ -32,6 +33,8 @@ function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { refreshUser } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
 
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "login";
   const explicitRedirect = searchParams.get("redirect");
@@ -181,13 +184,17 @@ function LoginFormContent() {
         </div>
         <h1 className="text-xl sm:text-2xl font-black tracking-tight">
           {mode === "login"
-            ? "Sign In to Travago India"
-            : "Create Your Travago Account"}
+            ? t("auth.signInTitle", "Sign In to Travago India")
+            : t("auth.signUpTitle", "Create Your Travago Account")}
         </h1>
         <p className="text-xs sm:text-sm text-white/80 max-w-sm mx-auto">
           {mode === "login"
-            ? "Log in via mobile number or email to access your bookings, campaigns & studio."
-            : "Join India's premier travel marketplace as a traveller, creator, or brand."}
+            ? (isHi
+                ? "अपनी बुकिंग, अभियान और स्टूडियो देखने के लिए मोबाइल या ईमेल से लॉगिन करें।"
+                : "Log in via mobile number or email to access your bookings, campaigns & studio.")
+            : (isHi
+                ? "यात्री, क्रिएटर या ब्रांड के रूप में भारत के प्रमुख ट्रैवल मार्केटप्लेस से जुड़ें।"
+                : "Join India's premier travel marketplace as a traveller, creator, or brand.")}
         </p>
       </div>
 
@@ -206,7 +213,7 @@ function LoginFormContent() {
                 : "text-neutral-600 hover:text-black"
             }`}
           >
-            Sign In
+            {t("auth.signInBtn", "Sign In")}
           </button>
           <button
             type="button"
@@ -220,7 +227,7 @@ function LoginFormContent() {
                 : "text-neutral-600 hover:text-black"
             }`}
           >
-            Create Account
+            {t("auth.createAccBtn", "Create Account")}
           </button>
         </div>
 
@@ -249,7 +256,7 @@ function LoginFormContent() {
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5 text-[#00AA6C]" />
-                Mobile OTP (Instant)
+                {isHi ? "मोबाइल OTP (तत्काल)" : "Mobile OTP (Instant)"}
               </button>
               <button
                 type="button"
@@ -264,7 +271,7 @@ function LoginFormContent() {
                 }`}
               >
                 <Lock className="w-3.5 h-3.5 text-neutral-500" />
-                Password Login
+                {isHi ? "पासवर्ड लॉगिन" : "Password Login"}
               </button>
             </div>
 
@@ -273,7 +280,7 @@ function LoginFormContent() {
               <form onSubmit={otpSent ? handleSubmit : handleSendOtp} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-neutral-700 mb-1">
-                    Mobile Number (India)
+                    {isHi ? "मोबाइल नंबर (भारत)" : "Mobile Number (India)"}
                   </label>
                   <div className="flex items-center rounded-2xl border border-neutral-300 bg-[#F2F1EC] focus-within:bg-white focus-within:border-black overflow-hidden transition-all">
                     <span className="px-3.5 py-2.5 text-xs font-extrabold text-neutral-600 bg-neutral-200/60 border-r border-neutral-300 select-none">
@@ -325,10 +332,10 @@ function LoginFormContent() {
                   className="w-full py-3 rounded-full bg-black hover:bg-neutral-800 text-white font-black text-xs sm:text-sm transition-all disabled:opacity-50 cursor-pointer shadow-sm hover:scale-[1.01]"
                 >
                   {submitting
-                    ? "Verifying..."
+                    ? (isHi ? "सत्यापित हो रहा है..." : "Verifying...")
                     : otpSent
-                    ? "Verify & Sign In →"
-                    : "Send Instant Login OTP →"}
+                    ? (isHi ? "OTP सत्यापित करें व साइन इन करें →" : "Verify & Sign In →")
+                    : (isHi ? "तत्काल लॉगिन OTP भेजें →" : "Send Instant Login OTP →")}
                 </button>
               </form>
             )}
@@ -338,7 +345,7 @@ function LoginFormContent() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-neutral-700 mb-1">
-                    Mobile Number or Email
+                    {isHi ? "मोबाइल नंबर या ईमेल" : "Mobile Number or Email"}
                   </label>
                   <input
                     type="text"
@@ -361,7 +368,7 @@ function LoginFormContent() {
 
                 <div>
                   <label className="block text-xs font-bold text-neutral-700 mb-1">
-                    Password
+                    {isHi ? "पासवर्ड" : "Password"}
                   </label>
                   <div className="relative">
                     <input
@@ -387,7 +394,7 @@ function LoginFormContent() {
                   disabled={submitting}
                   className="w-full py-3 rounded-full bg-black hover:bg-neutral-800 text-white font-black text-xs sm:text-sm transition-all disabled:opacity-50 cursor-pointer shadow-sm hover:scale-[1.01]"
                 >
-                  {submitting ? "Signing in..." : "Sign In →"}
+                  {submitting ? (isHi ? "साइन इन हो रहा है..." : "Signing in...") : `${t("auth.signInBtn", "Sign In")} →`}
                 </button>
               </form>
             )}
@@ -395,7 +402,7 @@ function LoginFormContent() {
             {/* Quick 1-Click Role Login Shortcuts (Demo Buttons for Instant Testing) */}
             <div className="pt-2 border-t border-neutral-100 space-y-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400 block text-center">
-                One-Click Role Switcher &amp; Demo Logins
+                {t("auth.quickDemo", "One-Click Role Switcher & Demo Logins")}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button
@@ -459,13 +466,13 @@ function LoginFormContent() {
             {/* Role Selection */}
             <div>
               <label className="block text-xs font-bold text-neutral-700 mb-1.5">
-                I am joining Travago as:
+                {isHi ? "मैं Travago से इस रूप में जुड़ रहा हूँ:" : "I am joining Travago as:"}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: "traveller" as SignupRole, label: "Traveller", icon: Users },
-                  { id: "creator" as SignupRole, label: "Travel Creator", icon: Camera },
-                  { id: "business" as SignupRole, label: "Brand / Hotel", icon: Building2 },
+                  { id: "traveller" as SignupRole, label: isHi ? "यात्री" : "Traveller", icon: Users },
+                  { id: "creator" as SignupRole, label: isHi ? "ट्रैवल क्रिएटर" : "Travel Creator", icon: Camera },
+                  { id: "business" as SignupRole, label: isHi ? "ब्रांड / होटल" : "Brand / Hotel", icon: Building2 },
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -488,7 +495,7 @@ function LoginFormContent() {
 
             <div>
               <label className="block text-xs font-bold text-neutral-700 mb-1">
-                Full Name / Brand Name *
+                {isHi ? "पूरा नाम / ब्रांड का नाम *" : "Full Name / Brand Name *"}
               </label>
               <input
                 type="text"
@@ -503,7 +510,7 @@ function LoginFormContent() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-neutral-700 mb-1">
-                  Mobile Number (10 digits)
+                  {isHi ? "मोबाइल नंबर (10 अंक)" : "Mobile Number (10 digits)"}
                 </label>
                 <div className="flex items-center rounded-2xl border border-neutral-300 bg-[#F2F1EC] focus-within:bg-white focus-within:border-black overflow-hidden">
                   <span className="px-2.5 py-2.5 text-xs font-bold text-neutral-500 bg-neutral-200/50 border-r border-neutral-300 select-none">
@@ -522,7 +529,7 @@ function LoginFormContent() {
 
               <div>
                 <label className="block text-xs font-bold text-neutral-700 mb-1">
-                  Email Address
+                  {isHi ? "ईमेल पता" : "Email Address"}
                 </label>
                 <input
                   type="email"
@@ -536,7 +543,7 @@ function LoginFormContent() {
 
             <div>
               <label className="block text-xs font-bold text-neutral-700 mb-1">
-                Choose Password *
+                {isHi ? "पासवर्ड चुनें *" : "Choose Password *"}
               </label>
               <div className="relative">
                 <input
@@ -544,7 +551,7 @@ function LoginFormContent() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder={isHi ? "कम से कम 6 अक्षर" : "At least 6 characters"}
                   className="w-full pl-3.5 pr-10 py-2.5 rounded-2xl border border-neutral-300 bg-[#F2F1EC] focus:bg-white text-xs sm:text-sm font-semibold outline-none focus:border-black transition-all"
                 />
                 <button
@@ -562,7 +569,7 @@ function LoginFormContent() {
               disabled={submitting}
               className="w-full py-3 rounded-full bg-black hover:bg-neutral-800 text-white font-black text-xs sm:text-sm transition-all disabled:opacity-50 cursor-pointer shadow-sm hover:scale-[1.01]"
             >
-              {submitting ? "Creating Account..." : "Create Account →"}
+              {submitting ? (isHi ? "खाता बन रहा है..." : "Creating Account...") : `${t("auth.createAccBtn", "Create Account")} →`}
             </button>
           </form>
         )}

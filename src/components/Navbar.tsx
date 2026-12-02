@@ -157,8 +157,8 @@ export function Navbar() {
         }`}
       >
       {/* Main Sticky Tripadvisor-style Navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="h-[68px] flex items-center justify-between gap-3 sm:gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6">
+        <div className="h-[68px] flex items-center justify-between gap-2">
           {/* Left: Approved Option 3 Travago Logo */}
           <Link href="/" className="shrink-0" aria-label="Travago Home">
             <TravagoLogo variant="dark" showTagline={false} />
@@ -183,7 +183,7 @@ export function Navbar() {
                   setShowNavSuggestions(true);
                 }}
                 onFocus={() => setShowNavSuggestions(true)}
-                placeholder="Search destinations, creators, trips..."
+                placeholder={t("nav.searchPlaceholder", "Search destinations, creators, trips...")}
                 aria-label="Search across India"
                 className="w-full pl-9 pr-8 py-2 rounded-full border border-neutral-300 bg-[#F2F1EC] hover:bg-white focus:bg-white text-xs sm:text-sm font-semibold text-black placeholder:text-neutral-500 outline-none focus:border-black focus:ring-2 focus:ring-[#00AA6C]/25 transition-all shadow-2xs"
               />
@@ -244,18 +244,18 @@ export function Navbar() {
           </div>
 
           {/* Center Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-0.5">
+          <nav className="hidden lg:flex items-center gap-0.5 shrink min-w-0">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-2 xl:px-3 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1 xl:gap-1.5 ${
+                className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1 ${
                   isActive(link.href)
                     ? "bg-[#EAFBF4] text-[#004F32]"
                     : "text-neutral-800 hover:text-black hover:bg-neutral-100"
                 }`}
               >
-                {link.icon && <link.icon className="w-4 h-4 shrink-0" />}
+                {link.icon && <link.icon className="w-3.5 h-3.5 shrink-0 hidden xl:inline" />}
                 {link.label}
               </Link>
             ))}
@@ -273,7 +273,7 @@ export function Navbar() {
                     }`}
                   >
                     <Camera className="w-3.5 h-3.5 text-[#00AA6C]" />
-                    Creator Studio
+                    {t("nav.creatorStudio", "Creator Studio")}
                   </Link>
                 )}
 
@@ -288,20 +288,20 @@ export function Navbar() {
                     }`}
                   >
                     <Building2 className="w-3.5 h-3.5 text-purple-600" />
-                    Brand Dashboard
+                    {t("nav.brandDashboard", "Brand Dashboard")}
                   </Link>
                 )}
 
                 {/* Bookings */}
                 <Link
                   href="/marketplace/bookings"
-                  className={`px-2.5 xl:px-3 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                  className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1 ${
                     isActive("/marketplace/bookings")
                       ? "bg-[#EAFBF4] text-[#004F32]"
                       : "text-neutral-800 hover:text-black hover:bg-neutral-100"
                   }`}
                 >
-                  <Calendar className="w-3.5 h-3.5 shrink-0 text-neutral-500" />
+                  <Calendar className="w-3.5 h-3.5 shrink-0 hidden xl:inline text-neutral-500" />
                   {t("nav.bookings", "Bookings")}
                 </Link>
               </>
@@ -311,7 +311,7 @@ export function Navbar() {
             {user?.role === "admin" && (
               <Link
                 href="/ops-central-9824"
-                className={`px-2.5 xl:px-3 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1 ${
                   isActive("/ops-central-9824")
                     ? "bg-[#34E0A1]/30 text-[#002B11]"
                     : "text-neutral-800 hover:text-black hover:bg-neutral-100"
@@ -410,7 +410,7 @@ export function Navbar() {
                 href="/login"
                 className="px-5 py-2.5 rounded-full text-sm font-bold bg-black text-white hover:bg-neutral-800 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shadow-xs"
               >
-                Login / Signup
+                {t("nav.login", "Login / Signup")}
               </Link>
             )}
           </div>
@@ -473,7 +473,7 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="block px-4 py-2.5 rounded-full text-sm font-extrabold text-[#004F32] bg-[#EAFBF4] border border-[#00AA6C]/30"
                 >
-                  📸 Creator Studio
+                  📸 {t("nav.creatorStudio", "Creator Studio")}
                 </Link>
               )}
 
@@ -483,7 +483,7 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="block px-4 py-2.5 rounded-full text-sm font-extrabold text-purple-900 bg-purple-50 border border-purple-200"
                 >
-                  🏨 Brand Dashboard
+                  🏨 {t("nav.brandDashboard", "Brand Dashboard")}
                 </Link>
               )}
 
@@ -492,7 +492,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="block px-4 py-2.5 rounded-full text-sm font-bold text-neutral-800 hover:bg-neutral-100"
               >
-                📅 My Bookings
+                📅 {t("nav.bookings", "My Bookings")}
               </Link>
 
               <Link
@@ -500,7 +500,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="block px-4 py-2.5 rounded-full text-sm font-bold text-neutral-800 hover:bg-neutral-100"
               >
-                💬 Messages &amp; Inquiries
+                💬 {t("nav.messages", "Messages & Inquiries")}
               </Link>
             </>
           )}
@@ -511,7 +511,7 @@ export function Navbar() {
               onClick={() => setMobileOpen(false)}
               className="block px-4 py-2.5 rounded-full text-sm font-bold text-[#004F32] bg-[#EAFBF4]"
             >
-              Admin Console
+              {t("nav.adminConsole", "Admin Console")}
             </Link>
           )}
 
@@ -566,7 +566,7 @@ export function Navbar() {
                   onClick={handleLogout}
                   className="px-4 py-2 rounded-full text-xs font-bold text-rose-700 bg-rose-50 cursor-pointer"
                 >
-                  Logout
+                  {t("nav.logout", "Logout")}
                 </button>
               </div>
             ) : (
@@ -575,7 +575,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="block w-full text-center px-5 py-2.5 rounded-full text-sm font-bold bg-black text-white hover:bg-neutral-800"
               >
-                Login / Signup
+                {t("nav.login", "Login / Signup")}
               </Link>
             )}
           </div>

@@ -20,6 +20,8 @@ import {
   Users,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { trCategory, trState } from "@/lib/translations";
 
 interface CampaignItem {
   id: string;
@@ -56,6 +58,8 @@ interface CampaignItem {
 
 function CampaignsContent() {
   const { user } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === "hi";
   const [campaigns, setCampaigns] = useState<CampaignItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState("All");
@@ -103,13 +107,13 @@ function CampaignsContent() {
           <div className="space-y-2 max-w-3xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/25 text-[#006B43] text-xs font-extrabold uppercase tracking-wider">
               <Megaphone className="w-3.5 h-3.5 text-[#00AA6C]" />
-              Brand Campaigns &amp; Paid Opportunities &bull; India
+              {t("camp.eyebrow", "Brand Campaigns & Paid Opportunities • India")}
             </span>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
-              Commercial Travel Campaigns
+              {t("camp.pageHeading", "Commercial Travel Campaigns")}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-2xl">
-              Explore open campaigns published by luxury heritage hotels, tourism boards, and adventure operators. Submit your creative pitch and secure paid assignments.
+              {t("camp.pageSub", "Explore open campaigns published by luxury heritage hotels, tourism boards, and adventure operators. Submit your creative pitch and secure paid assignments.")}
             </p>
           </div>
         </div>
@@ -125,28 +129,32 @@ function CampaignsContent() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search campaigns, brands, destinations..."
+              placeholder={isHi ? "अभियान, ब्रांड, गंतव्य खोजें..." : "Search campaigns, brands, destinations..."}
               className="w-full pl-10 pr-4 py-2.5 rounded-full border border-neutral-300 text-sm outline-none focus:ring-2 focus:ring-[#00AA6C]"
             />
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto">
-            {["All", "Instagram Reel", "Photographer", "Filmmaker", "UGC"].map(
-              (cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all duration-300 whitespace-nowrap cursor-pointer ${
-                    categoryFilter === cat
-                      ? "bg-[#00AA6C] text-white shadow-sm"
-                      : "bg-[#F9F9F7] text-neutral-700 hover:text-[#00AA6C] border border-neutral-200/80"
-                  }`}
-                >
-                  {cat}
-                </button>
-              )
-            )}
+            {[
+              { key: "All", label: isHi ? "सभी" : "All" },
+              { key: "Instagram Reel", label: isHi ? "इंस्टाग्राम रील" : "Instagram Reel" },
+              { key: "Photographer", label: isHi ? "फोटोग्राफर" : "Photographer" },
+              { key: "Filmmaker", label: isHi ? "फिल्ममेकर" : "Filmmaker" },
+              { key: "UGC", label: isHi ? "UGC क्रिएटर" : "UGC" },
+            ].map((cat) => (
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => setCategoryFilter(cat.key)}
+                className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all duration-300 whitespace-nowrap cursor-pointer ${
+                  categoryFilter === cat.key
+                    ? "bg-[#00AA6C] text-white shadow-sm"
+                    : "bg-[#F9F9F7] text-neutral-700 hover:text-[#00AA6C] border border-neutral-200/80"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -163,9 +171,13 @@ function CampaignsContent() {
         ) : filteredCampaigns.length === 0 ? (
           <div className="p-12 text-center rounded-3xl bg-[#FAFAF8] border border-neutral-200 space-y-3">
             <Briefcase className="w-10 h-10 text-neutral-400 mx-auto" />
-            <h3 className="font-bold text-black text-lg">No open campaigns found</h3>
+            <h3 className="font-bold text-black text-lg">
+              {isHi ? "कोई सक्रिय अभियान नहीं मिला" : "No open campaigns found"}
+            </h3>
             <p className="text-xs text-neutral-500">
-              Check back soon or adjust your category filter to discover new brand assignments.
+              {isHi
+                ? "नए ब्रांड असाइनमेंट देखने के लिए जल्द वापस आएं या श्रेणी फ़िल्टर बदलें।"
+                : "Check back soon or adjust your category filter to discover new brand assignments."}
             </p>
           </div>
         ) : (
@@ -178,21 +190,21 @@ function CampaignsContent() {
                 <div className="space-y-3 max-w-3xl">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-3 py-1 rounded-full bg-neutral-900 text-white text-xs font-extrabold shadow-2xs">
-                      {camp.categoryRequired}
+                      {trCategory(camp.categoryRequired, language)}
                     </span>
                     {camp.isSponsoredTrip && (
                       <span className="px-3 py-1 rounded-full bg-[#EAFBF4] text-[#006B43] text-xs font-bold border border-emerald-200 animate-pulse-glow">
-                        Stay Included
+                        {isHi ? "स्टे शामिल" : "Stay Included"}
                       </span>
                     )}
                     {camp.isBarter && (
                       <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/60 text-xs font-bold">
-                        Barter Collab
+                        {isHi ? "बार्टर कोलैब" : "Barter Collab"}
                       </span>
                     )}
                     <span className="text-xs text-neutral-500 font-semibold flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-[#00AA6C]" />
-                      {camp.destination}, {camp.state}
+                      {camp.destination}, {trState(camp.state, language)}
                     </span>
                   </div>
 
@@ -211,12 +223,12 @@ function CampaignsContent() {
                     </span>
                     <span>&bull;</span>
                     <span className="flex items-center gap-1.5 text-neutral-700">
-                      <strong>Deliverables:</strong> {camp.deliverables}
+                      <strong>{isHi ? "डिलिवरेबल्स:" : "Deliverables:"}</strong> {camp.deliverables}
                     </span>
                     <span>&bull;</span>
                     <span className="flex items-center gap-1 text-neutral-500">
                       <Clock className="w-3.5 h-3.5 text-rose-500" />
-                      Deadline: {new Date(camp.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                      {isHi ? "अंतिम तिथि:" : "Deadline:"} {new Date(camp.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                     </span>
                   </div>
                 </div>
@@ -224,10 +236,10 @@ function CampaignsContent() {
                 <div className="flex md:flex-col items-center md:items-end justify-between md:justify-center gap-3 pt-4 md:pt-0 border-t md:border-t-0 border-neutral-100 shrink-0">
                   <div className="text-left md:text-right">
                     <span className="text-[10px] uppercase tracking-wider text-neutral-400 font-bold block">
-                      {camp.isBarter ? "Collaboration" : "Campaign Budget"}
+                      {camp.isBarter ? (isHi ? "कोलैबोरेशन" : "Collaboration") : (isHi ? "अभियान बजट" : "Campaign Budget")}
                     </span>
                     <span className="text-xl sm:text-2xl font-black text-[#00AA6C]">
-                      {camp.isBarter ? "All-Inclusive Stay" : `₹${camp.budget.toLocaleString("en-IN")}`}
+                      {camp.isBarter ? (isHi ? "ऑल-इंक्लूसिव स्टे" : "All-Inclusive Stay") : `₹${camp.budget.toLocaleString("en-IN")}`}
                     </span>
                   </div>
 
@@ -235,7 +247,7 @@ function CampaignsContent() {
                     href={`/campaigns/${camp.id}`}
                     className="px-6 py-2.5 rounded-full bg-neutral-900 group-hover:bg-[#00AA6C] text-white text-xs font-extrabold transition-all duration-300 shadow-xs btn-shimmer whitespace-nowrap group-hover:translate-x-0.5"
                   >
-                    View &amp; Apply →
+                    {t("camp.viewApply", "View & Apply")} →
                   </Link>
                 </div>
               </article>
@@ -243,18 +255,20 @@ function CampaignsContent() {
           </div>
         )}
 
-        {/* Bottom Partner Section for Hotels, Resorts & Brand Publishers */}
+        {/* Bottom Partner Section */}
         <div className="mt-16 bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 rounded-3xl p-8 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl border border-neutral-800">
           <div className="space-y-2 max-w-2xl text-center md:text-left">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#34E0A1] text-xs font-bold uppercase tracking-wider">
               <Building2 className="w-3.5 h-3.5" />
-              Hotels, Resorts &amp; Tourism Brands
+              {isHi ? "होटल, रिसॉर्ट व टूरिज्म ब्रांड्स" : "Hotels, Resorts & Tourism Brands"}
             </span>
             <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              Want to Hire Creators or Host Sponsored Trips?
+              {isHi ? "क्या आप क्रिएटर्स हायर करना या स्पॉन्सर्ड ट्रिप्स होस्ट करना चाहते हैं?" : "Want to Hire Creators or Host Sponsored Trips?"}
             </h3>
             <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-              Publish campaigns with your custom deliverables, budget, and travel dates. Receive verified creator proposals and release payment only after approving your deliverables.
+              {isHi
+                ? "कस्टम डिलिवरेबल्स और बजट के साथ अभियान पब्लिश करें। सत्यापित क्रिएटर्स से प्रस्ताव पाएं और काम स्वीकृत होने पर ही भुगतान करें।"
+                : "Publish campaigns with your custom deliverables, budget, and travel dates. Receive verified creator proposals and release payment only after approving your deliverables."}
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
@@ -262,13 +276,13 @@ function CampaignsContent() {
               href="/business/register"
               className="px-6 py-3 rounded-full bg-[#00AA6C] hover:bg-[#008A57] text-white text-xs sm:text-sm font-extrabold transition-all shadow-md hover:scale-105"
             >
-              Post a Campaign →
+              {isHi ? "अभियान पोस्ट करें →" : "Post a Campaign →"}
             </Link>
             <Link
               href="/sponsored-trips"
               className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition-colors"
             >
-              Sponsored Trips Hub
+              {t("home.sponsoredTrips", "Sponsored Trips Hub")}
             </Link>
           </div>
         </div>
