@@ -22,6 +22,8 @@ export async function GET() {
       campaigns,
       marketplaceBookings,
       coupons,
+      reviews,
+      campaignApplications,
     ] = await Promise.all([
       prisma.user.findMany({
         select: {
@@ -50,8 +52,23 @@ export async function GET() {
         orderBy: { createdAt: "desc" },
       }),
       prisma.tripBooking.findMany({
-        where: { paymentStatus: "Paid" },
-        select: { totalAmount: true },
+        include: {
+          trip: {
+            select: {
+              id: true,
+              title: true,
+              originCity: true,
+              destination: true,
+              state: true,
+              price: true,
+              durationDays: true,
+            },
+          },
+          user: {
+            select: { id: true, name: true, email: true, phone: true },
+          },
+        },
+        orderBy: { createdAt: "desc" },
       }),
       prisma.heroSlide.findMany({
         orderBy: { sortOrder: "asc" },
@@ -105,9 +122,25 @@ export async function GET() {
       prisma.coupon.findMany({
         orderBy: { createdAt: "desc" },
       }),
+      prisma.marketplaceReview.findMany({
+        include: {
+          user: { select: { id: true, name: true, email: true } },
+          creator: { select: { id: true, displayName: true, slug: true, city: true } },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.campaignApplication.findMany({
+        include: {
+          campaign: { select: { id: true, title: true, destination: true, budget: true } },
+          creator: { select: { id: true, displayName: true, slug: true, city: true } },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
     ]);
 
-    const tripRevenue = tripBookings.reduce((sum, b) => sum + b.totalAmount, 0);
+    const tripRevenue = tripBookings
+      .filter((b) => b.paymentStatus === "Paid")
+      .reduce((sum, b) => sum + b.totalAmount, 0);
 
     const marketplaceRevenue = marketplaceBookings
       .filter((b) => ["Paid", "EscrowPaid", "Disbursed", "Completed"].includes(b.paymentStatus) || ["Completed", "InProgress"].includes(b.status))
@@ -164,6 +197,9 @@ export async function GET() {
       heroSlides,
       partnerApplications,
       coupons,
+      tripBookings,
+      reviews,
+      campaignApplications,
       tripPackages: tripPackages.map((t) => ({
         ...t,
         itinerary: parseTripItinerary(t.itinerary),

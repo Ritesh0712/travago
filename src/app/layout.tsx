@@ -7,6 +7,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PwaInstallPrompt } from "@/components/PwaInstallPrompt";
+import { SiteStatusBanner } from "@/components/SiteStatusBanner";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -58,6 +59,7 @@ export default function RootLayout({
         <LanguageProvider>
           <AuthProvider>
             <Navbar />
+            <SiteStatusBanner />
             <main className="flex-1 w-full max-w-full overflow-x-clip">{children}</main>
             <Footer />
             <PwaInstallPrompt />

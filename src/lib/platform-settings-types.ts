@@ -30,6 +30,12 @@ export interface PlatformSettings {
     string,
     { image?: string; hubs?: string; highlight?: string; bestSeason?: string }
   >;
+  announcementEnabled: boolean;
+  announcementText: string;
+  announcementTextHi: string;
+  announcementLink: string;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
   updatedAt?: string;
 }
 
@@ -80,5 +86,12 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
     { name: "Himachal Creators", type: "Drone & Film", href: "/creators?state=Himachal%20Pradesh" },
   ],
   stateOverrides: {},
+  announcementEnabled: false,
+  announcementText: "Festive India Yatra Circuits Open • Zero Convenience Fee on Razorpay UPI",
+  announcementTextHi: "त्योहारी भारत यात्रा बुकिंग शुरू • Razorpay UPI पर जीरो कन्वीनियंस शुल्क",
+  announcementLink: "/trips",
+  maintenanceMode: false,
+  maintenanceMessage:
+    "Travago India is undergoing a quick scheduled upgrade. We will be back online shortly!",
   updatedAt: new Date().toISOString(),
 };

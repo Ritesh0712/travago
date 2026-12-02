@@ -85,6 +85,14 @@ export async function updatePlatformSettings(
       updates.commissionRate !== undefined
         ? Math.max(0, 100 - Number(updates.commissionRate))
         : current.creatorEarningsRate,
+    announcementEnabled:
+      updates.announcementEnabled !== undefined
+        ? Boolean(updates.announcementEnabled)
+        : current.announcementEnabled,
+    maintenanceMode:
+      updates.maintenanceMode !== undefined
+        ? Boolean(updates.maintenanceMode)
+        : current.maintenanceMode,
     updatedAt: new Date().toISOString(),
   };
 

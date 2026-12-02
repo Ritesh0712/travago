@@ -17,6 +17,7 @@ import {
   Clock,
   Compass,
   DollarSign,
+  Download,
   Edit3,
   ExternalLink,
   Eye,
@@ -120,6 +121,12 @@ interface AdminOverviewData {
       string,
       { image?: string; hubs?: string; highlight?: string; bestSeason?: string }
     >;
+    announcementEnabled?: boolean;
+    announcementText?: string;
+    announcementTextHi?: string;
+    announcementLink?: string;
+    maintenanceMode?: boolean;
+    maintenanceMessage?: string;
     updatedAt?: string;
   };
   topDestinationsData?: {
@@ -331,15 +338,65 @@ interface AdminOverviewData {
     isActive: boolean;
     createdAt: string;
   }>;
+  tripBookings?: Array<{
+    id: string;
+    startDate: string;
+    guests: number;
+    totalAmount: number;
+    status: string;
+    paymentStatus: string;
+    paymentTxnRef: string | null;
+    travelerPhone: string | null;
+    notes: string | null;
+    couponCode: string | null;
+    discountAmount: number;
+    createdAt: string;
+    trip: {
+      id: string;
+      title: string;
+      originCity: string;
+      destination: string;
+      state: string;
+      price: number;
+      durationDays: number;
+    };
+    user: {
+      id: string;
+      name: string;
+      email: string;
+      phone: string | null;
+    };
+  }>;
+  reviews?: Array<{
+    id: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+    user: { id: string; name: string; email: string };
+    creator: { id: string; displayName: string; slug: string; city: string };
+  }>;
+  campaignApplications?: Array<{
+    id: string;
+    proposedPrice: number;
+    pitchMessage: string;
+    portfolioLinks: string | null;
+    status: string;
+    createdAt: string;
+    campaign: { id: string; title: string; destination: string; budget: number };
+    creator: { id: string; displayName: string; slug: string; city: string };
+  }>;
 }
 
 type TabType =
   | "overview"
   | "creators"
   | "campaigns"
+  | "pitches"
   | "businesses"
   | "trips"
+  | "trip-bookings"
   | "marketplace-bookings"
+  | "reviews"
   | "users"
   | "partner-applications"
   | "products"
@@ -409,6 +466,19 @@ export default function AdminConsolePage() {
   const [stateEditSeason, setStateEditSeason] = useState("");
   const [savingStateCard, setSavingStateCard] = useState(false);
 
+  // Announcement Bar, Maintenance Mode & Admin Password controls
+  const [annEnabled, setAnnEnabled] = useState(false);
+  const [annText, setAnnText] = useState("");
+  const [annTextHi, setAnnTextHi] = useState("");
+  const [annLink, setAnnLink] = useState("/trips");
+  const [maintMode, setMaintMode] = useState(false);
+  const [maintMsg, setMaintMsg] = useState("");
+  const [savingSiteStatus, setSavingSiteStatus] = useState(false);
+
+  const [currAdminPass, setCurrAdminPass] = useState("");
+  const [newAdminPass, setNewAdminPass] = useState("");
+  const [changingPass, setChangingPass] = useState(false);
+
   // Admin Login state for non-admin view (clean blank inputs for production)
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
@@ -463,6 +533,15 @@ export default function AdminConsolePage() {
           setStateEditHighlight(initialSt.highlight || "");
           setStateEditSeason(initialSt.bestSeason || "");
         }
+        setAnnEnabled(Boolean(json.platformSettings?.announcementEnabled));
+        setAnnText(json.platformSettings?.announcementText || "");
+        setAnnTextHi(json.platformSettings?.announcementTextHi || "");
+        setAnnLink(json.platformSettings?.announcementLink || "/trips");
+        setMaintMode(Boolean(json.platformSettings?.maintenanceMode));
+        setMaintMsg(
+          json.platformSettings?.maintenanceMessage ||
+            "Travago India is undergoing a quick scheduled upgrade. We will be back online shortly!"
+        );
       }
     } catch (err) {
       console.error("Failed to load admin overview:", err);
@@ -1149,6 +1228,131 @@ export default function AdminConsolePage() {
     }
   };
 
+  const handleSaveSiteStatus = async () => {
+    setSavingSiteStatus(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          announcementEnabled: annEnabled,
+          announcementText: annText.trim(),
+          announcementTextHi: annTextHi.trim(),
+          announcementLink: annLink.trim() || "/trips",
+          maintenanceMode: maintMode,
+          maintenanceMessage: maintMsg.trim(),
+        }),
+      });
+      if (res.ok) {
+        showToast("Sitewide announcement & maintenance settings updated!");
+        window.dispatchEvent(new Event("travago-settings-updated"));
+        await loadOverview();
+      } else {
+        showToast("Failed to save site banner & maintenance settings.");
+      }
+    } catch {
+      showToast("Network error saving site status.");
+    } finally {
+      setSavingSiteStatus(false);
+    }
+  };
+
+  const handleChangeAdminPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currAdminPass || newAdminPass.length < 8) {
+      showToast("Enter current password and a new password of 8+ chars.");
+      return;
+    }
+    setChangingPass(true);
+    try {
+      const res = await fetch("/api/admin/security/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword: currAdminPass,
+          newPassword: newAdminPass,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setCurrAdminPass("");
+        setNewAdminPass("");
+        showToast("Master Admin password updated securely!");
+      } else {
+        showToast(json.error || "Failed to update password.");
+      }
+    } catch {
+      showToast("Network error updating password.");
+    } finally {
+      setChangingPass(false);
+    }
+  };
+
+  const handleUpdateTripBooking = async (
+    id: string,
+    updates: { status?: string; paymentStatus?: string }
+  ) => {
+    try {
+      const res = await fetch(`/api/admin/trip-bookings/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      });
+      if (res.ok) {
+        showToast("Trip booking updated!");
+        await loadOverview();
+      } else {
+        showToast("Failed to update trip booking.");
+      }
+    } catch {
+      showToast("Error updating trip booking.");
+    }
+  };
+
+  const handleUpdateCampaignApp = async (id: string, status: string) => {
+    try {
+      const res = await fetch(`/api/admin/campaign-applications/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        showToast(`Application marked as ${status}.`);
+        await loadOverview();
+      } else {
+        showToast("Failed to update campaign application.");
+      }
+    } catch {
+      showToast("Error updating campaign application.");
+    }
+  };
+
+  const exportCsvFile = (
+    filename: string,
+    headers: string[],
+    rows: Array<Array<string | number | null | undefined>>
+  ) => {
+    const escapeCell = (val: string | number | null | undefined) => {
+      const s = String(val ?? "").replace(/"/g, '""');
+      return `"${s}"`;
+    };
+    const csvContent =
+      "\uFEFF" +
+      [headers.map(escapeCell).join(","), ...rows.map((r) => r.map(escapeCell).join(","))].join(
+        "\n"
+      );
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${filename}`);
+  };
+
   const toggleAdminDestination = (stateName: string) => {
     setSelectedDestinations((prev) => {
       if (prev.includes(stateName)) {
@@ -1431,6 +1635,35 @@ export default function AdminConsolePage() {
       b.client.name.toLowerCase().includes(q) ||
       b.status.toLowerCase().includes(q) ||
       b.paymentStatus.toLowerCase().includes(q)
+  );
+
+  const filteredTripBookings = (data.tripBookings || []).filter(
+    (b) =>
+      !q ||
+      b.trip.title.toLowerCase().includes(q) ||
+      b.trip.destination.toLowerCase().includes(q) ||
+      b.user.name.toLowerCase().includes(q) ||
+      b.user.email.toLowerCase().includes(q) ||
+      (b.paymentTxnRef && b.paymentTxnRef.toLowerCase().includes(q)) ||
+      b.status.toLowerCase().includes(q) ||
+      b.paymentStatus.toLowerCase().includes(q)
+  );
+
+  const filteredReviews = (data.reviews || []).filter(
+    (r) =>
+      !q ||
+      r.creator.displayName.toLowerCase().includes(q) ||
+      r.user.name.toLowerCase().includes(q) ||
+      r.comment.toLowerCase().includes(q)
+  );
+
+  const filteredApplications = (data.campaignApplications || []).filter(
+    (a) =>
+      !q ||
+      a.campaign.title.toLowerCase().includes(q) ||
+      a.creator.displayName.toLowerCase().includes(q) ||
+      a.pitchMessage.toLowerCase().includes(q) ||
+      a.status.toLowerCase().includes(q)
   );
 
   const filteredUsers = data.users.filter(
@@ -1735,22 +1968,25 @@ export default function AdminConsolePage() {
         </div>
 
         {/* ========================================== */}
-        {/* MAIN NAVIGATION TABS */}
+        {/* CLEAN CATEGORIZED NAVIGATION TABS */}
         {/* ========================================== */}
-        <div className="bg-white rounded-2xl border border-neutral-200/80 p-2 shadow-xs flex flex-wrap items-center gap-1.5">
+        <div className="bg-white rounded-2xl border border-neutral-200/90 p-2 shadow-2xs flex flex-wrap items-center gap-1">
           {[
             { id: "overview", label: isHi ? "अवलोकन" : "Overview", icon: Activity, count: null },
+            { id: "trip-bookings", label: isHi ? "यात्रा बुकिंग" : "Trip Bookings", icon: Calendar, count: (data.tripBookings || []).length },
+            { id: "marketplace-bookings", label: isHi ? "क्रिएटर एस्क्रो" : "Hire & Escrow", icon: IndianRupee, count: data.marketplaceBookings.length },
             { id: "creators", label: isHi ? "क्रिएटर्स" : "Creators", icon: Camera, count: data.creators.length },
+            { id: "trips", label: isHi ? "यात्रा पैकेज" : "Trips", icon: Compass, count: (data.tripPackages || []).length },
             { id: "campaigns", label: isHi ? "अभियान" : "Campaigns", icon: Megaphone, count: data.campaigns.length },
-            { id: "businesses", label: isHi ? "ब्रांड व होटल" : "Brands & Hotels", icon: Building, count: data.businesses.length },
-            { id: "trips", label: isHi ? "यात्राएं व टूर" : "Trips & Yatras", icon: Compass, count: (data.tripPackages || []).length },
-            { id: "marketplace-bookings", label: isHi ? "बुकिंग व एस्क्रो" : "Bookings & Escrow", icon: IndianRupee, count: data.marketplaceBookings.length },
-            { id: "users", label: isHi ? "यूजर्स व भूमिकाएं" : "Users & Roles", icon: Users, count: data.users.length },
-            { id: "partner-applications", label: isHi ? "आईडी सत्यापन" : "ID Verification", icon: FileCheck, count: data.stats.pendingPartnersCount || null },
-            { id: "products", label: isHi ? "शॉप गियर" : "Shop Gear", icon: ShoppingBag, count: data.products.length },
-            { id: "slides", label: isHi ? "हीरो बैनर" : "Hero Banners", icon: Sliders, count: (data.heroSlides || []).length },
-            { id: "coupons", label: isHi ? "कूपन व ऑफर्स" : "Coupons & Offers", icon: Tag, count: (data.coupons || []).length },
-            { id: "settings", label: isHi ? "प्लेटफॉर्म जानकारी" : "Platform Info", icon: Settings, count: null },
+            { id: "pitches", label: isHi ? "पिच / आवेदन" : "Pitches", icon: FileText, count: (data.campaignApplications || []).length },
+            { id: "businesses", label: isHi ? "ब्रांड व होटल" : "Brands", icon: Building, count: data.businesses.length },
+            { id: "reviews", label: isHi ? "समीक्षाएं" : "Reviews", icon: Star, count: (data.reviews || []).length },
+            { id: "partner-applications", label: isHi ? "आईडी सत्यापन" : "ID Verify", icon: FileCheck, count: data.stats.pendingPartnersCount || null },
+            { id: "users", label: isHi ? "यूजर्स" : "Users", icon: Users, count: data.users.length },
+            { id: "products", label: isHi ? "शॉप गियर" : "Gear", icon: ShoppingBag, count: data.products.length },
+            { id: "slides", label: isHi ? "हीरो बैनर" : "Banners", icon: Sliders, count: (data.heroSlides || []).length },
+            { id: "coupons", label: isHi ? "कूपन" : "Coupons", icon: Tag, count: (data.coupons || []).length },
+            { id: "settings", label: isHi ? "सेटिंग्स व सुरक्षा" : "Settings & Security", icon: Settings, count: null },
           ].map((item) => {
             const Icon = item.icon;
             const isActive = tab === item.id;
@@ -1761,18 +1997,18 @@ export default function AdminConsolePage() {
                   setTab(item.id as TabType);
                   setSearchQuery("");
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   isActive
-                    ? "bg-[#002D1E] text-white shadow-sm"
-                    : "text-neutral-600 hover:text-black hover:bg-neutral-100"
+                    ? "bg-[#002D1E] text-white shadow-2xs"
+                    : "text-neutral-600 hover:text-black hover:bg-neutral-100/80"
                 }`}
               >
                 <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#34E0A1]" : "text-neutral-400"}`} />
                 <span>{item.label}</span>
                 {item.count !== null && item.count !== undefined && (
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${
-                      isActive ? "bg-white/20 text-white" : "bg-neutral-200/80 text-neutral-700"
+                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
+                      isActive ? "bg-white/20 text-white" : "bg-neutral-100 text-neutral-600"
                     }`}
                   >
                     {item.count}
@@ -1874,13 +2110,140 @@ export default function AdminConsolePage() {
                     setSelectedItem(null);
                     setModalType("add-slide");
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all"
+                  className="px-4 py-2.5 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Add Hero Slide
                 </button>
               )}
 
+              {tab === "trip-bookings" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportCsvFile(
+                      `travago-trip-bookings-${new Date().toISOString().slice(0, 10)}.csv`,
+                      [
+                        "Booking ID",
+                        "Trip Title",
+                        "Destination",
+                        "Guest Name",
+                        "Email",
+                        "Phone",
+                        "Departure Date",
+                        "Guests",
+                        "Total INR",
+                        "Discount INR",
+                        "Coupon",
+                        "Payment Status",
+                        "Status",
+                        "Txn Ref",
+                      ],
+                      filteredTripBookings.map((b) => [
+                        b.id,
+                        b.trip.title,
+                        b.trip.destination,
+                        b.user.name,
+                        b.user.email,
+                        b.travelerPhone || b.user.phone || "",
+                        b.startDate,
+                        b.guests,
+                        b.totalAmount,
+                        b.discountAmount,
+                        b.couponCode || "",
+                        b.paymentStatus,
+                        b.status,
+                        b.paymentTxnRef || "",
+                      ])
+                    )
+                  }
+                  className="px-4 py-2.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#00AA6C]" /> Export CSV
+                </button>
+              )}
 
+              {tab === "marketplace-bookings" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportCsvFile(
+                      `travago-creator-payouts-${new Date().toISOString().slice(0, 10)}.csv`,
+                      [
+                        "Booking ID",
+                        "Assignment Title",
+                        "Creator",
+                        "Client",
+                        "Total INR",
+                        "Platform Fee INR",
+                        "Creator Earnings INR",
+                        "Payment Status",
+                        "Status",
+                      ],
+                      filteredBookings.map((b) => [
+                        b.id,
+                        b.title,
+                        b.creator.displayName,
+                        b.client.name,
+                        b.totalAmount,
+                        b.platformFee,
+                        b.creatorEarnings,
+                        b.paymentStatus,
+                        b.status,
+                      ])
+                    )
+                  }
+                  className="px-4 py-2.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#00AA6C]" /> Export Payouts CSV
+                </button>
+              )}
+
+              {tab === "users" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportCsvFile(
+                      `travago-users-${new Date().toISOString().slice(0, 10)}.csv`,
+                      ["User ID", "Name", "Email", "Phone", "Role", "Joined Date"],
+                      filteredUsers.map((u) => [
+                        u.id,
+                        u.name,
+                        u.email,
+                        u.phone || "",
+                        u.role,
+                        new Date(u.createdAt).toISOString().slice(0, 10),
+                      ])
+                    )
+                  }
+                  className="px-4 py-2.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#00AA6C]" /> Export Users CSV
+                </button>
+              )}
+
+              {tab === "creators" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportCsvFile(
+                      `travago-creators-${new Date().toISOString().slice(0, 10)}.csv`,
+                      ["ID", "Display Name", "Category", "City", "State", "Starting Price", "Verified"],
+                      filteredCreators.map((c) => [
+                        c.id,
+                        c.displayName,
+                        c.primaryCategory,
+                        c.city,
+                        c.state,
+                        c.startingPrice,
+                        c.isVerified ? "Yes" : "No",
+                      ])
+                    )
+                  }
+                  className="px-4 py-2.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#00AA6C]" /> Export Creators CSV
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -2645,6 +3008,283 @@ export default function AdminConsolePage() {
                 </table>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 6B: MULTI-DAY TRIP BOOKINGS & GUEST MANAGER */}
+        {/* ========================================================================= */}
+        {tab === "trip-bookings" && (
+          <div className="space-y-4">
+            <div className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#002D1E] text-white uppercase text-[10px] font-black tracking-wider">
+                    <tr>
+                      <th className="py-3 px-4">Tour Package &amp; Route</th>
+                      <th className="py-3 px-4">Traveller Details</th>
+                      <th className="py-3 px-4">Departure &amp; Guests</th>
+                      <th className="py-3 px-4">Amount &amp; Coupon</th>
+                      <th className="py-3 px-4">Status &amp; Payment</th>
+                      <th className="py-3 px-4 text-right">Ticket / Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-100">
+                    {filteredTripBookings.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-10 text-center text-neutral-400">
+                          No trip bookings matching search filter.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredTripBookings.map((tb) => (
+                        <tr key={tb.id} className="hover:bg-neutral-50/70 transition-colors">
+                          <td className="py-3 px-4 max-w-[230px]">
+                            <p className="font-bold text-black truncate">{tb.trip.title}</p>
+                            <p className="text-[11px] text-neutral-500">
+                              {tb.trip.originCity} → {tb.trip.destination} ({tb.trip.durationDays}D)
+                            </p>
+                          </td>
+                          <td className="py-3 px-4">
+                            <p className="font-bold text-neutral-900">{tb.user.name}</p>
+                            <p className="text-[11px] text-neutral-500">{tb.user.email}</p>
+                            {(tb.travelerPhone || tb.user.phone) && (
+                              <p className="text-[10px] text-neutral-500 font-mono">
+                                {tb.travelerPhone || tb.user.phone}
+                              </p>
+                            )}
+                          </td>
+                          <td className="py-3 px-4">
+                            <p className="font-bold text-neutral-900">{tb.startDate}</p>
+                            <p className="text-[11px] text-neutral-500">
+                              {tb.guests} Guest{tb.guests > 1 ? "s" : ""}
+                            </p>
+                          </td>
+                          <td className="py-3 px-4">
+                            <p className="font-extrabold text-black">
+                              {formatCurrency(tb.totalAmount)}
+                            </p>
+                            {tb.couponCode && (
+                              <span className="inline-block text-[10px] font-mono bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded mt-0.5">
+                                {tb.couponCode} (-{formatCurrency(tb.discountAmount)})
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex flex-col gap-1.5">
+                              <select
+                                value={tb.status}
+                                onChange={(e) =>
+                                  handleUpdateTripBooking(tb.id, { status: e.target.value })
+                                }
+                                className="px-2 py-1 rounded-lg border border-neutral-200 bg-white text-[11px] font-bold outline-none focus:border-[#00AA6C]"
+                              >
+                                <option value="Pending">Pending</option>
+                                <option value="Confirmed">Confirmed</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                              </select>
+                              <select
+                                value={tb.paymentStatus}
+                                onChange={(e) =>
+                                  handleUpdateTripBooking(tb.id, { paymentStatus: e.target.value })
+                                }
+                                className={`px-2 py-1 rounded-lg border text-[10px] font-extrabold outline-none ${
+                                  tb.paymentStatus === "Paid"
+                                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                    : tb.paymentStatus === "Refunded"
+                                    ? "border-rose-300 bg-rose-50 text-rose-700"
+                                    : "border-neutral-200 bg-neutral-50 text-neutral-700"
+                                }`}
+                              >
+                                <option value="Unpaid">Unpaid</option>
+                                <option value="Paid">Paid</option>
+                                <option value="Refunded">Refunded</option>
+                              </select>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <Link
+                                href={`/bookings/ticket/${tb.id}?type=trip`}
+                                target="_blank"
+                                className="px-2.5 py-1.5 rounded-lg bg-[#EAFBF4] hover:bg-emerald-100 text-[#006B43] font-bold text-[10px] inline-flex items-center gap-1"
+                                title="Open GST Ticket & Invoice"
+                              >
+                                <FileText className="w-3 h-3" /> Ticket
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleGenericDelete(
+                                    `/api/admin/trip-bookings/${tb.id}`,
+                                    "Trip Booking"
+                                  )
+                                }
+                                className="p-1.5 rounded-lg bg-neutral-100 hover:bg-rose-100 hover:text-rose-700 text-neutral-500 cursor-pointer"
+                                title="Delete Booking"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 6C: CAMPAIGN APPLICATIONS & PITCHES INSPECTOR */}
+        {/* ========================================================================= */}
+        {tab === "pitches" && (
+          <div className="space-y-4">
+            <div className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#002D1E] text-white uppercase text-[10px] font-black tracking-wider">
+                    <tr>
+                      <th className="py-3 px-4">Campaign &amp; Destination</th>
+                      <th className="py-3 px-4">Applicant Creator</th>
+                      <th className="py-3 px-4">Proposed Bid</th>
+                      <th className="py-3 px-4">Pitch Message</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-100">
+                    {filteredApplications.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-10 text-center text-neutral-400">
+                          No campaign applications matching filter.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredApplications.map((app) => (
+                        <tr key={app.id} className="hover:bg-neutral-50/70 transition-colors">
+                          <td className="py-3 px-4 max-w-[210px]">
+                            <p className="font-bold text-black truncate">{app.campaign.title}</p>
+                            <p className="text-[11px] text-neutral-500">
+                              {app.campaign.destination} • Budget {formatCurrency(app.campaign.budget)}
+                            </p>
+                          </td>
+                          <td className="py-3 px-4">
+                            <Link
+                              href={`/creators/${app.creator.slug}`}
+                              target="_blank"
+                              className="font-bold text-[#006B43] hover:underline"
+                            >
+                              {app.creator.displayName}
+                            </Link>
+                            <p className="text-[11px] text-neutral-500">{app.creator.city}</p>
+                          </td>
+                          <td className="py-3 px-4 font-extrabold text-black">
+                            {formatCurrency(app.proposedPrice)}
+                          </td>
+                          <td className="py-3 px-4 max-w-[260px]">
+                            <p className="text-neutral-700 line-clamp-2">{app.pitchMessage}</p>
+                          </td>
+                          <td className="py-3 px-4">
+                            <select
+                              value={app.status}
+                              onChange={(e) => handleUpdateCampaignApp(app.id, e.target.value)}
+                              className="px-2.5 py-1 rounded-lg border border-neutral-200 bg-white text-[11px] font-bold outline-none focus:border-[#00AA6C]"
+                            >
+                              <option value="Pending">Pending</option>
+                              <option value="Shortlisted">Shortlisted</option>
+                              <option value="Accepted">Accepted</option>
+                              <option value="Rejected">Rejected</option>
+                            </select>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleGenericDelete(
+                                  `/api/admin/campaign-applications/${app.id}`,
+                                  "Campaign Application"
+                                )
+                              }
+                              className="p-1.5 rounded-lg bg-neutral-100 hover:bg-rose-100 hover:text-rose-700 text-neutral-500 cursor-pointer"
+                              title="Delete Pitch"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 6D: REVIEWS & RATINGS MODERATION */}
+        {/* ========================================================================= */}
+        {tab === "reviews" && (
+          <div className="space-y-4">
+            {filteredReviews.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-neutral-200/80 p-12 text-center text-xs text-neutral-400">
+                No reviews matching search query.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredReviews.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="bg-white rounded-2xl border border-neutral-200/80 p-5 shadow-2xs flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold">
+                          <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                          {rev.rating}.0 / 5
+                        </span>
+                        <span className="text-[11px] text-neutral-400">
+                          {new Date(rev.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <p className="text-xs text-neutral-700 leading-relaxed">
+                        &ldquo;{rev.comment}&rdquo;
+                      </p>
+                    </div>
+                    <div className="pt-3 border-t border-neutral-100 flex items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <p className="font-bold text-neutral-900 truncate">
+                          By {rev.user.name}
+                        </p>
+                        <Link
+                          href={`/creators/${rev.creator.slug}`}
+                          target="_blank"
+                          className="text-[11px] font-semibold text-[#006B43] hover:underline truncate block"
+                        >
+                          Creator: {rev.creator.displayName}
+                        </Link>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleGenericDelete(
+                            `/api/admin/reviews/${rev.id}`,
+                            "Client Review"
+                          )
+                        }
+                        className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -3972,6 +4612,167 @@ export default function AdminConsolePage() {
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 focus:bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sitewide Announcement Strip & Maintenance Mode */}
+              <div className="bg-white rounded-3xl border border-neutral-200/80 p-6 shadow-xs space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-100 pb-4">
+                  <div>
+                    <h3 className="text-base font-extrabold text-black font-display flex items-center gap-2">
+                      <Megaphone className="w-4 h-4 text-[#00AA6C]" />
+                      {isHi ? "अनाउंसमेंट बार व मेंटेनेंस मोड" : "Sitewide Announcement Bar & Maintenance Mode"}
+                    </h3>
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      {isHi
+                        ? "पूरी वेबसाइट के टॉप पर ऑफ़र बैनर चलाएं या अपडेट के दौरान मेंटेनेंस स्क्रीन ऑन करें।"
+                        : "Broadcast a clickable promotional notice across all pages or toggle Maintenance Mode."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSaveSiteStatus}
+                    disabled={savingSiteStatus}
+                    className="px-4 py-2 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                  >
+                    {savingSiteStatus ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving...
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-3.5 h-3.5" /> Save Site Controls
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+                  {/* Announcement Controls */}
+                  <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-extrabold text-neutral-900">
+                        Top Announcement Strip
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setAnnEnabled(!annEnabled)}
+                        className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-colors cursor-pointer ${
+                          annEnabled
+                            ? "bg-[#00AA6C] text-white"
+                            : "bg-neutral-200 text-neutral-700"
+                        }`}
+                      >
+                        {annEnabled ? "ON (Live)" : "OFF"}
+                      </button>
+                    </div>
+                    <div>
+                      <label className="block font-bold text-neutral-700 mb-1">
+                        Banner Text (English)
+                      </label>
+                      <input
+                        type="text"
+                        value={annText}
+                        onChange={(e) => setAnnText(e.target.value)}
+                        placeholder="Festive India Yatra Circuits Open • Book Now"
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-neutral-700 mb-1">
+                        Banner Text (हिन्दी)
+                      </label>
+                      <input
+                        type="text"
+                        value={annTextHi}
+                        onChange={(e) => setAnnTextHi(e.target.value)}
+                        placeholder="त्योहारी भारत यात्रा बुकिंग शुरू..."
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-neutral-700 mb-1">
+                        CTA Link Path
+                      </label>
+                      <input
+                        type="text"
+                        value={annLink}
+                        onChange={(e) => setAnnLink(e.target.value)}
+                        placeholder="/trips"
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-white font-mono text-[11px] outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Maintenance Mode + Change Admin Password */}
+                  <div className="space-y-4">
+                    <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="font-extrabold text-neutral-900 flex items-center gap-1.5">
+                          <AlertTriangle className="w-4 h-4 text-amber-600" />
+                          Public Maintenance Mode
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setMaintMode(!maintMode)}
+                          className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-colors cursor-pointer ${
+                            maintMode
+                              ? "bg-amber-500 text-black"
+                              : "bg-neutral-200 text-neutral-700"
+                          }`}
+                        >
+                          {maintMode ? "ENABLED" : "DISABLED"}
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        value={maintMsg}
+                        onChange={(e) => setMaintMsg(e.target.value)}
+                        placeholder="Maintenance message shown to visitors..."
+                        className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white outline-none focus:ring-2 focus:ring-amber-400"
+                      />
+                      <p className="text-[11px] text-amber-800">
+                        Admin Portal remains accessible even when enabled.
+                      </p>
+                    </div>
+
+                    {/* Change Master Admin Password */}
+                    <form
+                      onSubmit={handleChangeAdminPassword}
+                      className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-2.5"
+                    >
+                      <p className="font-extrabold text-neutral-900 flex items-center gap-1.5">
+                        <KeyRound className="w-4 h-4 text-[#00AA6C]" />
+                        {isHi ? "मास्टर एडमिन पासवर्ड बदलें" : "Change Master Admin Password"}
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="password"
+                          required
+                          value={currAdminPass}
+                          onChange={(e) => setCurrAdminPass(e.target.value)}
+                          placeholder="Current Password"
+                          className="px-3 py-2 rounded-xl border border-neutral-200 bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                        />
+                        <input
+                          type="password"
+                          required
+                          minLength={8}
+                          value={newAdminPass}
+                          onChange={(e) => setNewAdminPass(e.target.value)}
+                          placeholder="New Password (8+ chars)"
+                          className="px-3 py-2 rounded-xl border border-neutral-200 bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={changingPass}
+                        className="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-black text-white font-bold text-xs cursor-pointer disabled:opacity-50"
+                      >
+                        {changingPass ? "Updating..." : "Update Master Password"}
+                      </button>
+                    </form>
                   </div>
                 </div>
               </div>
