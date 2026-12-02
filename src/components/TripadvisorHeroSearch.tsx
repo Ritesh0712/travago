@@ -3,17 +3,14 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowUpDown,
   Camera,
   Compass,
   Flame,
   Globe2,
-  Languages,
   Map as MapIcon,
   MapPin,
   Search,
   ShoppingBag,
-  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -23,7 +20,7 @@ import {
 } from "@/lib/india-data";
 import { useLanguage } from "@/context/LanguageContext";
 
-type SearchTab = "all" | "trips" | "creators" | "states" | "languages" | "shop";
+type SearchTab = "all" | "trips" | "creators" | "states" | "shop";
 
 const TABS: Array<{
   id: SearchTab;
@@ -38,7 +35,7 @@ const TABS: Array<{
     labelKey: "search.tabAll",
     label: "Search All",
     phKey: "search.phAll",
-    placeholder: "Places to go, creators, Kedarnath trips...",
+    placeholder: "Destinations, creators, or Kedarnath trips...",
     icon: Globe2,
   },
   {
@@ -54,7 +51,7 @@ const TABS: Array<{
     labelKey: "search.tabCreators",
     label: "Travel Creators",
     phKey: "search.phCreators",
-    placeholder: "Search creator name, drone videographers, reel makers...",
+    placeholder: "Search photographers, drone videographers, reel makers...",
     icon: Camera,
   },
   {
@@ -62,16 +59,8 @@ const TABS: Array<{
     labelKey: "search.tabStates",
     label: "States & UTs",
     phKey: "search.phStates",
-    placeholder: "Enter an Indian state (Rajasthan, Ladakh, Goa, Kerala...)",
+    placeholder: "Enter a state (Rajasthan, Ladakh, Goa, Kerala...)",
     icon: MapPin,
-  },
-  {
-    id: "languages",
-    labelKey: "search.tabLanguages",
-    label: "By Language",
-    phKey: "search.phLanguages",
-    placeholder: "Find creators in Hindi, Tamil, Malayalam, Marathi...",
-    icon: Languages,
   },
   {
     id: "shop",
@@ -85,11 +74,9 @@ const TABS: Array<{
 
 const TRENDING_SEARCHES = [
   { label: "Kedarnath Yatra", hi: "केदारनाथ यात्रा", type: "trips", query: "Kedarnath" },
-  { label: "Goa Reel Creators", hi: "गोवा रील क्रिएटर्स", type: "creators", query: "Goa" },
-  { label: "Rajasthan Photographers", hi: "राजस्थान फोटोग्राफर्स", type: "creators", query: "Rajasthan" },
-  { label: "Spiti 4x4 Expedition", hi: "स्पीति 4x4 अभियान", type: "trips", query: "Spiti" },
-  { label: "Kerala Drone Shoots", hi: "केरल ड्रोन शूट", type: "creators", query: "Kerala" },
-  { label: "Manali Travel Filmmakers", hi: "मनाली फिल्ममेकर्स", type: "creators", query: "Himachal Pradesh" },
+  { label: "Goa Reels", hi: "गोवा रील्स", type: "creators", query: "Goa" },
+  { label: "Spiti 4x4", hi: "स्पीति 4x4", type: "trips", query: "Spiti" },
+  { label: "Rajasthan Shoots", hi: "राजस्थान शूट", type: "creators", query: "Rajasthan" },
 ];
 
 export function TripadvisorHeroSearch() {
@@ -139,8 +126,6 @@ export function TripadvisorHeroSearch() {
     const params = new URLSearchParams();
     if (tabToUse === "states" && q) {
       params.set("state", q);
-    } else if (tabToUse === "languages" && q) {
-      params.set("language", q);
     } else if (q) {
       params.set("q", q);
     }
@@ -189,11 +174,11 @@ export function TripadvisorHeroSearch() {
         })}
       </div>
 
-      {/* Tripadvisor Signature Search Bar with Built-in Sorting */}
-      <div className="relative">
+      {/* Search Pill */}
+      <div className="relative max-w-3xl mx-auto">
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-2xl sm:rounded-full border-2 border-neutral-200 shadow-[0_6px_28px_rgba(0,0,0,0.08)] hover:border-neutral-300 transition-colors p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+          className="bg-white rounded-2xl sm:rounded-full border border-neutral-200/90 shadow-[0_6px_24px_rgba(0,0,0,0.06)] hover:border-neutral-300 transition-colors p-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5"
         >
           {/* Text Input */}
           <div className="flex-1 flex items-center gap-2.5 px-3">

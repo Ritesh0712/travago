@@ -105,48 +105,44 @@ export function HomeClient({
         <HomeHeroSlider initialSlides={heroSlides} />
       </section>
 
-      {/* 2. TRIPADVISOR OMNI SEARCH & QUICK PILLS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 animate-fade-in-up">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/30 text-[#006B43] text-xs font-extrabold uppercase tracking-wider shadow-2xs">
-            <Camera className="w-3.5 h-3.5 text-[#00AA6C]" />
-            {t("hero.badge", "Travel Creator Marketplace • 36 Indian States & UTs")}
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight font-display">
+      {/* 2. DISCOVER SEARCH & QUICK NAVIGATION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5 animate-fade-in-up">
+        <div className="text-center max-w-2xl mx-auto space-y-1.5">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight font-display">
             {t("hero.headingPrefix", "Where to next in")}{" "}
             <span className="text-gradient-emerald">
               {t("hero.headingHighlight", "India?")}
             </span>
           </h1>
-          <p className="text-xs sm:text-base text-neutral-600 leading-relaxed">
+          <p className="text-sm sm:text-base text-neutral-500 max-w-xl mx-auto">
             {t(
               "hero.headingSub",
-              "Hire elite travel photographers, videographers & reel creators, book multi-day yatra circuits, and explore brand campaigns."
+              "Hire verified travel creators, book curated yatra circuits, or explore brand campaigns."
             )}
           </p>
         </div>
 
         <TripadvisorHeroSearch />
 
-        {/* Unified Quick-Access Navigation Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-4xl mx-auto pt-2">
+        {/* Clean Quick-Access Navigation Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto pt-1">
           <Link
             href="/trips"
-            className="group bg-white hover:bg-[#EAFBF4]/70 border border-neutral-200/90 hover:border-[#00AA6C]/40 rounded-2xl p-4 card-interactive flex items-center gap-3.5 shadow-2xs"
+            className="group bg-white hover:bg-[#EAFBF4]/60 border border-neutral-200/90 hover:border-[#00AA6C]/40 rounded-2xl p-3.5 transition-all flex items-center gap-3 shadow-2xs"
           >
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 group-hover:bg-[#00AA6C] text-[#006B43] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-2xs shrink-0 group-hover:scale-105">
-              <Calendar className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-[#00AA6C] text-[#006B43] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+              <Calendar className="w-4.5 h-4.5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-sm text-neutral-900 group-hover:text-[#004F32] transition-colors">
+                <span className="font-bold text-sm text-neutral-900 group-hover:text-[#004F32] transition-colors truncate">
                   {t("home.cardTrips", "Trips & Yatras")}
                 </span>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-[#006B43] border border-emerald-200/70 whitespace-nowrap shrink-0">
                   {approvedTripsCount} {t("home.toursBadge", "Tours")}
                 </span>
               </div>
-              <p className="text-[11px] text-neutral-500 truncate mt-0.5">
+              <p className="text-xs text-neutral-500 truncate mt-0.5">
                 {t("home.cardTripsSub", "Kedarnath, Spiti, Kerala circuits")}
               </p>
             </div>
@@ -154,21 +150,21 @@ export function HomeClient({
 
           <Link
             href="/creators"
-            className="group bg-white hover:bg-[#EAFBF4]/70 border border-neutral-200/90 hover:border-[#00AA6C]/40 rounded-2xl p-4 card-interactive flex items-center gap-3.5 shadow-2xs"
+            className="group bg-white hover:bg-[#EAFBF4]/60 border border-neutral-200/90 hover:border-[#00AA6C]/40 rounded-2xl p-3.5 transition-all flex items-center gap-3 shadow-2xs"
           >
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 group-hover:bg-[#00AA6C] text-[#006B43] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-2xs shrink-0 group-hover:scale-105">
-              <Camera className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-[#00AA6C] text-[#006B43] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+              <Camera className="w-4.5 h-4.5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-sm text-neutral-900 group-hover:text-[#004F32] transition-colors">
+                <span className="font-bold text-sm text-neutral-900 group-hover:text-[#004F32] transition-colors truncate">
                   {t("home.cardCreators", "Travel Creators")}
                 </span>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-[#006B43] border border-emerald-200/70 whitespace-nowrap shrink-0">
                   {totalCreatorsCount} {t("home.verifiedBadge", "Verified")}
                 </span>
               </div>
-              <p className="text-[11px] text-neutral-500 truncate mt-0.5">
+              <p className="text-xs text-neutral-500 truncate mt-0.5">
                 {t("home.cardCreatorsSub", "Photographers, reels & drone videographers")}
               </p>
             </div>
@@ -176,47 +172,45 @@ export function HomeClient({
 
           <Link
             href="/shop"
-            className="group bg-white hover:bg-[#EAFBF4]/70 border border-neutral-200/90 hover:border-[#00AA6C]/40 rounded-2xl p-4 card-interactive flex items-center gap-3.5 shadow-2xs"
+            className="group bg-white hover:bg-[#EAFBF4]/60 border border-neutral-200/90 hover:border-[#00AA6C]/40 rounded-2xl p-3.5 transition-all flex items-center gap-3 shadow-2xs"
           >
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 group-hover:bg-[#00AA6C] text-[#006B43] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-2xs shrink-0 group-hover:scale-105">
-              <ShoppingBag className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-[#00AA6C] text-[#006B43] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+              <ShoppingBag className="w-4.5 h-4.5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-sm text-neutral-900 group-hover:text-[#004F32] transition-colors">
+                <span className="font-bold text-sm text-neutral-900 group-hover:text-[#004F32] transition-colors truncate">
                   {t("home.cardShop", "Travel Shop")}
                 </span>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-[#006B43] border border-emerald-200/70 whitespace-nowrap shrink-0">
                   {t("home.gearBadge", "Gear")}
                 </span>
               </div>
-              <p className="text-[11px] text-neutral-500 truncate mt-0.5">
+              <p className="text-xs text-neutral-500 truncate mt-0.5">
                 {t("home.cardShopSub", "Field-tested trekking essentials")}
               </p>
             </div>
           </Link>
         </div>
 
-        {/* 4 Clean Value Badges */}
-        <div className="max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-          {[
-            { value: "36", label: t("home.statStates", "States & UTs Covered"), color: "from-emerald-50 to-teal-50 text-emerald-900 border-emerald-200/60" },
-            { value: "100%", label: t("home.statPortfolios", "Verified Portfolios"), color: "from-blue-50 to-indigo-50 text-indigo-900 border-indigo-200/60" },
-            { value: isHi ? "एस्क्रो" : "Escrow", label: t("home.statEscrow", "Travago Pay Protection"), color: "from-purple-50 to-violet-50 text-purple-900 border-purple-200/60" },
-            { value: "10%", label: t("home.statFee", "Fair Platform Fee"), color: "from-amber-50 to-orange-50 text-amber-900 border-amber-200/60" },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className={`bg-gradient-to-b ${stat.color} rounded-2xl px-4 py-3 text-center border shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm`}
-            >
-              <p className="text-base sm:text-lg font-extrabold tracking-tight">
-                {stat.value}
-              </p>
-              <p className="text-[11px] font-semibold opacity-75 mt-0.5">
-                {stat.label}
-              </p>
-            </div>
-          ))}
+        {/* Minimal Single-Line Trust Strip */}
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-neutral-500 pt-1">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00AA6C]" />
+            36 {t("home.statStates", "States & UTs Covered")}
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00AA6C]" />
+            100% {t("home.statPortfolios", "Verified Portfolios")}
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00AA6C]" />
+            {isHi ? "एस्क्रो सुरक्षा" : "Escrow"} · {t("home.statEscrow", "Travago Pay Protection")}
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00AA6C]" />
+            10% {t("home.statFee", "Fair Platform Fee")}
+          </span>
         </div>
       </section>
 

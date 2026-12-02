@@ -46,9 +46,9 @@ export function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      // On homepage, threshold is past the big hero search bar (~220px)
-      // On all other pages, threshold is when scrolling past page header (~90px)
-      const threshold = pathname === "/" ? 220 : 90;
+      // On homepage, only show sticky search after scrolling past the hero slider + search bar (~740px)
+      // On all other pages, threshold is when scrolling past page header (~120px)
+      const threshold = pathname === "/" ? 740 : 120;
       const scrolled = window.scrollY > threshold;
       setIsScrolled(scrolled);
       if (!scrolled) {
@@ -167,7 +167,7 @@ export function Navbar() {
           {/* Animated Tripadvisor-Style Sticky Search Bar (Animates into view across ALL pages on scroll) */}
           <div
             ref={searchContainerRef}
-            className={`hidden lg:block transition-all duration-300 ease-out origin-left shrink-0 max-w-[170px] xl:max-w-[240px] relative z-30 ${
+            className={`hidden lg:block transition-all duration-300 ease-out origin-left shrink-0 max-w-[150px] xl:max-w-[185px] relative z-30 ${
               isScrolled
                 ? "opacity-100 scale-100 translate-x-0"
                 : "opacity-0 scale-95 -translate-x-3 pointer-events-none max-w-0 overflow-hidden"
@@ -244,18 +244,18 @@ export function Navbar() {
           </div>
 
           {/* Center Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-0.5 shrink min-w-0">
+          <nav className="hidden lg:flex items-center gap-0.5 shrink min-w-0 overflow-x-auto no-scrollbar">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1 ${
+                className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
                   isActive(link.href)
                     ? "bg-[#EAFBF4] text-[#004F32]"
                     : "text-neutral-800 hover:text-black hover:bg-neutral-100"
                 }`}
               >
-                {link.icon && <link.icon className="w-3.5 h-3.5 shrink-0 hidden xl:inline" />}
+                {link.icon && <link.icon className="w-3.5 h-3.5 shrink-0 hidden 2xl:inline" />}
                 {link.label}
               </Link>
             ))}
@@ -266,13 +266,13 @@ export function Navbar() {
                 {(user.role === "creator" || user.creatorProfileId) && (
                   <Link
                     href="/creator/dashboard"
-                    className={`px-3 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-colors flex items-center gap-1.5 ${
+                    className={`px-2.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
                       isActive("/creator/dashboard")
                         ? "bg-[#EAFBF4] text-[#004F32] border border-[#00AA6C]/40"
                         : "text-[#006B43] bg-[#EAFBF4]/60 hover:bg-[#EAFBF4]"
                     }`}
                   >
-                    <Camera className="w-3.5 h-3.5 text-[#00AA6C]" />
+                    <Camera className="w-3.5 h-3.5 shrink-0 text-[#00AA6C] hidden 2xl:inline" />
                     {t("nav.creatorStudio", "Creator Studio")}
                   </Link>
                 )}
@@ -281,13 +281,13 @@ export function Navbar() {
                 {(user.role === "business" || user.businessProfileId) && (
                   <Link
                     href="/business/dashboard"
-                    className={`px-3 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-colors flex items-center gap-1.5 ${
+                    className={`px-2.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
                       isActive("/business/dashboard")
                         ? "bg-purple-100 text-purple-900 border border-purple-300"
                         : "text-purple-700 bg-purple-50 hover:bg-purple-100"
                     }`}
                   >
-                    <Building2 className="w-3.5 h-3.5 text-purple-600" />
+                    <Building2 className="w-3.5 h-3.5 shrink-0 text-purple-600 hidden 2xl:inline" />
                     {t("nav.brandDashboard", "Brand Dashboard")}
                   </Link>
                 )}
@@ -295,13 +295,13 @@ export function Navbar() {
                 {/* Bookings */}
                 <Link
                   href="/marketplace/bookings"
-                  className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1 ${
+                  className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
                     isActive("/marketplace/bookings")
                       ? "bg-[#EAFBF4] text-[#004F32]"
                       : "text-neutral-800 hover:text-black hover:bg-neutral-100"
                   }`}
                 >
-                  <Calendar className="w-3.5 h-3.5 shrink-0 hidden xl:inline text-neutral-500" />
+                  <Calendar className="w-3.5 h-3.5 shrink-0 hidden 2xl:inline text-neutral-500" />
                   {t("nav.bookings", "Bookings")}
                 </Link>
               </>
@@ -311,7 +311,7 @@ export function Navbar() {
             {user?.role === "admin" && (
               <Link
                 href="/ops-central-9824"
-                className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1 ${
+                className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
                   isActive("/ops-central-9824")
                     ? "bg-[#34E0A1]/30 text-[#002B11]"
                     : "text-neutral-800 hover:text-black hover:bg-neutral-100"
