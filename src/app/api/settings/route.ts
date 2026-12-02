@@ -14,6 +14,7 @@ export async function GET() {
       {
         settings,
         topDestinations: destData.topDestinations,
+        allStateStats: destData.allStateStats,
         topDestinationsMode: destData.mode,
       },
       {

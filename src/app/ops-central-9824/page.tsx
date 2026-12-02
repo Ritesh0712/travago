@@ -388,10 +388,10 @@ export default function AdminConsolePage() {
   const [selectedDestinations, setSelectedDestinations] = useState<string[]>([]);
   const [savingDestinations, setSavingDestinations] = useState(false);
 
-  // Admin Login state for non-admin view
-  const [adminEmail, setAdminEmail] = useState("admin@travago.in");
-  const [adminPassword, setAdminPassword] = useState("admin123");
-  const [adminPasskey, setAdminPasskey] = useState("TRAVAGO-IND-2025");
+  // Admin Login state for non-admin view (clean blank inputs for production)
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [adminPasskey, setAdminPasskey] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState("");
@@ -452,7 +452,7 @@ export default function AdminConsolePage() {
       const res = await fetch("/api/admin/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: adminEmail, password: adminPassword, portalKey: adminPasskey || "TRAVAGO-IND-2025" }),
+        body: JSON.stringify({ email: adminEmail, password: adminPassword, portalKey: adminPasskey }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -463,30 +463,6 @@ export default function AdminConsolePage() {
       showToast("Welcome to Travago Admin Master Console!");
     } catch (err: any) {
       setLoginError(err.message || "Invalid administrator credentials.");
-    } finally {
-      setLoginLoading(false);
-    }
-  };
-
-  // Quick Demo Admin Login
-  const handleQuickAdminLogin = async () => {
-    setLoginLoading(true);
-    setLoginError("");
-    try {
-      const res = await fetch("/api/admin/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: "admin@travago.in", password: "admin123", portalKey: "TRAVAGO-IND-2025" }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to authenticate as Admin.");
-      }
-      await refreshUser();
-      await loadOverview();
-      showToast("Authenticated as Master Administrator!");
-    } catch (err: any) {
-      setLoginError(err.message || "Failed to authenticate.");
     } finally {
       setLoginLoading(false);
     }
@@ -1249,18 +1225,17 @@ export default function AdminConsolePage() {
             </div>
 
             <div>
-              <label className="block font-bold uppercase tracking-wider text-neutral-300 mb-1.5 flex items-center justify-between">
-                <span>Admin Portal Passkey</span>
-                <span className="text-[10px] text-[#34E0A1] font-mono">TRAVAGO-IND-2025</span>
+              <label className="block font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
+                Admin Portal Passkey
               </label>
               <div className="relative">
                 <KeyRound className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3" />
                 <input
-                  type="text"
+                  type="password"
                   required
                   value={adminPasskey}
                   onChange={(e) => setAdminPasskey(e.target.value)}
-                  placeholder="TRAVAGO-IND-2025"
+                  placeholder="Enter portal security passkey"
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-black/60 border border-neutral-700 text-[#34E0A1] text-xs font-mono font-bold focus:ring-2 focus:ring-[#00AA6C] focus:border-transparent outline-none"
                 />
               </div>
@@ -1276,21 +1251,10 @@ export default function AdminConsolePage() {
             </button>
           </form>
 
-          <div className="pt-3 border-t border-neutral-800/80 space-y-3">
-            <button
-              type="button"
-              onClick={handleQuickAdminLogin}
-              disabled={loginLoading}
-              className="w-full py-2.5 rounded-xl bg-[#002D1E] hover:bg-[#00422B] text-[#34E0A1] border border-[#00AA6C]/40 text-xs font-extrabold transition-all flex items-center justify-center gap-2 shadow-sm"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#34E0A1]" />
-              One-Click Instant Master Admin Authenticate
-            </button>
-            <div className="text-center">
-              <Link href="/" className="text-xs text-neutral-400 hover:text-white font-medium transition-colors">
-                ← Return to Travago Public Site
-              </Link>
-            </div>
+          <div className="pt-3 border-t border-neutral-800/80 text-center">
+            <Link href="/" className="text-xs text-neutral-400 hover:text-white font-medium transition-colors">
+              ← Return to Travago Public Site
+            </Link>
           </div>
         </div>
 

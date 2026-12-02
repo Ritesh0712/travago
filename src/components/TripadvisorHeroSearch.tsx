@@ -19,6 +19,8 @@ import {
   INDIAN_LANGUAGES_LIST,
 } from "@/lib/india-data";
 import { useLanguage } from "@/context/LanguageContext";
+import { trState } from "@/lib/translations";
+import type { TopDestinationCard } from "@/lib/top-destinations";
 
 type SearchTab = "all" | "trips" | "creators" | "states" | "shop";
 
@@ -72,14 +74,20 @@ const TABS: Array<{
   },
 ];
 
-const TRENDING_SEARCHES = [
-  { label: "Kedarnath Yatra", hi: "केदारनाथ यात्रा", type: "trips", query: "Kedarnath" },
-  { label: "Goa Reels", hi: "गोवा रील्स", type: "creators", query: "Goa" },
-  { label: "Spiti 4x4", hi: "स्पीति 4x4", type: "trips", query: "Spiti" },
-  { label: "Rajasthan Shoots", hi: "राजस्थान शूट", type: "creators", query: "Rajasthan" },
+const DEFAULT_POPULAR_STATES = [
+  "Ladakh (UT)",
+  "Rajasthan",
+  "Kerala",
+  "Uttarakhand",
 ];
 
-export function TripadvisorHeroSearch() {
+interface TripadvisorHeroSearchProps {
+  popularDestinations?: TopDestinationCard[];
+}
+
+export function TripadvisorHeroSearch({
+  popularDestinations,
+}: TripadvisorHeroSearchProps) {
   const router = useRouter();
   const { language: appLang, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<SearchTab>("all");
@@ -87,6 +95,17 @@ export function TripadvisorHeroSearch() {
   const [language, setLanguage] = useState("");
   const [sortBy, setSortBy] = useState("recommended");
   const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const popularChips = useMemo(() => {
+    const states =
+      popularDestinations && popularDestinations.length > 0
+        ? popularDestinations.slice(0, 4).map((d) => d.state)
+        : DEFAULT_POPULAR_STATES;
+    return states.map((stateName) => ({
+      state: stateName,
+      label: trState(stateName, appLang).replace(/\s*\(UT\)/i, ""),
+    }));
+  }, [popularDestinations, appLang]);
 
   const currentTab = TABS.find((t) => t.id === activeTab) || TABS[0];
 
@@ -285,23 +304,23 @@ export function TripadvisorHeroSearch() {
         )}
       </div>
 
-      {/* Trending Search Chips */}
+      {/* Dynamic Popular Destination Chips */}
       <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5 text-xs">
         <span className="inline-flex items-center gap-1 font-extrabold text-neutral-600 mr-1 text-[11px] uppercase tracking-wider">
           <Flame className="w-3.5 h-3.5 text-amber-500" />
           {appLang === "hi" ? "लोकप्रिय:" : "Popular:"}
         </span>
-        {TRENDING_SEARCHES.map((chip) => (
+        {popularChips.map((chip) => (
           <button
-            key={chip.label}
+            key={chip.state}
             type="button"
             onClick={() => {
-              setQuery(chip.query);
-              executeSearch(chip.query, chip.type as SearchTab);
+              setQuery(chip.state);
+              executeSearch(chip.state, "states");
             }}
             className="px-3 py-1 rounded-full bg-white hover:bg-neutral-100 text-neutral-700 hover:text-black border border-neutral-200/80 hover:border-black text-[11px] font-semibold transition-all shadow-2xs hover:scale-105 cursor-pointer"
           >
-            {appLang === "hi" ? chip.hi : chip.label}
+            {chip.label}
           </button>
         ))}
       </div>

@@ -127,8 +127,14 @@ export function verifyRazorpaySignature(
     console.error("Signature HMAC calculation error:", err);
   }
 
-  // Allow simulated signatures in local development mode
+  // In production with live keys configured, simulated signatures MUST be rejected.
+  const hasRealConfiguredKeys =
+    Boolean(process.env.RAZORPAY_KEY_SECRET?.trim()) &&
+    !getRazorpayKeyId().includes("travago2025") &&
+    !getRazorpayKeyId().startsWith("dummy");
+
   if (
+    !hasRealConfiguredKeys &&
     orderId.startsWith("order_") &&
     (signature.startsWith("sim_sig_") || signature === "simulated_success_sig")
   ) {

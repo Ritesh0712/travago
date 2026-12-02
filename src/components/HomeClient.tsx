@@ -82,6 +82,8 @@ interface HomeClientProps {
   stateCreatorCounts: Record<string, number>;
   topDestinations?: TopDestinationCard[];
   topDestinationsMode?: "auto" | "manual";
+  commissionRate?: number;
+  creatorEarningsRate?: number;
   featuredCampaigns: HomeCampaignCard[];
   recentReviews: HomeReviewCard[];
   featuredProducts: HomeProductCard[];
@@ -95,6 +97,8 @@ export function HomeClient({
   totalCreatorsCount,
   stateCreatorCounts,
   topDestinations,
+  commissionRate = 10,
+  creatorEarningsRate = 90,
   featuredCampaigns,
   recentReviews,
   featuredProducts,
@@ -126,7 +130,7 @@ export function HomeClient({
           </p>
         </div>
 
-        <TripadvisorHeroSearch />
+        <TripadvisorHeroSearch popularDestinations={topDestinations} />
 
         {/* Clean Quick-Access Navigation Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-4xl mx-auto pt-1">
@@ -213,7 +217,7 @@ export function HomeClient({
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-[#00AA6C]" />
-            10% {t("home.statFee", "Fair Platform Fee")}
+            {commissionRate}% {t("home.statFee", "Fair Platform Fee")}
           </span>
         </div>
       </section>
@@ -767,9 +771,9 @@ export function HomeClient({
                     <CheckCircle2 className="w-4 h-4 text-[#00AA6C] shrink-0 mt-0.5" />
                     <span>
                       {isHi ? (
-                        <>बुकिंग कमाई का <strong>90% हिस्सा रखें</strong> (10% प्लेटफॉर्म शुल्क)</>
+                        <>बुकिंग कमाई का <strong>{creatorEarningsRate}% हिस्सा रखें</strong> ({commissionRate}% प्लेटफॉर्म शुल्क)</>
                       ) : (
-                        <><strong>Keep 90%</strong> of booking revenue (10% platform fee)</>
+                        <><strong>Keep {creatorEarningsRate}%</strong> of booking revenue ({commissionRate}% platform fee)</>
                       )}
                     </span>
                   </div>

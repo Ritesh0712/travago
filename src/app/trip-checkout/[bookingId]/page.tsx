@@ -502,11 +502,9 @@ function TripCheckoutContent({ bookingId }: { bookingId: string }) {
                     </button>
                   </div>
                   <p className="text-[10px] text-neutral-400">
-                    {isHi ? (
-                      <>कूपन आज़माएं: <strong>TRAVAGO10</strong> (10% छूट) या <strong>YATRA1000</strong> (₹1,000 की छूट)</>
-                    ) : (
-                      <>Try <strong>TRAVAGO10</strong> (10% off) or <strong>YATRA1000</strong> (Flat ₹1,000 off)</>
-                    )}
+                    {isHi
+                      ? "यदि आपके पास कोई मान्य प्रोमो या रेफरल कूपन कोड है तो ऊपर लागू करें।"
+                      : "Enter a valid Travago promo or referral coupon code above."}
                   </p>
                 </form>
               )}

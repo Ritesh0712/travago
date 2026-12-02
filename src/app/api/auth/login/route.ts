@@ -13,8 +13,6 @@ export async function POST(req: NextRequest) {
       body.identifier || body.email || body.phone || ""
     ).trim();
     const password = String(body.password ?? "");
-    const otp = String(body.otp ?? "").trim();
-    const isOtpLogin = body.isOtpLogin === true || Boolean(otp);
 
     if (!identifier) {
       return NextResponse.json(
@@ -27,87 +25,7 @@ export async function POST(req: NextRequest) {
     const digitsOnly = identifier.replace(/\D/g, "");
     const cleanPhone = digitsOnly.length >= 10 ? digitsOnly.slice(-10) : "";
 
-    // 1. Phone OTP Login Flow
-    if (isOtpLogin) {
-      if (!cleanPhone || cleanPhone.length !== 10) {
-        return NextResponse.json(
-          { error: "Please enter a valid 10-digit Indian mobile number for OTP login." },
-          { status: 400 }
-        );
-      }
-
-      // Allow demo OTP "123456" or any 6-digit code for testing
-      if (!otp || (otp !== "123456" && otp.length !== 6)) {
-        return NextResponse.json(
-          { error: "Invalid OTP. For instant login / demo, enter OTP: 123456" },
-          { status: 400 }
-        );
-      }
-
-      // Check if user exists with this phone or email
-      let user = await prisma.user.findFirst({
-        where: {
-          OR: [
-            { phone: cleanPhone },
-            { phone: `+91${cleanPhone}` },
-            { email: `${cleanPhone}@travago.in` },
-          ],
-        },
-        include: {
-          creatorProfile: { select: { id: true, slug: true } },
-          businessProfile: { select: { id: true } },
-        },
-      });
-
-      // If user doesn't exist yet, auto-register as traveller
-      if (!user) {
-        user = await prisma.user.create({
-          data: {
-            name: `Traveller ${cleanPhone.slice(-4)}`,
-            email: `${cleanPhone}@travago.in`,
-            phone: cleanPhone,
-            role: "traveller",
-            profilePhoto: "/images/avatar-default.svg",
-          },
-          include: {
-            creatorProfile: { select: { id: true, slug: true } },
-            businessProfile: { select: { id: true } },
-          },
-        });
-      }
-
-      const token = await signSessionToken({
-        userId: user.id,
-        email: user.email,
-        role: user.role,
-      });
-
-      const response = NextResponse.json({
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          phone: user.phone,
-          profilePhoto: user.profilePhoto,
-          role: user.role,
-          creatorProfileId: user.creatorProfile?.id ?? null,
-          creatorSlug: user.creatorProfile?.slug ?? null,
-          businessProfileId: user.businessProfile?.id ?? null,
-        },
-        redirectTo:
-          user.role === "creator" || user.creatorProfile?.id
-            ? "/creator/dashboard"
-            : user.role === "business" || user.businessProfile?.id
-            ? "/business/dashboard"
-            : user.role === "planner"
-            ? "/planner/dashboard"
-            : "/marketplace/bookings",
-      });
-      attachSessionCookie(response, token);
-      return response;
-    }
-
-    // 2. Password Login Flow (supports Email OR Mobile Number)
+    // Password Login Flow (supports Email OR Mobile Number; OTP login disabled for production)
     if (!password) {
       return NextResponse.json(
         { error: "Password is required." },

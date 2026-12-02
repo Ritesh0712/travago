@@ -227,6 +227,40 @@ export function IndiaMapExplorer({
     null
   );
   const [hoveredLocation, setHoveredLocation] = useState<string | null>(null);
+  const [liveStateStats, setLiveStateStats] = useState<
+    Record<string, { creatorsCount: number; tripsCount: number }>
+  >({});
+
+  // Load real live state creator & trip counts from backend
+  useEffect(() => {
+    let active = true;
+    const loadMapStats = async () => {
+      try {
+        const res = await fetch("/api/settings", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (active && Array.isArray(json.allStateStats)) {
+          const mapStats: Record<string, { creatorsCount: number; tripsCount: number }> = {};
+          for (const item of json.allStateStats) {
+            const key = normalizeStateKey(item.canonicalState || item.state);
+            mapStats[key] = {
+              creatorsCount: Number(item.creatorsCount) || 0,
+              tripsCount: Number(item.tripsCount) || 0,
+            };
+          }
+          setLiveStateStats(mapStats);
+        }
+      } catch {
+        // silent fail, keep zero fallback
+      }
+    };
+    loadMapStats();
+    window.addEventListener("travago-settings-updated", loadMapStats);
+    return () => {
+      active = false;
+      window.removeEventListener("travago-settings-updated", loadMapStats);
+    };
+  }, []);
 
   // Sync map selection whenever parent selectedState changes (e.g., URL ?state=Ladakh%20(UT))
   useEffect(() => {
@@ -247,6 +281,9 @@ export function IndiaMapExplorer({
   }, [selectedState]);
 
   const activePreview = useMemo(() => {
+    const baseState = customSelectedState || activeHub.state;
+    const liveCounts = liveStateStats[normalizeStateKey(baseState)];
+
     if (customSelectedState) {
       const info = getStateDirectoryInfo(customSelectedState);
       return {
@@ -259,12 +296,16 @@ export function IndiaMapExplorer({
           .filter(Boolean)
           .slice(0, 3),
         coverImage: info.image,
-        tripsCount: 1,
-        creatorsCount: 2,
+        tripsCount: liveCounts?.tripsCount ?? 0,
+        creatorsCount: liveCounts?.creatorsCount ?? 0,
       };
     }
-    return activeHub;
-  }, [customSelectedState, activeHub]);
+    return {
+      ...activeHub,
+      tripsCount: liveCounts ? liveCounts.tripsCount : activeHub.tripsCount,
+      creatorsCount: liveCounts ? liveCounts.creatorsCount : activeHub.creatorsCount,
+    };
+  }, [customSelectedState, activeHub, liveStateStats]);
 
   const activeNormalizedState = normalizeStateKey(
     selectedState && selectedState !== "All"
@@ -371,7 +412,7 @@ export function IndiaMapExplorer({
                   : "bg-white/5 text-neutral-300 hover:bg-white/15 hover:text-white border border-white/10"
               }`}
             >
-              {trState(hub.state.replace(/\s*\(UT\)/i, ""), language)}
+              {trState(hub.state, language).replace(/\s*\(UT\)/i, "")}
             </button>
           );
         })}

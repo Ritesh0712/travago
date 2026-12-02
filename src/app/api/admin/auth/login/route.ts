@@ -20,11 +20,11 @@ export async function POST(req: NextRequest) {
     const email = String(body.email ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
     const expectedKey = process.env.ADMIN_PORTAL_KEY?.trim() || "TRAVAGO-IND-2025";
-    const portalKey = String(body.portalKey ?? expectedKey).trim();
+    const portalKey = String(body.portalKey ?? "").trim();
 
-    if (!email || !password) {
+    if (!email || !password || !portalKey) {
       return NextResponse.json(
-        { error: "Admin email and password are required." },
+        { error: "Admin email, password, and portal passkey are required." },
         { status: 400 }
       );
     }

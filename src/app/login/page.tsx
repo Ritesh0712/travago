@@ -113,37 +113,6 @@ function LoginFormContent() {
     }
   };
 
-  // Demo 1-Click Login
-  const handleDemoLogin = async (demoIdentifier: string, targetRedirect: string) => {
-    setError("");
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          identifier: demoIdentifier,
-          password: "Password123!",
-          isOtpLogin: false,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Demo login failed.");
-        setSubmitting(false);
-        return;
-      }
-
-      await refreshUser();
-      router.push(explicitRedirect || targetRedirect);
-      router.refresh();
-    } catch {
-      setError("Network error during demo login.");
-      setSubmitting(false);
-    }
-  };
-
   return (
     <div className="w-full max-w-md mx-auto bg-white rounded-3xl border border-neutral-200/90 shadow-lg overflow-hidden text-black">
       {/* Clean Minimal Header */}
@@ -265,65 +234,6 @@ function LoginFormContent() {
                   : `${t("auth.signInBtn", "Sign In")} →`}
               </button>
             </form>
-
-            {/* Quick 1-Click Demo Switcher */}
-            <div className="pt-4 border-t border-neutral-100 space-y-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 text-center">
-                {t("auth.quickDemo", "Quick 1-Click Demo Accounts")}
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() =>
-                    handleDemoLogin("traveller@travago.in", "/marketplace/bookings")
-                  }
-                  className="p-2.5 rounded-xl border border-neutral-200 bg-[#F9F9F7] hover:bg-neutral-100 text-left transition-colors cursor-pointer"
-                >
-                  <p className="text-xs font-extrabold text-black flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5 text-neutral-700 shrink-0" />
-                    {isHi ? "यात्री" : "Traveller"}
-                  </p>
-                  <p className="text-[10px] text-neutral-500 truncate mt-0.5">
-                    Rohan Verma
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() =>
-                    handleDemoLogin("kabir.drone@travago.in", "/creator/dashboard")
-                  }
-                  className="p-2.5 rounded-xl border border-emerald-200/80 bg-[#EAFBF4] hover:bg-emerald-100 text-left transition-colors cursor-pointer"
-                >
-                  <p className="text-xs font-extrabold text-[#004F32] flex items-center gap-1">
-                    <Camera className="w-3.5 h-3.5 text-[#00AA6C] shrink-0" />
-                    {isHi ? "क्रिएटर" : "Creator"}
-                  </p>
-                  <p className="text-[10px] text-neutral-600 truncate mt-0.5">
-                    Kabir Sen
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() =>
-                    handleDemoLogin("brand.taj@travago.in", "/business/dashboard")
-                  }
-                  className="p-2.5 rounded-xl border border-purple-200/80 bg-purple-50 hover:bg-purple-100 text-left transition-colors cursor-pointer"
-                >
-                  <p className="text-xs font-extrabold text-purple-900 flex items-center gap-1">
-                    <Building2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                    {isHi ? "ब्रांड" : "Brand"}
-                  </p>
-                  <p className="text-[10px] text-neutral-600 truncate mt-0.5">
-                    Taj Resorts
-                  </p>
-                </button>
-              </div>
-            </div>
           </div>
         )}
 
