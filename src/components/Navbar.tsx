@@ -159,20 +159,21 @@ export function Navbar() {
       {/* Main Sticky Tripadvisor-style Navigation */}
       <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6">
         <div className="h-[68px] flex items-center justify-between gap-2">
-          {/* Left: Approved Option 3 Travago Logo */}
-          <Link href="/" className="shrink-0" aria-label="Travago Home">
-            <TravagoLogo variant="dark" showTagline={false} />
-          </Link>
+          {/* Left: Logo + Sticky Search */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link href="/" className="shrink-0" aria-label="Travago Home">
+              <TravagoLogo variant="dark" showTagline={false} />
+            </Link>
 
-          {/* Animated Tripadvisor-Style Sticky Search Bar (Animates into view across ALL pages on scroll) */}
-          <div
-            ref={searchContainerRef}
-            className={`hidden lg:block transition-all duration-300 ease-out origin-left shrink-0 max-w-[150px] xl:max-w-[185px] relative z-30 ${
-              isScrolled
-                ? "opacity-100 scale-100 translate-x-0"
-                : "opacity-0 scale-95 -translate-x-3 pointer-events-none max-w-0 overflow-hidden"
-            }`}
-          >
+            {/* Animated Tripadvisor-Style Sticky Search Bar */}
+            <div
+              ref={searchContainerRef}
+              className={`hidden lg:block transition-all duration-300 ease-out origin-left shrink-0 relative z-30 ${
+                isScrolled
+                  ? "w-[150px] xl:w-[180px] opacity-100 scale-100"
+                  : "w-0 opacity-0 scale-95 pointer-events-none overflow-hidden"
+              }`}
+            >
             <form onSubmit={handleSearchSubmit} className="relative w-full">
               <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -241,10 +242,11 @@ export function Navbar() {
                 </div>
               </div>
             )}
+            </div>
           </div>
 
           {/* Center Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-0.5 shrink min-w-0 overflow-x-auto no-scrollbar">
+          <nav className="hidden lg:flex items-center gap-0.5 shrink-0">
             {navLinks.map((link) => (
               <Link
                 key={link.href}

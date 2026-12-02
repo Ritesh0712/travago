@@ -125,7 +125,7 @@ export function HomeClient({
         <TripadvisorHeroSearch />
 
         {/* Clean Quick-Access Navigation Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-4xl mx-auto pt-1">
           <Link
             href="/trips"
             className="group bg-white hover:bg-[#EAFBF4]/60 border border-neutral-200/90 hover:border-[#00AA6C]/40 rounded-2xl p-3.5 transition-all flex items-center gap-3 shadow-2xs"
