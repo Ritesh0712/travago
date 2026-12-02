@@ -106,9 +106,13 @@ export async function PATCH(
 
     const updateData: any = {};
     if (status) updateData.status = status;
-    if (paymentStatus) updateData.paymentStatus = paymentStatus;
+    if (paymentStatus && paymentStatus !== "Paid" && !isAdmin) {
+      updateData.paymentStatus = paymentStatus;
+    } else if (paymentStatus && isAdmin) {
+      updateData.paymentStatus = paymentStatus;
+    }
     if (deliverablesUrl) updateData.deliverablesUrl = deliverablesUrl;
-    if (paymentTxnRef) updateData.paymentTxnRef = paymentTxnRef;
+    if (paymentTxnRef && isAdmin) updateData.paymentTxnRef = paymentTxnRef;
 
     const updated = await prisma.marketplaceBooking.update({
       where: { id },

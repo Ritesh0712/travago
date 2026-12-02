@@ -11,7 +11,11 @@ import {
   Compass,
   Languages,
   Loader2,
+  Lock,
   MapPin,
+  Minus,
+  Phone,
+  Plus,
   ShieldCheck,
   Users,
   Utensils,
@@ -188,9 +192,9 @@ export default function TripDetailPage({
         </Link>
 
         {/* Hero Gallery + Booking Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
           {/* LEFT COLUMN: Gallery, Overview, Day-by-Day Plan */}
-          <div className="lg:col-span-8 space-y-6">
+          <div className="lg:col-span-7 space-y-6">
             {/* Title + Route Card */}
             <div className="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 space-y-5">
               <div className="flex flex-wrap items-center gap-2">
@@ -374,131 +378,157 @@ export default function TripDetailPage({
             </div>
           </div>
 
-          {/* RIGHT SIDEBAR: BOOKING WIDGET */}
-          <div className="lg:col-span-4 lg:sticky lg:top-24">
+          {/* RIGHT SIDEBAR: CLEAN PACKAGE PRICE GRID */}
+          <div className="lg:col-span-5 lg:sticky lg:top-24">
             <form
               onSubmit={handleBookTrip}
-              className="bg-white rounded-3xl border-2 border-black p-6 space-y-5 shadow-md"
+              className="bg-white rounded-3xl border border-neutral-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden"
             >
-              <div className="flex items-baseline justify-between border-b border-neutral-200 pb-4">
+              {/* Top Price Header Grid */}
+              <div className="px-6 py-5 bg-gradient-to-r from-[#F6FBF8] to-white border-b border-neutral-200/80 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold text-neutral-500 uppercase">
+                  <p className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">
                     {t("trips.pkgPrice", "Package Price")}
                   </p>
-                  <p className="text-3xl font-extrabold text-black">
-                    {formatCurrency(trip.price)}
-                  </p>
+                  <div className="flex items-baseline gap-1.5 mt-0.5">
+                    <span className="text-3xl font-extrabold text-neutral-900 tracking-tight">
+                      {formatCurrency(trip.price)}
+                    </span>
+                    <span className="text-xs font-semibold text-neutral-500">
+                      / {t("trips.perTraveller", "per traveller")}
+                    </span>
+                  </div>
                 </div>
-                <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#EAFBF4] text-[#004F32]">
-                  {t("trips.perTraveller", "per traveller")}
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/30 text-[#006B43] text-[11px] font-bold whitespace-nowrap shrink-0">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#00AA6C]" />
+                  {isHi ? "सत्यापित दर" : "Best Price"}
                 </span>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-black uppercase mb-1.5">
-                  {t("trips.depDate", "Preferred Departure Date *")}
-                </label>
-                <div className="relative">
-                  <Calendar className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
-                  <input
-                    type="date"
-                    required
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm outline-none focus:ring-2 focus:ring-[#00AA6C]"
+              <div className="p-6 space-y-4">
+                {/* 2-Column Compact Date & Travellers Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-[11px] font-bold text-neutral-700 uppercase tracking-wide mb-1.5">
+                      {t("trips.depDate", "Departure Date")} *
+                    </label>
+                    <div className="relative">
+                      <Calendar className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="date"
+                        required
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                        className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50/50 focus:bg-white text-sm font-medium text-neutral-900 outline-none focus:border-[#00AA6C] focus:ring-2 focus:ring-[#00AA6C]/20 transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-neutral-700 uppercase tracking-wide mb-1.5">
+                      {t("trips.guestsCount", "Travellers")} ({isHi ? `अधि. ${trip.maxGroupSize}` : `Max ${trip.maxGroupSize}`}) *
+                    </label>
+                    <div className="flex items-center justify-between px-2 py-1.5 rounded-xl border border-neutral-300 bg-neutral-50/50">
+                      <button
+                        type="button"
+                        onClick={() => setGuests((g) => Math.max(1, g - 1))}
+                        disabled={guests <= 1}
+                        aria-label="Decrease travellers"
+                        className="w-8 h-8 rounded-lg bg-white border border-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-neutral-100 disabled:opacity-40 cursor-pointer transition-colors"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="text-sm font-extrabold text-neutral-900 flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-[#00AA6C]" />
+                        {guests}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setGuests((g) => Math.min(trip.maxGroupSize, g + 1))}
+                        disabled={guests >= trip.maxGroupSize}
+                        aria-label="Increase travellers"
+                        className="w-8 h-8 rounded-lg bg-white border border-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-neutral-100 disabled:opacity-40 cursor-pointer transition-colors"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Contact Phone */}
+                <div>
+                  <label className="block text-[11px] font-bold text-neutral-700 uppercase tracking-wide mb-1.5">
+                    {t("trips.phoneLabel", "Contact Mobile Number")}
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="tel"
+                      value={travelerPhone}
+                      onChange={(e) => setTravelerPhone(e.target.value)}
+                      placeholder="+91 98XXXXXXXX"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50/50 focus:bg-white text-sm text-neutral-900 outline-none focus:border-[#00AA6C] focus:ring-2 focus:ring-[#00AA6C]/20 transition-all"
+                    />
+                  </div>
+                </div>
+
+                {/* Special Notes */}
+                <div>
+                  <label className="block text-[11px] font-bold text-neutral-700 uppercase tracking-wide mb-1.5">
+                    {t("trips.notesLabel", "Special Notes (Optional)")}
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder={isHi ? "भोजन प्राथमिकता या कमरे से जुड़ा कोई अनुरोध..." : "Meal preference or room request..."}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50/50 focus:bg-white text-sm text-neutral-900 placeholder:text-neutral-400 outline-none focus:border-[#00AA6C] focus:ring-2 focus:ring-[#00AA6C]/20 transition-all resize-none"
                   />
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-bold text-black uppercase mb-1.5">
-                  {t("trips.guestsCount", "Number of Travellers")} ({isHi ? `अधिकतम ${trip.maxGroupSize}` : `Max ${trip.maxGroupSize}`}) *
-                </label>
-                <div className="relative">
-                  <Users className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
-                  <input
-                    type="number"
-                    min={1}
-                    max={trip.maxGroupSize}
-                    required
-                    value={guests}
-                    onChange={(e) =>
-                      setGuests(
-                        Math.max(
-                          1,
-                          Math.min(trip.maxGroupSize, Number(e.target.value) || 1)
-                        )
-                      )
-                    }
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm outline-none focus:ring-2 focus:ring-[#00AA6C]"
-                  />
+                {/* Clean Fare Breakdown Box */}
+                <div className="rounded-2xl bg-[#F7F7F5] border border-neutral-200/80 p-4 space-y-2.5 text-sm">
+                  <div className="flex items-center justify-between text-neutral-600 text-xs sm:text-sm">
+                    <span>
+                      {formatCurrency(trip.price)} × {guests} {isHi ? "यात्री" : `traveller${guests > 1 ? "s" : ""}`}
+                    </span>
+                    <span className="font-semibold text-neutral-900">
+                      {formatCurrency(trip.price * guests)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between font-extrabold text-neutral-900 text-base pt-2.5 border-t border-neutral-200/90">
+                    <span>{t("checkout.totalPayable", "Total Payable (INR)")}</span>
+                    <span className="text-lg text-[#006B43]">{formatCurrency(trip.price * guests)}</span>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-bold text-black uppercase mb-1.5">
-                  {t("trips.phoneLabel", "WhatsApp / Contact Phone")}
-                </label>
-                <input
-                  type="tel"
-                  value={travelerPhone}
-                  onChange={(e) => setTravelerPhone(e.target.value)}
-                  placeholder="+91 98XXXXXXXX"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm outline-none focus:ring-2 focus:ring-[#00AA6C]"
-                />
-              </div>
+                {bookingError && (
+                  <p className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl">
+                    {bookingError}
+                  </p>
+                )}
 
-              <div>
-                <label className="block text-xs font-bold text-black uppercase mb-1.5">
-                  {t("trips.notesLabel", "Special Notes for Planner")}
-                </label>
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder={isHi ? "जैन भोजन प्राथमिकता, वरिष्ठ नागरिक कक्ष अनुरोध..." : "Jain food preference, senior citizen room request..."}
-                  className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 text-xs outline-none focus:ring-2 focus:ring-[#00AA6C]"
-                />
-              </div>
+                <button
+                  type="submit"
+                  disabled={bookingSubmitting}
+                  className="w-full py-3.5 rounded-full bg-[#34E0A1] hover:bg-[#22CE8E] text-black font-extrabold text-sm transition-all shadow-sm hover:shadow cursor-pointer disabled:opacity-60"
+                >
+                  {bookingSubmitting
+                    ? (isHi ? "बुकिंग बन रही है..." : "Creating Reservation...")
+                    : user
+                    ? (isHi ? "सीट बुक करें व Razorpay से भुगतान करें →" : "Continue to Razorpay Checkout →")
+                    : (isHi ? "बुक करने के लिए साइन इन करें →" : "Sign In to Book This Trip →")}
+                </button>
 
-              <div className="rounded-2xl bg-[#F2F1EC] p-4 space-y-2 text-sm">
-                <div className="flex justify-between text-neutral-700">
+                <p className="text-[11px] text-neutral-500 text-center flex items-center justify-center gap-1.5">
+                  <Lock className="w-3 h-3 text-[#00AA6C] shrink-0" />
                   <span>
-                    {formatCurrency(trip.price)} × {guests} {isHi ? "यात्री" : `guest${guests > 1 ? "s" : ""}`}
+                    {isHi
+                      ? "Razorpay सुरक्षित गेटवे • UPI, कार्ड्स और नेटबैंकिंग"
+                      : "Powered by Razorpay • UPI, Cards & NetBanking"}
                   </span>
-                  <span className="font-bold">
-                    {formatCurrency(trip.price * guests)}
-                  </span>
-                </div>
-                <div className="flex justify-between font-extrabold text-black text-base pt-2 border-t border-neutral-300">
-                  <span>{t("checkout.totalPayable", "Total Payable (INR)")}</span>
-                  <span>{formatCurrency(trip.price * guests)}</span>
-                </div>
-              </div>
-
-              {bookingError && (
-                <p className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl">
-                  {bookingError}
                 </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={bookingSubmitting}
-                className="w-full py-3.5 rounded-full bg-[#34E0A1] hover:bg-[#22CE8E] text-black font-extrabold text-sm transition-colors disabled:opacity-60"
-              >
-                {bookingSubmitting
-                  ? (isHi ? "बुकिंग बन रही है..." : "Creating Reservation...")
-                  : user
-                  ? (isHi ? "सीट आरक्षित करें व Travago Pay से भुगतान करें" : "Reserve & Pay via Travago Pay")
-                  : (isHi ? "इस यात्रा को बुक करने के लिए साइन इन करें" : "Sign In to Book This Trip")}
-              </button>
-
-              <p className="text-[11px] text-neutral-500 text-center">
-                {isHi
-                  ? "UPI, RuPay/Visa कार्ड, NetBanking या वॉलेट से ₹ INR में सुरक्षित भुगतान करें।"
-                  : "Pay securely via UPI, RuPay/Visa Cards, NetBanking, or Indian Wallets in ₹ INR."}
-              </p>
+              </div>
             </form>
           </div>
         </div>
