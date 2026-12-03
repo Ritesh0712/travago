@@ -106,7 +106,8 @@ export default function JoinPlannerPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type: "planner",
-          name: `${plannerBrand} (Contact: ${name})`,
+          name,
+          companyOrBrand: plannerBrand,
           email,
           phone,
           password: user ? undefined : password,
@@ -116,7 +117,7 @@ export default function JoinPlannerPage() {
           operatorType,
           expertise: operatingRegions,
           experienceYears: Number(experienceYears),
-          bio: `${bio} | Operating Regions: ${operatingRegions}`,
+          bio,
           profilePhoto,
           documentType,
           documentNumber,

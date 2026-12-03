@@ -10,7 +10,19 @@ export async function GET() {
     const applications = await prisma.partnerApplication.findMany({
       include: {
         user: {
-          select: { id: true, name: true, email: true, role: true, profilePhoto: true },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            role: true,
+            profilePhoto: true,
+            isVerified: true,
+            verifiedAt: true,
+            createdAt: true,
+            creatorProfile: { select: { id: true, slug: true, displayName: true, isVerified: true } },
+            businessProfile: { select: { id: true, companyName: true, isVerified: true } },
+          },
         },
       },
       orderBy: { createdAt: "desc" },

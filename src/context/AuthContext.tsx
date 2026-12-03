@@ -9,6 +9,9 @@ export interface AuthUser {
   phone?: string | null;
   profilePhoto: string;
   role: "traveller" | "creator" | "business" | "planner" | "admin" | string;
+  isVerified?: boolean;
+  verificationDocType?: string | null;
+  verificationDocNumber?: string | null;
   creatorProfileId: string | null;
   creatorSlug: string | null;
   businessProfileId: string | null;

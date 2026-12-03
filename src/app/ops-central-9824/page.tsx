@@ -162,9 +162,21 @@ interface AdminOverviewData {
     phone: string | null;
     profilePhoto: string;
     role: string;
+    isVerified?: boolean;
+    verifiedAt?: string | null;
+    verificationDocType?: string | null;
+    verificationDocNumber?: string | null;
     createdAt: string;
     creatorProfile?: { id: string; slug: string; isVerified: boolean } | null;
     businessProfile?: { id: string; companyName: string; isVerified: boolean } | null;
+    partnerApplications?: Array<{
+      id: string;
+      type: string;
+      status: string;
+      documentType: string;
+      documentNumber: string;
+      createdAt: string;
+    }>;
   }>;
   creators: Array<{
     id: string;
@@ -284,12 +296,16 @@ interface AdminOverviewData {
     userId: string | null;
     type: string;
     name: string;
+    companyOrBrand?: string | null;
     email: string;
     phone: string;
+    emergencyContact?: string | null;
+    address?: string | null;
     city: string;
     state: string;
     languages: string;
     expertise?: string | null;
+    websiteOrSocial?: string | null;
     pricing?: number | null;
     operatorType?: string | null;
     bio: string;
@@ -297,12 +313,28 @@ interface AdminOverviewData {
     documentType: string;
     documentNumber: string;
     documentImage: string;
+    secondaryDocType?: string | null;
+    secondaryDocNumber?: string | null;
+    secondaryDocImage?: string | null;
     experienceYears: number;
     payoutDetails?: string | null;
     status: string;
     adminNote?: string | null;
+    reviewedAt?: string | null;
     createdAt: string;
-    user?: { id: string; name: string; email: string; role: string; profilePhoto: string } | null;
+    user?: {
+      id: string;
+      name: string;
+      email: string;
+      phone?: string | null;
+      role: string;
+      profilePhoto: string;
+      isVerified?: boolean;
+      verifiedAt?: string | null;
+      createdAt?: string;
+      creatorProfile?: { id: string; slug: string; displayName: string; isVerified: boolean } | null;
+      businessProfile?: { id: string; companyName: string; isVerified: boolean } | null;
+    } | null;
   }>;
   products: Array<{
     id: string;
@@ -434,10 +466,15 @@ export default function AdminConsolePage() {
     | "edit-slide"
     | "add-coupon"
     | "edit-settings"
+    | "inspect-application"
   >(null);
 
   // Active item for editing
   const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [partnerFilterStatus, setPartnerFilterStatus] = useState<
+    "All" | "Pending Review" | "Approved" | "Rejected"
+  >("All");
+  const [adminReviewNote, setAdminReviewNote] = useState("");
 
   // Product Gear image upload state
   const [productImageUrl, setProductImageUrl] = useState("");
@@ -557,6 +594,19 @@ export default function AdminConsolePage() {
       setLoading(false);
     }
   }, [user, authLoading, loadOverview]);
+
+  useEffect(() => {
+    if (!modalType) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setModalType(null);
+        setSelectedItem(null);
+        setFormError("");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalType]);
 
   // Handle direct admin login
   const handleAdminLogin = async (e: React.FormEvent) => {
@@ -1465,21 +1515,35 @@ export default function AdminConsolePage() {
   };
 
   // ==========================================
-  // PARTNER APPLICATION REVIEW
+  // PARTNER & USER VERIFICATION REVIEW
   // ==========================================
-  const reviewPartnerApp = async (appId: string, status: "Approved" | "Rejected") => {
+  const reviewPartnerApp = async (
+    appId: string,
+    status: "Approved" | "Rejected" | "Pending Review",
+    adminNote?: string
+  ) => {
     try {
       const res = await fetch(`/api/admin/partner-applications/${appId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({
+          status,
+          ...(adminNote !== undefined ? { adminNote } : {}),
+        }),
       });
       if (res.ok) {
-        showToast(`Partner application ${status}!`);
+        const resData = await res.json();
+        showToast(`Verification request marked ${status}!`);
+        if (modalType === "inspect-application" && resData.application) {
+          setSelectedItem(resData.application);
+        }
         await loadOverview();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || "Failed to review verification request.");
       }
-    } catch (e) {
-      alert("Failed to review application.");
+    } catch {
+      alert("Failed to review verification request.");
     }
   };
 
@@ -1700,6 +1764,23 @@ export default function AdminConsolePage() {
       (u.phone && u.phone.includes(q)) ||
       u.role.toLowerCase().includes(q)
   );
+
+  const filteredPartnerApps = (data.partnerApplications || []).filter((app) => {
+    const matchesStatus =
+      partnerFilterStatus === "All" || app.status === partnerFilterStatus;
+    const matchesQuery =
+      !q ||
+      app.name.toLowerCase().includes(q) ||
+      (app.companyOrBrand || "").toLowerCase().includes(q) ||
+      app.email.toLowerCase().includes(q) ||
+      app.phone.toLowerCase().includes(q) ||
+      app.city.toLowerCase().includes(q) ||
+      app.state.toLowerCase().includes(q) ||
+      app.documentType.toLowerCase().includes(q) ||
+      app.documentNumber.toLowerCase().includes(q) ||
+      app.type.toLowerCase().includes(q);
+    return matchesStatus && matchesQuery;
+  });
 
   const filteredProducts = data.products.filter(
     (p) => {
@@ -3327,6 +3408,7 @@ export default function AdminConsolePage() {
                       <th className="py-3 px-4">User</th>
                       <th className="py-3 px-4">Contact (Email / Phone)</th>
                       <th className="py-3 px-4">Current Role</th>
+                      <th className="py-3 px-4">KYC Verification</th>
                       <th className="py-3 px-4">Change Role</th>
                       <th className="py-3 px-4">Registered Date</th>
                       <th className="py-3 px-4 text-right">Actions</th>
@@ -3335,12 +3417,14 @@ export default function AdminConsolePage() {
                   <tbody className="divide-y divide-neutral-100">
                     {filteredUsers.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-neutral-400">
+                        <td colSpan={7} className="py-8 text-center text-neutral-400">
                           No users found matching "{searchQuery}".
                         </td>
                       </tr>
                     ) : (
-                      filteredUsers.map((u) => (
+                      filteredUsers.map((u) => {
+                        const latestKyc = u.partnerApplications?.[0];
+                        return (
                         <tr key={u.id} className="hover:bg-neutral-50/80 transition-colors">
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2.5">
@@ -3374,6 +3458,43 @@ export default function AdminConsolePage() {
                             </span>
                           </td>
                           <td className="py-3 px-4">
+                            {u.isVerified ? (
+                              <div className="space-y-0.5">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAFBF4] text-[#006B43] border border-[#00AA6C]/30 text-[10px] font-black">
+                                  <CheckCircle2 className="w-3 h-3" /> Verified
+                                </span>
+                                {u.verificationDocType && (
+                                  <p className="text-[10px] font-mono text-neutral-500">
+                                    {u.verificationDocType}: {u.verificationDocNumber}
+                                  </p>
+                                )}
+                              </div>
+                            ) : latestKyc ? (
+                              <button
+                                type="button"
+                                onClick={() => setTab("partner-applications")}
+                                className="inline-flex flex-col items-start text-left hover:underline"
+                              >
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                                    latestKyc.status === "Pending Review"
+                                      ? "bg-amber-100 text-amber-800"
+                                      : latestKyc.status === "Rejected"
+                                      ? "bg-rose-100 text-rose-700"
+                                      : "bg-neutral-100 text-neutral-700"
+                                  }`}
+                                >
+                                  {latestKyc.status}
+                                </span>
+                                <span className="text-[10px] text-neutral-500 font-mono mt-0.5">
+                                  View Doc ({latestKyc.documentType}) →
+                                </span>
+                              </button>
+                            ) : (
+                              <span className="text-[11px] text-neutral-400">Not submitted</span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4">
                             <select
                               value={u.role}
                               onChange={(e) => updateUserRole(u.id, e.target.value)}
@@ -3403,7 +3524,8 @@ export default function AdminConsolePage() {
                             )}
                           </td>
                         </tr>
-                      ))
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
@@ -3417,81 +3539,210 @@ export default function AdminConsolePage() {
         {/* ========================================================================= */}
         {tab === "partner-applications" && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {(data.partnerApplications || []).map((app) => (
-                <div
-                  key={app.id}
-                  className="bg-white rounded-3xl border border-neutral-200/80 p-5 shadow-xs space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <span
-                        className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
-                          app.status === "Approved"
-                            ? "bg-[#EAFBF4] text-[#006B43]"
-                            : app.status === "Rejected"
-                            ? "bg-rose-100 text-rose-700"
-                            : "bg-amber-100 text-amber-800"
-                        }`}
-                      >
-                        {app.type.toUpperCase()} • {app.status}
-                      </span>
-                      <h4 className="text-sm font-extrabold text-black mt-1">{app.name}</h4>
-                      <p className="text-xs text-neutral-500">
-                        {app.city}, {app.state} • {app.phone}
-                      </p>
-                    </div>
-                    {app.documentImage && (
-                      <a
-                        href={app.documentImage}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block w-16 h-12 rounded-xl overflow-hidden border border-neutral-200 shrink-0 hover:opacity-90 transition-opacity"
-                        title="Click to view ID Document"
-                      >
-                        <img
-                          src={app.documentImage}
-                          alt="ID Document"
-                          className="w-full h-full object-cover"
-                        />
-                      </a>
-                    )}
-                  </div>
-
-                  <div className="bg-neutral-50 rounded-2xl p-3 text-xs space-y-1">
-                    <p className="font-semibold text-neutral-700">
-                      ID Proof: <span className="font-mono text-neutral-900">{app.documentType} ({app.documentNumber})</span>
-                    </p>
-                    <p className="text-neutral-600 line-clamp-2">{app.bio}</p>
-                    {app.payoutDetails && (
-                      <p className="text-[11px] text-neutral-500 font-mono">
-                        Bank / UPI: {app.payoutDetails}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="text-[10px] text-neutral-400 font-mono">
-                      Applied {new Date(app.createdAt).toLocaleDateString()}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => reviewPartnerApp(app.id, "Approved")}
-                        className="px-3 py-1.5 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs shadow-xs"
-                      >
-                        Approve ID
-                      </button>
-                      <button
-                        onClick={() => reviewPartnerApp(app.id, "Rejected")}
-                        className="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs"
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
+            {/* Filter & Summary Bar */}
+            <div className="bg-white rounded-2xl border border-neutral-200/80 p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                {(["All", "Pending Review", "Approved", "Rejected"] as const).map((st) => {
+                  const cnt =
+                    st === "All"
+                      ? (data.partnerApplications || []).length
+                      : (data.partnerApplications || []).filter((a) => a.status === st).length;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => setPartnerFilterStatus(st)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        partnerFilterStatus === st
+                          ? "bg-[#002D1E] text-white shadow-xs"
+                          : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                      }`}
+                    >
+                      {st} ({cnt})
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] font-semibold text-neutral-500">
+                Showing {filteredPartnerApps.length} verification submissions with full KYC &amp; profile details
+              </p>
             </div>
+
+            {filteredPartnerApps.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-neutral-200/80 p-10 text-center text-xs text-neutral-500">
+                No verification applications found for this filter.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {filteredPartnerApps.map((app) => (
+                  <div
+                    key={app.id}
+                    className="bg-white rounded-3xl border border-neutral-200/80 p-5 shadow-xs space-y-3.5 flex flex-col justify-between"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3">
+                          <img
+                            src={app.profilePhoto || app.user?.profilePhoto || "/images/avatar-default.svg"}
+                            alt={app.name}
+                            className="w-12 h-12 rounded-2xl object-cover border border-neutral-200 shrink-0"
+                          />
+                          <div>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                  app.status === "Approved"
+                                    ? "bg-[#EAFBF4] text-[#006B43]"
+                                    : app.status === "Rejected"
+                                    ? "bg-rose-100 text-rose-700"
+                                    : "bg-amber-100 text-amber-800"
+                                }`}
+                              >
+                                {app.type.toUpperCase()} • {app.status}
+                              </span>
+                              {app.operatorType && (
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700">
+                                  {app.operatorType}
+                                </span>
+                              )}
+                            </div>
+                            <h4 className="text-sm font-extrabold text-black mt-1">
+                              {app.name}
+                              {app.companyOrBrand ? ` — ${app.companyOrBrand}` : ""}
+                            </h4>
+                            <p className="text-xs text-neutral-600">
+                              {app.email} • {app.phone}
+                            </p>
+                            <p className="text-[11px] text-neutral-500">
+                              {app.city}, {app.state}
+                              {app.address ? ` • ${app.address}` : ""}
+                            </p>
+                          </div>
+                        </div>
+                        {app.documentImage && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedItem(app);
+                              setAdminReviewNote(app.adminNote || "");
+                              setModalType("inspect-application");
+                            }}
+                            className="block w-20 h-14 rounded-xl overflow-hidden border border-neutral-200 shrink-0 hover:opacity-90 transition-opacity cursor-pointer"
+                            title="Inspect Full Details & ID Document"
+                          >
+                            <img
+                              src={app.documentImage}
+                              alt="ID Document"
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Complete Metadata Grid */}
+                      <div className="bg-neutral-50 rounded-2xl p-3.5 text-xs space-y-1.5 border border-neutral-100">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                          <p className="font-semibold text-neutral-700">
+                            Primary ID:{" "}
+                            <span className="font-mono text-neutral-900">
+                              {app.documentType} ({app.documentNumber})
+                            </span>
+                          </p>
+                          {app.secondaryDocType && (
+                            <p className="font-semibold text-neutral-700">
+                              Secondary:{" "}
+                              <span className="font-mono text-neutral-900">
+                                {app.secondaryDocType} ({app.secondaryDocNumber || "N/A"})
+                              </span>
+                            </p>
+                          )}
+                          <p className="text-neutral-600">
+                            <span className="font-semibold text-neutral-700">Languages:</span> {app.languages}
+                          </p>
+                          <p className="text-neutral-600">
+                            <span className="font-semibold text-neutral-700">Experience:</span> {app.experienceYears} yrs
+                          </p>
+                          {app.emergencyContact && (
+                            <p className="text-neutral-600">
+                              <span className="font-semibold text-neutral-700">Emergency:</span> {app.emergencyContact}
+                            </p>
+                          )}
+                          {app.payoutDetails && (
+                            <p className="text-neutral-600 font-mono text-[11px]">
+                              <span className="font-sans font-semibold text-neutral-700">UPI / Bank:</span> {app.payoutDetails}
+                            </p>
+                          )}
+                        </div>
+
+                        {app.expertise && (
+                          <p className="text-neutral-600">
+                            <span className="font-semibold text-neutral-700">Regions / Expertise:</span> {app.expertise}
+                          </p>
+                        )}
+                        {app.websiteOrSocial && (
+                          <p className="text-neutral-600 truncate">
+                            <span className="font-semibold text-neutral-700">Social / Web:</span>{" "}
+                            <span className="text-[#006B43] font-semibold">{app.websiteOrSocial}</span>
+                          </p>
+                        )}
+                        <p className="text-neutral-600 pt-0.5">{app.bio}</p>
+
+                        {app.user && (
+                          <p className="text-[11px] text-neutral-500 pt-1 border-t border-neutral-200/70">
+                            Linked User: <span className="font-bold text-neutral-800">{app.user.name}</span> ({app.user.role}) •{" "}
+                            {app.user.isVerified ? (
+                              <span className="text-[#006B43] font-bold">KYC Verified</span>
+                            ) : (
+                              <span className="text-amber-700 font-semibold">Pending KYC Badge</span>
+                            )}
+                          </p>
+                        )}
+
+                        {app.adminNote && (
+                          <p className="text-[11px] text-rose-700 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200/70">
+                            <strong>Admin Note:</strong> {app.adminNote}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100">
+                      <span className="text-[10px] text-neutral-400 font-mono">
+                        Applied {new Date(app.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedItem(app);
+                            setAdminReviewNote(app.adminNote || "");
+                            setModalType("inspect-application");
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Full Details
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => reviewPartnerApp(app.id, "Approved")}
+                          className="px-3 py-1.5 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs shadow-xs cursor-pointer"
+                        >
+                          Approve ID
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => reviewPartnerApp(app.id, "Rejected")}
+                          className="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs cursor-pointer"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -4830,15 +5081,27 @@ export default function AdminConsolePage() {
       {/* MODAL DIALOGS FOR ADDING & EDITING DETAILS */}
       {/* ========================================================================= */}
       {modalType && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-neutral-200 relative my-8">
+        <div
+          onClick={() => {
+            setModalType(null);
+            setSelectedItem(null);
+            setFormError("");
+          }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-neutral-200 relative"
+          >
             <button
+              type="button"
               onClick={() => {
                 setModalType(null);
                 setSelectedItem(null);
                 setFormError("");
               }}
-              className="absolute right-5 top-5 p-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 transition-colors"
+              aria-label="Close modal"
+              className="absolute right-5 top-5 p-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -6146,6 +6409,205 @@ export default function AdminConsolePage() {
                   </button>
                 </div>
               </form>
+            )}
+
+            {/* INSPECT FULL VERIFICATION APPLICATION MODAL */}
+            {modalType === "inspect-application" && selectedItem && (
+              <div className="space-y-5">
+                <div className="flex items-start gap-3.5 pr-8">
+                  <img
+                    src={
+                      selectedItem.profilePhoto ||
+                      selectedItem.user?.profilePhoto ||
+                      "/images/avatar-default.svg"
+                    }
+                    alt={selectedItem.name}
+                    className="w-16 h-16 rounded-2xl object-cover border-2 border-[#00AA6C] shrink-0"
+                  />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
+                          selectedItem.status === "Approved"
+                            ? "bg-[#EAFBF4] text-[#006B43]"
+                            : selectedItem.status === "Rejected"
+                            ? "bg-rose-100 text-rose-700"
+                            : "bg-amber-100 text-amber-800"
+                        }`}
+                      >
+                        {selectedItem.type?.toUpperCase()} • {selectedItem.status}
+                      </span>
+                      {selectedItem.operatorType && (
+                        <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-700">
+                          {selectedItem.operatorType}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-lg font-black text-neutral-900 font-display mt-1">
+                      {selectedItem.name}
+                      {selectedItem.companyOrBrand ? ` — ${selectedItem.companyOrBrand}` : ""}
+                    </h3>
+                    <p className="text-xs text-neutral-500">
+                      Applied on {new Date(selectedItem.createdAt).toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-1.5">
+                    <p className="text-[10px] font-black uppercase text-neutral-500">
+                      Contact &amp; Account Info
+                    </p>
+                    <p><strong>Email:</strong> {selectedItem.email}</p>
+                    <p><strong>Phone:</strong> {selectedItem.phone}</p>
+                    {selectedItem.emergencyContact && (
+                      <p><strong>Emergency Contact:</strong> {selectedItem.emergencyContact}</p>
+                    )}
+                    {selectedItem.websiteOrSocial && (
+                      <p className="break-all">
+                        <strong>Web / Social:</strong> {selectedItem.websiteOrSocial}
+                      </p>
+                    )}
+                    {selectedItem.payoutDetails && (
+                      <p className="font-mono text-[11px]">
+                        <strong className="font-sans">Payout UPI / Bank:</strong> {selectedItem.payoutDetails}
+                      </p>
+                    )}
+                    {selectedItem.user && (
+                      <p className="pt-1 border-t border-neutral-200/70 text-neutral-600">
+                        <strong>Linked User:</strong> {selectedItem.user.name} ({selectedItem.user.role})
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-1.5">
+                    <p className="text-[10px] font-black uppercase text-neutral-500">
+                      Location, Skills &amp; Experience
+                    </p>
+                    <p><strong>City &amp; State:</strong> {selectedItem.city}, {selectedItem.state}</p>
+                    {selectedItem.address && (
+                      <p><strong>Address:</strong> {selectedItem.address}</p>
+                    )}
+                    <p><strong>Languages:</strong> {selectedItem.languages}</p>
+                    <p><strong>Experience:</strong> {selectedItem.experienceYears} Years</p>
+                    {selectedItem.expertise && (
+                      <p><strong>Expertise / Regions:</strong> {selectedItem.expertise}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200/80 text-xs space-y-1">
+                  <p className="text-[10px] font-black uppercase text-neutral-500">
+                    Bio / Overview
+                  </p>
+                  <p className="text-neutral-700 leading-relaxed whitespace-pre-line">
+                    {selectedItem.bio}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3.5 rounded-2xl bg-white border border-neutral-200 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-[10px] font-black uppercase text-neutral-500">Primary Document</p>
+                        <p className="font-bold text-neutral-900">
+                          {selectedItem.documentType} ({selectedItem.documentNumber})
+                        </p>
+                      </div>
+                      {selectedItem.documentImage && (
+                        <a
+                          href={selectedItem.documentImage}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[11px] font-bold text-[#006B43] hover:underline inline-flex items-center gap-1"
+                        >
+                          Open Full <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+                    {selectedItem.documentImage && (
+                      <img
+                        src={selectedItem.documentImage}
+                        alt="Primary ID Scan"
+                        className="w-full h-44 object-cover rounded-xl border border-neutral-200"
+                      />
+                    )}
+                  </div>
+
+                  {(selectedItem.secondaryDocType || selectedItem.secondaryDocImage) && (
+                    <div className="p-3.5 rounded-2xl bg-white border border-neutral-200 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-[10px] font-black uppercase text-neutral-500">Secondary Document</p>
+                          <p className="font-bold text-neutral-900">
+                            {selectedItem.secondaryDocType || "Supporting Doc"} ({selectedItem.secondaryDocNumber || "N/A"})
+                          </p>
+                        </div>
+                        {selectedItem.secondaryDocImage && (
+                          <a
+                            href={selectedItem.secondaryDocImage}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[11px] font-bold text-[#006B43] hover:underline inline-flex items-center gap-1"
+                          >
+                            Open Full <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                      {selectedItem.secondaryDocImage && (
+                        <img
+                          src={selectedItem.secondaryDocImage}
+                          alt="Secondary ID Scan"
+                          className="w-full h-44 object-cover rounded-xl border border-neutral-200"
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2 text-xs pt-2 border-t border-neutral-100">
+                  <label className="block font-bold text-neutral-800">
+                    Admin Verification Note / Feedback (Visible to User)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={adminReviewNote}
+                    onChange={(e) => setAdminReviewNote(e.target.value)}
+                    placeholder="e.g. Aadhaar & MSME certificate verified. Account verified!"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-white outline-none focus:ring-2 focus:ring-[#00AA6C]"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      reviewPartnerApp(selectedItem.id, "Pending Review", adminReviewNote)
+                    }
+                    className="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs cursor-pointer"
+                  >
+                    Mark Pending
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      reviewPartnerApp(selectedItem.id, "Rejected", adminReviewNote)
+                    }
+                    className="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs cursor-pointer"
+                  >
+                    Reject Request
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      reviewPartnerApp(selectedItem.id, "Approved", adminReviewNote)
+                    }
+                    className="px-5 py-2 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs shadow-sm cursor-pointer"
+                  >
+                    Approve &amp; Verify Account
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </div>

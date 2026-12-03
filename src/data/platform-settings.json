@@ -12,13 +12,67 @@
   "emergencyHelpline": "Dial 112 (All 36 States & UTs)",
   "railwayHelpline": "Dial 139 (IRCTC / RailMadad)",
   "footerDescription": "India's premier marketplace for booking verified travel photographers, drone videographers, multi-day yatra circuits, and sponsored brand campaigns.",
+  "footerDescriptionHi": "भारत का प्रमुख ट्रैवल क्रिएटर मार्केटप्लेस और सत्यापित बहु-दिवसीय यात्रा प्लेटफॉर्म। सभी 36 राज्यों और केंद्रशासित प्रदेशों में फोटोग्राफर्स, ड्रोन पायलट्स और टूर पैकेज बुक करें।",
   "instagramUrl": "https://instagram.com/travago.india",
   "youtubeUrl": "https://youtube.com/@travago-india",
   "twitterUrl": "https://x.com/travago_india",
   "linkedinUrl": "https://linkedin.com/company/travago-india",
   "facebookUrl": "https://facebook.com/travago.india",
-  "whatsappUrl": "https://wa.me/919876543210",
+  "whatsappUrl": "",
   "copyrightText": "Travago India Technologies Pvt. Ltd. All rights reserved.",
   "currency": "INR (₹)",
-  "updatedAt": "2026-11-29T08:08:07.351Z"
+  "tripGstRate": 5,
+  "creatorGstRate": 18,
+  "topDestinationsMode": "auto",
+  "topDestinations": [
+    "Sikkim",
+    "Rajasthan",
+    "Kerala",
+    "Uttarakhand",
+    "Ladakh (UT)",
+    "Himachal Pradesh",
+    "Goa",
+    "Meghalaya",
+    "Uttar Pradesh"
+  ],
+  "trendingSearchItems": [
+    {
+      "name": "Kedarnath Yatra",
+      "type": "Trip Circuit",
+      "href": "/trips?q=Kedarnath"
+    },
+    {
+      "name": "Goa Creators",
+      "type": "Creators & Reels",
+      "href": "/creators?state=Goa"
+    },
+    {
+      "name": "Spiti Valley 4x4",
+      "type": "Expedition",
+      "href": "/trips?q=Spiti"
+    },
+    {
+      "name": "Jaipur Heritage",
+      "type": "Creators & Shoots",
+      "href": "/creators?city=Jaipur"
+    },
+    {
+      "name": "Kerala Stays",
+      "type": "Sponsored Trips",
+      "href": "/sponsored-trips"
+    },
+    {
+      "name": "Himachal Creators",
+      "type": "Drone & Film",
+      "href": "/creators?state=Himachal%20Pradesh"
+    }
+  ],
+  "stateOverrides": {},
+  "announcementEnabled": false,
+  "announcementText": "Festive India Yatra Circuits Open • Zero Convenience Fee on Razorpay UPI",
+  "announcementTextHi": "त्योहारी भारत यात्रा बुकिंग शुरू • Razorpay UPI पर जीरो कन्वीनियंस शुल्क",
+  "announcementLink": "/trips",
+  "maintenanceMode": false,
+  "maintenanceMessage": "Travago India is undergoing a quick scheduled upgrade. We will be back online shortly!",
+  "updatedAt": "2026-12-03T09:30:04.382Z"
 }

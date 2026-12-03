@@ -19,6 +19,9 @@ export interface SafeUser {
   phone: string | null;
   profilePhoto: string;
   role: string;
+  isVerified: boolean;
+  verificationDocType: string | null;
+  verificationDocNumber: string | null;
   creatorProfileId: string | null;
   creatorSlug: string | null;
   businessProfileId: string | null;
@@ -115,6 +118,9 @@ export async function getSessionUser(): Promise<SafeUser | null> {
         phone: true,
         profilePhoto: true,
         role: true,
+        isVerified: true,
+        verificationDocType: true,
+        verificationDocNumber: true,
         creatorProfile: {
           select: { id: true, slug: true },
         },
@@ -133,6 +139,9 @@ export async function getSessionUser(): Promise<SafeUser | null> {
       phone: user.phone ?? null,
       profilePhoto: user.profilePhoto,
       role: user.role,
+      isVerified: user.isVerified,
+      verificationDocType: user.verificationDocType ?? null,
+      verificationDocNumber: user.verificationDocNumber ?? null,
       creatorProfileId: user.creatorProfile?.id ?? null,
       creatorSlug: user.creatorProfile?.slug ?? null,
       businessProfileId: user.businessProfile?.id ?? null,

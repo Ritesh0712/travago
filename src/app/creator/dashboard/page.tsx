@@ -180,6 +180,15 @@ export default function CreatorDashboardPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
+              href="/verify"
+              className="px-4 py-2 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/30 hover:bg-[#d8f7eb] text-[#004F32] text-xs font-extrabold transition-colors inline-flex items-center gap-1.5"
+            >
+              <FileCheck className="w-3.5 h-3.5 text-[#00AA6C]" />
+              {user?.isVerified
+                ? isHi ? "KYC सत्यापित ✓" : "KYC Verified ✓"
+                : isHi ? "ID सत्यापन करें" : "Submit KYC / Verify"}
+            </Link>
+            <Link
               href={`/creators/${creatorProfile.slug}`}
               className="px-4 py-2 rounded-full border border-neutral-300 hover:border-black text-xs font-bold transition-colors inline-flex items-center gap-1.5"
             >

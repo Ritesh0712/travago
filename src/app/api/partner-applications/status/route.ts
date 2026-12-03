@@ -9,7 +9,7 @@ export async function GET() {
   }
 
   try {
-    const application = await prisma.partnerApplication.findFirst({
+    const applications = await prisma.partnerApplication.findMany({
       where: {
         OR: [{ userId: user.id }, { email: user.email }],
       },
@@ -19,7 +19,11 @@ export async function GET() {
     return NextResponse.json({
       authenticated: true,
       role: user.role,
-      application,
+      isVerified: user.isVerified,
+      verificationDocType: user.verificationDocType,
+      verificationDocNumber: user.verificationDocNumber,
+      application: applications[0] ?? null,
+      applications,
     });
   } catch (error) {
     console.error("GET /api/partner-applications/status error:", error);

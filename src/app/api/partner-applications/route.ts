@@ -7,51 +7,63 @@ import {
   signSessionToken,
 } from "@/lib/auth";
 
+const ALLOWED_VERIFICATION_TYPES = ["user", "creator", "business", "planner"];
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const type = "planner";
-    const name = String(body.name ?? "").trim();
-    const email = String(body.email ?? "").trim().toLowerCase();
-    const phone = String(body.phone ?? "").trim();
+    const sessionUser = await getSessionUser();
+
+    const type = String(body.type ?? "user").trim().toLowerCase();
+    const name = String(body.name ?? sessionUser?.name ?? "").trim();
+    const companyOrBrand = body.companyOrBrand ? String(body.companyOrBrand).trim() : null;
+    const email = String(body.email ?? sessionUser?.email ?? "").trim().toLowerCase();
+    const phone = String(body.phone ?? sessionUser?.phone ?? "").trim();
+    const emergencyContact = body.emergencyContact ? String(body.emergencyContact).trim() : null;
+    const address = body.address ? String(body.address).trim() : null;
     const city = String(body.city ?? "").trim();
     const state = String(body.state ?? "").trim();
     const languages = String(body.languages ?? "Hindi, English").trim();
-    const bio = String(body.bio ?? "").trim();
+    const operatorType = body.operatorType ? String(body.operatorType).trim() : null;
+    const expertise = body.expertise ? String(body.expertise).trim() : null;
+    const websiteOrSocial = body.websiteOrSocial ? String(body.websiteOrSocial).trim() : null;
+    const rawBio = String(body.bio ?? "").trim();
+    const bio = rawBio || (type === "user" ? "Account Identity & KYC Verification Request" : "");
     const documentType = String(body.documentType ?? "Aadhaar Card").trim();
     const documentNumber = String(body.documentNumber ?? "").trim();
     const documentImage = String(
       body.documentImage ??
-        "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80"
+        "/images/trip-default.svg"
     ).trim();
+    const secondaryDocType = body.secondaryDocType ? String(body.secondaryDocType).trim() : null;
+    const secondaryDocNumber = body.secondaryDocNumber ? String(body.secondaryDocNumber).trim() : null;
+    const secondaryDocImage = body.secondaryDocImage ? String(body.secondaryDocImage).trim() : null;
     const profilePhoto = String(
       body.profilePhoto ??
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80"
+        sessionUser?.profilePhoto ??
+        "/images/avatar-default.svg"
     ).trim();
-    const operatorType = body.operatorType ? String(body.operatorType).trim() : null;
     const payoutDetails = body.payoutDetails ? String(body.payoutDetails).trim() : null;
-    const experienceYears = Number(body.experienceYears) || 1;
+    const experienceYears = Math.max(0, Number(body.experienceYears) || 1);
     const password = body.password ? String(body.password) : null;
 
-    if (body.type && String(body.type).toLowerCase() !== "planner") {
+    if (!ALLOWED_VERIFICATION_TYPES.includes(type)) {
       return NextResponse.json(
-        { error: "Invalid application type. Must be 'planner'." },
+        { error: "Invalid verification type. Must be user, creator, business, or planner." },
         { status: 400 }
       );
     }
 
-    if (!name || !email || !phone || !city || !state || !bio || !documentNumber) {
+    if (!name || !email || !phone || !city || !state || !documentNumber || (type === "planner" && !bio)) {
       return NextResponse.json(
         {
           error:
-            "Please fill all required fields: Name, Email, Phone, State, City, Bio, and Document Number.",
+            "Please fill all required fields: Name, Email, Phone, State, City, and Document Number.",
         },
         { status: 400 }
       );
     }
 
-    // Check if user is currently logged in
-    const sessionUser = await getSessionUser();
     let targetUserId = sessionUser?.id ?? null;
 
     let responseToken: string | null = null;
@@ -67,12 +79,14 @@ export async function POST(req: NextRequest) {
           );
         }
         const passwordHash = await hashPassword(password);
+        const normalizedPhone = phone.replace(/\D/g, "").length >= 10 ? phone.replace(/\D/g, "").slice(-10) : null;
         user = await prisma.user.create({
           data: {
             name,
             email,
+            phone: normalizedPhone,
             passwordHash,
-            role: "traveller", // Remains traveller until Admin approves application
+            role: "traveller", // Remains traveller until Admin approves upgrade
             profilePhoto,
           },
         });
@@ -85,26 +99,47 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Create the Partner Application
+    // Create the Verification / Partner Application with full details
     const application = await prisma.partnerApplication.create({
       data: {
         userId: targetUserId,
         type,
         name,
+        companyOrBrand,
         email,
         phone,
+        emergencyContact,
+        address,
         city,
         state,
         languages,
         operatorType,
+        expertise,
+        websiteOrSocial,
         bio,
         profilePhoto,
         documentType,
         documentNumber,
         documentImage,
+        secondaryDocType,
+        secondaryDocNumber,
+        secondaryDocImage,
         experienceYears,
         payoutDetails,
         status: "Pending Review",
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            role: true,
+            profilePhoto: true,
+            isVerified: true,
+          },
+        },
       },
     });
 

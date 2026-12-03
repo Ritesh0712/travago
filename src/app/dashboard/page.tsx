@@ -143,8 +143,13 @@ export default function DashboardPage() {
             className="w-16 h-16 rounded-full object-cover border-2 border-[#00AA6C]"
           />
           <div>
-            <h1 className="text-2xl font-extrabold text-black">
-              {isHi ? `नमस्ते, ${user.name}` : `Namaste, ${user.name}`}
+            <h1 className="text-2xl font-extrabold text-black flex flex-wrap items-center gap-2">
+              <span>{isHi ? `नमस्ते, ${user.name}` : `Namaste, ${user.name}`}</span>
+              {user.isVerified && (
+                <span className="px-2.5 py-0.5 rounded-full bg-[#EAFBF4] text-[#004F32] border border-[#00AA6C]/30 text-[11px] font-black">
+                  ✓ ID Verified
+                </span>
+              )}
             </h1>
             <p className="text-sm text-neutral-600">
               {user.email} &bull;{" "}
@@ -165,6 +170,15 @@ export default function DashboardPage() {
               {isHi ? "प्लानर स्टूडियो खोलें" : "Open Planner Studio"}
             </Link>
           )}
+          <Link
+            href="/verify"
+            className="px-5 py-2.5 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/30 hover:bg-[#d8f7eb] text-[#004F32] text-sm font-extrabold whitespace-nowrap inline-flex items-center gap-1.5"
+          >
+            <UserCheck className="w-4 h-4 text-[#00AA6C]" />
+            {user.isVerified
+              ? isHi ? "KYC सत्यापित ✓" : "KYC Verified ✓"
+              : isHi ? "ID सत्यापन के लिए भेजें" : "Verify Account / KYC"}
+          </Link>
           <Link
             href="/trips"
             className="px-5 py-2.5 rounded-full bg-white border border-neutral-300 hover:border-black text-black text-sm font-bold whitespace-nowrap"

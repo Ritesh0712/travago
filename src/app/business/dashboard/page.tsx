@@ -294,6 +294,15 @@ export default function BusinessDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/verify"
+              className="px-4 py-2.5 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/30 hover:bg-[#d8f7eb] text-[#004F32] text-xs font-extrabold transition-colors inline-flex items-center gap-1.5"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-[#00AA6C]" />
+              {user?.isVerified
+                ? isHi ? "KYC सत्यापित ✓" : "KYC Verified ✓"
+                : isHi ? "ब्रांड KYC भेजें" : "Submit Brand KYC"}
+            </Link>
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
