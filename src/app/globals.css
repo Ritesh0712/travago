@@ -136,20 +136,13 @@ html {
   @apply bg-white/80 backdrop-blur-md border border-white/40 shadow-sm;
 }
 
-/* Color Gradients & Neon Highlight Accents */
+/* Color Gradients & Clean Neon Text Accents */
 .text-gradient-emerald {
-  @apply bg-gradient-to-r from-[#00A86B] via-[#00D98B] to-[#007D58] bg-clip-text text-transparent;
-  filter: drop-shadow(0 2px 10px rgba(52, 224, 161, 0.25));
+  @apply bg-gradient-to-r from-[#008F5A] via-[#00C47D] to-[#00734B] bg-clip-text text-transparent;
 }
 
 .neon-highlight {
-  display: inline-block;
-  background: linear-gradient(120deg, rgba(52, 224, 161, 0.24) 0%, rgba(0, 255, 163, 0.36) 100%);
-  color: #003823;
-  padding: 0.02em 0.38em;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(0, 224, 138, 0.55);
-  box-shadow: 0 0 18px rgba(52, 224, 161, 0.32), inset 0 -2px 0 #00e68a;
+  @apply bg-gradient-to-r from-[#009963] via-[#00C982] to-[#008055] bg-clip-text text-transparent;
 }
 
 .text-neon-dark {

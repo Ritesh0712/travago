@@ -118,7 +118,7 @@ export function HomeClient({
         <div className="text-center max-w-2xl mx-auto space-y-1.5">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight font-display">
             {t("hero.headingPrefix", "Where to next in")}{" "}
-            <span className="neon-highlight font-black">
+            <span className="text-gradient-emerald font-black">
               {t("hero.headingHighlight", "India?")}
             </span>
           </h1>
@@ -734,7 +734,7 @@ export function HomeClient({
               {t("home.partnerEyebrow", "Government & Portfolio Verified Network")}
             </span>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight">
-              <span className="neon-highlight">{t("home.partnerHeading", "Partner with Travago India")}</span>
+              {t("home.partnerHeading", "Partner with Travago India")}
             </h2>
             <p className="text-xs sm:text-base text-[#355246] mt-2 max-w-2xl mx-auto leading-relaxed">
               {t(

@@ -123,19 +123,48 @@ function CreatorsMarketplaceContent() {
   return (
     <div className="bg-white min-h-screen pb-20">
       {/* Header Banner */}
-      <section className="bg-gradient-to-b from-[#F9F9F7] via-[#FBFBFA] to-white border-b border-neutral-200/80 py-8 sm:py-10">
+      <section className="bg-gradient-to-b from-[#F9F9F7] via-[#FBFBFA] to-white border-b border-neutral-200/80 py-7 sm:py-9">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="space-y-2 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full badge-neon text-xs font-extrabold uppercase tracking-wider">
-              <Camera className="w-3.5 h-3.5 text-[#00AA6C]" />
-              {t("creators.eyebrow", "Verified Travel Creator Marketplace • India")}
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight">
-              <span className="neon-highlight">{t("creators.pageHeading", "Hire Top Travel Photographers & Creators")}</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-[#355246] leading-relaxed max-w-2xl">
-              {t("creators.pageSub", "Book vetted travel photographers, 4K FPV drone videographers, and viral Reels creators for luxury resorts, expedition campaigns, and private holidays.")}
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 space-y-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/25 text-[#006B43] text-xs font-extrabold uppercase tracking-wider">
+                <Camera className="w-3.5 h-3.5 text-[#00AA6C]" />
+                {t("creators.eyebrow", "Verified Travel Creator Marketplace • India")}
+              </span>
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight">
+                {t("creators.pageHeading", "Hire Top Travel Photographers & Creators")}
+              </h1>
+              <p className="text-xs sm:text-sm text-[#355246] leading-relaxed max-w-2xl">
+                {t("creators.pageSub", "Book vetted travel photographers, 4K FPV drone videographers, and viral Reels creators for luxury resorts, expedition campaigns, and private holidays.")}
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 grid grid-cols-2 gap-2.5">
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "सत्यापित क्रिएटर्स" : "Live Creators"}
+                </p>
+                <p className="text-lg font-black text-[#008F5A] mt-0.5">{creators.length} {isHi ? "प्रोफाइल" : "Pros"}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "श्रेणियाँ" : "Specialties"}
+                </p>
+                <p className="text-lg font-black text-[#07241A] mt-0.5">{CATEGORIES.length - 1} {isHi ? "कौशल" : "Niches"}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "पेमेंट सुरक्षा" : "Protection"}
+                </p>
+                <p className="text-xs font-extrabold text-[#006B43] mt-1">Travago Pay Escrow</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "कवरेज" : "Coverage"}
+                </p>
+                <p className="text-xs font-extrabold text-[#006B43] mt-1">{isHi ? "पूरा भारत (36)" : "All 36 States/UTs"}</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

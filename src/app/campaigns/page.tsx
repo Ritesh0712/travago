@@ -102,19 +102,50 @@ function CampaignsContent() {
   return (
     <div className="bg-white min-h-screen pb-20">
       {/* Hero Header */}
-      <section className="bg-gradient-to-b from-[#F9F9F7] via-[#FBFBFA] to-white border-b border-neutral-200/80 py-8 sm:py-10">
+      <section className="bg-gradient-to-b from-[#F9F9F7] via-[#FBFBFA] to-white border-b border-neutral-200/80 py-7 sm:py-9">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="space-y-2 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full badge-neon text-xs font-extrabold uppercase tracking-wider">
-              <Megaphone className="w-3.5 h-3.5 text-[#00AA6C]" />
-              {t("camp.eyebrow", "Brand Campaigns & Paid Opportunities • India")}
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight">
-              <span className="neon-highlight">{t("camp.pageHeading", "Commercial Travel Campaigns")}</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-[#355246] leading-relaxed max-w-2xl">
-              {t("camp.pageSub", "Explore open campaigns published by luxury heritage hotels, tourism boards, and adventure operators. Submit your creative pitch and secure paid assignments.")}
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 space-y-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/25 text-[#006B43] text-xs font-extrabold uppercase tracking-wider">
+                <Megaphone className="w-3.5 h-3.5 text-[#00AA6C]" />
+                {t("camp.eyebrow", "Brand Campaigns & Paid Opportunities • India")}
+              </span>
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight">
+                {t("camp.pageHeading", "Commercial Travel Campaigns")}
+              </h1>
+              <p className="text-xs sm:text-sm text-[#355246] leading-relaxed max-w-2xl">
+                {t("camp.pageSub", "Explore open campaigns published by luxury heritage hotels, tourism boards, and adventure operators. Submit your creative pitch and secure paid assignments.")}
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 grid grid-cols-2 gap-2.5">
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "सक्रिय अभियान" : "Open Campaigns"}
+                </p>
+                <p className="text-lg font-black text-[#008F5A] mt-0.5">{campaigns.length} {isHi ? "अभियान" : "Live"}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "स्पॉन्सर्ड स्टे" : "Sponsored Stays"}
+                </p>
+                <p className="text-lg font-black text-[#07241A] mt-0.5">
+                  {campaigns.filter((c) => c.isSponsoredTrip).length} {isHi ? "ट्रिप्स" : "Trips"}
+                </p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "पार्टनर्स" : "Partner Brands"}
+                </p>
+                <p className="text-xs font-extrabold text-[#006B43] mt-1">{isHi ? "सत्यापित होटल" : "Verified Properties"}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "भुगतान" : "Payout Mode"}
+                </p>
+                <p className="text-xs font-extrabold text-[#006B43] mt-1">100% Escrow</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

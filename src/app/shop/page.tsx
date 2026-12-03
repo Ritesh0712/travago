@@ -65,19 +65,48 @@ function ShopContent() {
   return (
     <div className="bg-white">
       {/* Shop Hero Section */}
-      <section className="bg-gradient-to-b from-[#F9F9F7] via-[#FBFBFA] to-white border-b border-neutral-200/80 py-8 sm:py-10">
+      <section className="bg-gradient-to-b from-[#F9F9F7] via-[#FBFBFA] to-white border-b border-neutral-200/80 py-7 sm:py-9">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="space-y-2 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full badge-neon text-xs font-extrabold uppercase tracking-wider">
-              <ShoppingBag className="w-3.5 h-3.5 text-[#00AA6C]" />
-              {t("shop.eyebrow", "Travago India Curated Store • Field-Tested Travel Gear")}
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight">
-              <span className="neon-highlight">{t("shop.pageHeading", "Top Travel Essentials for Your Next Journey")}</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-[#355246] leading-relaxed max-w-2xl">
-              {t("shop.pageSub", "Tested cabin backpacks, Himalayan trekking footwear, and high-capacity power banks trusted across Indian railways, flights, and mountain passes.")}
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 space-y-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/25 text-[#006B43] text-xs font-extrabold uppercase tracking-wider">
+                <ShoppingBag className="w-3.5 h-3.5 text-[#00AA6C]" />
+                {t("shop.eyebrow", "Travago India Curated Store • Field-Tested Travel Gear")}
+              </span>
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight">
+                {t("shop.pageHeading", "Top Travel Essentials for Your Next Journey")}
+              </h1>
+              <p className="text-xs sm:text-sm text-[#355246] leading-relaxed max-w-2xl">
+                {t("shop.pageSub", "Tested cabin backpacks, Himalayan trekking footwear, and high-capacity power banks trusted across Indian railways, flights, and mountain passes.")}
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 grid grid-cols-2 gap-2.5">
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "उपलब्ध गियर" : "Curated Gear"}
+                </p>
+                <p className="text-lg font-black text-[#008F5A] mt-0.5">{products.length} {isHi ? "आइटम्स" : "Items"}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "श्रेणियाँ" : "Categories"}
+                </p>
+                <p className="text-lg font-black text-[#07241A] mt-0.5">{categories.length} {isHi ? "वर्ग" : "Types"}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "गुणवत्ता" : "Field Tested"}
+                </p>
+                <p className="text-xs font-extrabold text-[#006B43] mt-1">{isHi ? "हिमालय व रेल" : "Mountains & Rail"}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white border border-neutral-200/90 shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {isHi ? "डायरेक्ट लिंक" : "Verified Links"}
+                </p>
+                <p className="text-xs font-extrabold text-[#006B43] mt-1">{isHi ? "विश्वसनीय स्टोर" : "Trusted Stores"}</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
