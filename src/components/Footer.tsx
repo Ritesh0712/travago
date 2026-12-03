@@ -107,62 +107,57 @@ export function Footer() {
       {/* Ambient top glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-[#00AA6C]/10 blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16 pb-12 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-neutral-800/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-9 pb-6 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 pb-6 border-b border-neutral-800/80">
           {/* Brand Info & Socials */}
-          <div className="md:col-span-4 space-y-5">
+          <div className="md:col-span-4 space-y-3">
             <Link href="/" className="inline-block" aria-label="Travago Home">
               <TravagoLogo variant="light" showTagline />
             </Link>
 
-            <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-sm">
+            <p className="text-xs text-neutral-400 leading-relaxed max-w-sm line-clamp-2">
               {language === "hi"
                 ? settings.footerDescriptionHi || DEFAULT_PLATFORM_SETTINGS.footerDescriptionHi
                 : settings.footerDescription || DEFAULT_PLATFORM_SETTINGS.footerDescription}
             </p>
 
             {/* Social Links Strip */}
-            <div className="space-y-2 pt-1">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400">
-                {t("footer.follow", "Follow Travago India")}
-              </p>
-              <div className="flex flex-wrap items-center gap-2.5">
-                {socialLinks.map((social) => {
-                  const Icon = social.icon;
-                  return (
-                    <a
-                      key={social.name}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Follow us on ${social.name}`}
-                      className={`w-9 h-9 rounded-full bg-neutral-900/90 border border-neutral-800 ${social.hoverClass} text-neutral-400 hover:text-white flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-sm`}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </a>
-                  );
-                })}
-              </div>
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              {socialLinks.map((social) => {
+                const Icon = social.icon;
+                return (
+                  <a
+                    key={social.name}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Follow us on ${social.name}`}
+                    className={`w-8 h-8 rounded-full bg-neutral-900/90 border border-neutral-800 ${social.hoverClass} text-neutral-400 hover:text-white flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-sm`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                  </a>
+                );
+              })}
             </div>
 
             {/* Contact details */}
-            <div className="space-y-2 text-xs text-neutral-400 pt-2 border-t border-neutral-900">
-              <p className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#34E0A1] shrink-0 mt-0.5" />
+            <div className="space-y-1 text-[11px] text-neutral-400 pt-2 border-t border-neutral-900">
+              <p className="flex items-start gap-1.5">
+                <MapPin className="w-3 h-3 text-[#34E0A1] shrink-0 mt-0.5" />
                 <span>
                   {settings.headquarters ||
                     DEFAULT_PLATFORM_SETTINGS.headquarters}
                 </span>
               </p>
-              <p className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-[#34E0A1] shrink-0" />
+              <p className="flex items-center gap-1.5">
+                <Phone className="w-3 h-3 text-[#34E0A1] shrink-0" />
                 <span>
                   {settings.supportPhone ||
                     DEFAULT_PLATFORM_SETTINGS.supportPhone}
                 </span>
               </p>
-              <p className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-[#34E0A1] shrink-0" />
+              <p className="flex items-center gap-1.5">
+                <Mail className="w-3 h-3 text-[#34E0A1] shrink-0" />
                 <span>
                   {settings.supportEmail ||
                     DEFAULT_PLATFORM_SETTINGS.supportEmail}{" "}
@@ -174,12 +169,12 @@ export function Footer() {
           </div>
 
           {/* Destinations Column (Dynamic + Admin Managed) */}
-          <div className="md:col-span-3 space-y-3.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#34E0A1]">
+          <div className="md:col-span-3 space-y-2">
+            <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-neon-dark">
               {t("footer.topDest", "Top Destinations")}
             </h3>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-neutral-400">
-              {topDestinations.slice(0, 7).map((dest) => {
+            <ul className="space-y-1.5 text-xs text-neutral-400">
+              {topDestinations.slice(0, 5).map((dest) => {
                 const topHubs = dest.hubs
                   .split(",")
                   .slice(0, 2)
@@ -190,7 +185,7 @@ export function Footer() {
                   <li key={dest.state}>
                     <Link
                       href={`/creators?state=${encodeURIComponent(dest.state)}`}
-                      className="hover:text-white transition-colors"
+                      className="hover:text-[#34E0A1] transition-colors inline-block"
                     >
                       {trState(dest.state, language)}
                       {topHubs ? ` (${topHubs})` : ""}
@@ -202,15 +197,15 @@ export function Footer() {
           </div>
 
           {/* Marketplace Services Column */}
-          <div className="md:col-span-2 space-y-3.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#34E0A1]">
+          <div className="md:col-span-2 space-y-2">
+            <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-neon-dark">
               {t("footer.marketplace", "Marketplace")}
             </h3>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-neutral-400">
+            <ul className="space-y-1.5 text-xs text-neutral-400">
               <li>
                 <Link
                   href="/creators"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#34E0A1] transition-colors inline-block"
                 >
                   {t("home.cardCreators", "Travel Creators")}
                 </Link>
@@ -218,7 +213,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/trips"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#34E0A1] transition-colors inline-block"
                 >
                   {t("home.cardTrips", "Multi-Day Trips & Yatras")}
                 </Link>
@@ -226,7 +221,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/campaigns"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#34E0A1] transition-colors inline-block"
                 >
                   {language === "hi" ? "ब्रांड अभियान" : "Brand Campaigns"}
                 </Link>
@@ -234,7 +229,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/sponsored-trips"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#34E0A1] transition-colors inline-block"
                 >
                   {language === "hi" ? "स्पॉन्सर्ड रिसॉर्ट ट्रिप्स" : "Sponsored Resort Trips"}
                 </Link>
@@ -242,7 +237,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/shop"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#34E0A1] transition-colors inline-block"
                 >
                   {language === "hi" ? "ट्रैवल गियर शॉप" : "Travel Gear Shop"}
                 </Link>
@@ -250,75 +245,59 @@ export function Footer() {
               <li>
                 <Link
                   href="/creator/register"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#34E0A1] transition-colors inline-block"
                 >
                   {t("home.joinCreatorCta", "Join as Creator")}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/business/register"
-                  className="hover:text-white transition-colors"
-                >
-                  {t("home.joinBrandTitle", "Partner as Brand / Hotel")}
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/join/planner"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#34E0A1] transition-colors inline-block"
                 >
                   {language === "hi" ? "ट्रिप प्लानर आवेदन" : "Apply as Trip Planner"}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/marketplace/bookings"
-                  className="hover:text-white transition-colors"
-                >
-                  {t("bookings.title", "My Bookings & Orders")}
                 </Link>
               </li>
             </ul>
           </div>
 
           {/* Safety & Helplines Column */}
-          <div className="md:col-span-3 space-y-3.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#34E0A1]">
+          <div className="md:col-span-3 space-y-2">
+            <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-neon-dark">
               {t("footer.helplines", "Safety & Official Helplines")}
             </h3>
-            <div className="space-y-2.5 text-xs">
-              <div className="p-3 rounded-2xl bg-neutral-900/80 border border-neutral-800/90 space-y-0.5 hover:border-neutral-700 transition-colors">
-                <p className="font-bold text-white text-[11px]">
+            <div className="space-y-1.5 text-[11px]">
+              <div className="px-3 py-2 rounded-xl bg-neutral-900/80 border border-neutral-800/90 hover:border-[#34E0A1]/40 transition-colors">
+                <p className="font-bold text-white leading-tight">
                   {t("footer.ministry", "Ministry of Tourism (Incredible India)")}
                 </p>
-                <p className="text-[#34E0A1] font-extrabold">
+                <p className="text-[#34E0A1] font-extrabold mt-0.5">
                   {settings.touristHelpline ||
                     DEFAULT_PLATFORM_SETTINGS.touristHelpline}
                 </p>
               </div>
-              <div className="p-3 rounded-2xl bg-neutral-900/80 border border-neutral-800/90 space-y-0.5 hover:border-neutral-700 transition-colors">
-                <p className="font-bold text-white text-[11px]">
+              <div className="px-3 py-2 rounded-xl bg-neutral-900/80 border border-neutral-800/90 hover:border-[#34E0A1]/40 transition-colors">
+                <p className="font-bold text-white leading-tight">
                   {t("footer.emergency", "National Emergency (Police, Medical, Fire)")}
                 </p>
-                <p className="text-[#34E0A1] font-extrabold">
+                <p className="text-[#34E0A1] font-extrabold mt-0.5">
                   {settings.emergencyHelpline ||
                     DEFAULT_PLATFORM_SETTINGS.emergencyHelpline}
                 </p>
               </div>
-              <div className="p-3 rounded-2xl bg-neutral-900/80 border border-neutral-800/90 space-y-0.5 hover:border-neutral-700 transition-colors">
-                <p className="font-bold text-white text-[11px]">
+              <div className="px-3 py-2 rounded-xl bg-neutral-900/80 border border-neutral-800/90 hover:border-[#34E0A1]/40 transition-colors">
+                <p className="font-bold text-white leading-tight">
                   {t("footer.railways", "Indian Railways (IRCTC / RailMadad)")}
                 </p>
-                <p className="text-[#34E0A1] font-extrabold">
+                <p className="text-[#34E0A1] font-extrabold mt-0.5">
                   {settings.railwayHelpline ||
                     DEFAULT_PLATFORM_SETTINGS.railwayHelpline}
                 </p>
               </div>
 
-              <div className="pt-1">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-800/40 text-[#34E0A1] text-[11px] font-extrabold">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#00AA6C]" />
+              <div className="pt-0.5">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/60 border border-[#34E0A1]/40 text-[#34E0A1] text-[10px] font-extrabold shadow-[0_0_12px_rgba(52,224,161,0.18)]">
+                  <ShieldCheck className="w-3 h-3 text-[#34E0A1]" />
                   {settings.paymentGatewayProvider ||
                     "Razorpay & Travago Pay Secure"}
                 </div>
@@ -328,7 +307,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+        <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-neutral-500">
           <p className="flex items-center gap-1.5">
             &copy; {new Date().getFullYear()}{" "}
             {settings.copyrightText ||

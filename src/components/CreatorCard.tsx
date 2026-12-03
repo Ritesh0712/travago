@@ -84,7 +84,7 @@ export function CreatorCard({ creator }: { creator: CreatorCardData }) {
           {/* Cover Image & Category Badges */}
           <div className="relative h-44 sm:h-52 w-full bg-neutral-100 overflow-hidden">
             <img
-              src={creator.coverImage || "/images/banner-default.jpg"}
+              src={creator.coverImage || "/images/trip-default.svg"}
               alt={creator.displayName}
               className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
             />

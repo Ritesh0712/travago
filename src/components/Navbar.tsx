@@ -120,10 +120,10 @@ export function Navbar() {
 
   const navLinks = [
     { href: "/", label: t("nav.discover") },
+    { href: "/shop", label: t("nav.shop"), icon: ShoppingBag },
     { href: "/trips", label: t("nav.trips"), icon: MapIcon },
     { href: "/creators", label: t("nav.creators"), icon: Camera },
     { href: "/campaigns", label: t("nav.campaigns"), icon: Sparkles },
-    { href: "/shop", label: t("nav.shop"), icon: ShoppingBag },
   ];
 
   const isActive = (href: string) =>
@@ -184,7 +184,7 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 w-full bg-white isolate transition-shadow duration-200 ${
+        className={`fixed top-0 left-0 right-0 z-50 w-full bg-white/95 backdrop-blur-md isolate transition-all duration-200 ${
           isScrolled
             ? "shadow-md border-b border-neutral-200"
             : "shadow-2xs border-b border-neutral-200/80"
@@ -280,15 +280,15 @@ export function Navbar() {
           </div>
 
           {/* Center Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-0.5 shrink-0">
+          <nav className="hidden lg:flex items-center gap-1 shrink-0 font-display">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
+                className={`px-3 py-1.5 rounded-full text-[13px] font-bold tracking-[0.015em] whitespace-nowrap shrink-0 transition-all duration-200 flex items-center gap-1.5 ${
                   isActive(link.href)
-                    ? "bg-[#EAFBF4] text-[#004F32]"
-                    : "text-neutral-800 hover:text-black hover:bg-neutral-100"
+                    ? "bg-[#002B11] text-[#34E0A1] shadow-xs ring-1 ring-[#34E0A1]/50"
+                    : "text-[#0D281E] hover:text-[#007A4D] hover:bg-[#EAFBF4]/80"
                 }`}
               >
                 {link.icon && <link.icon className="w-3.5 h-3.5 shrink-0 hidden 2xl:inline" />}
@@ -302,10 +302,10 @@ export function Navbar() {
                 {(user.role === "creator" || user.creatorProfileId) && (
                   <Link
                     href="/creator/dashboard"
-                    className={`px-2.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
+                    className={`px-3 py-1.5 rounded-full text-[13px] font-bold tracking-[0.015em] whitespace-nowrap shrink-0 transition-all duration-200 flex items-center gap-1 ${
                       isActive("/creator/dashboard")
-                        ? "bg-[#EAFBF4] text-[#004F32] border border-[#00AA6C]/40"
-                        : "text-[#006B43] bg-[#EAFBF4]/60 hover:bg-[#EAFBF4]"
+                        ? "bg-[#002B11] text-[#34E0A1] border border-[#34E0A1]/50"
+                        : "text-[#006B43] bg-[#EAFBF4]/70 hover:bg-[#EAFBF4]"
                     }`}
                   >
                     <Camera className="w-3.5 h-3.5 shrink-0 text-[#00AA6C] hidden 2xl:inline" />
@@ -317,10 +317,10 @@ export function Navbar() {
                 {(user.role === "business" || user.businessProfileId) && (
                   <Link
                     href="/business/dashboard"
-                    className={`px-2.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
+                    className={`px-3 py-1.5 rounded-full text-[13px] font-bold tracking-[0.015em] whitespace-nowrap shrink-0 transition-all duration-200 flex items-center gap-1 ${
                       isActive("/business/dashboard")
-                        ? "bg-purple-100 text-purple-900 border border-purple-300"
-                        : "text-purple-700 bg-purple-50 hover:bg-purple-100"
+                        ? "bg-purple-900 text-purple-100 border border-purple-400"
+                        : "text-purple-800 bg-purple-50 hover:bg-purple-100"
                     }`}
                   >
                     <Building2 className="w-3.5 h-3.5 shrink-0 text-purple-600 hidden 2xl:inline" />
@@ -331,10 +331,10 @@ export function Navbar() {
                 {/* Bookings */}
                 <Link
                   href="/marketplace/bookings"
-                  className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
+                  className={`px-3 py-1.5 rounded-full text-[13px] font-bold tracking-[0.015em] whitespace-nowrap shrink-0 transition-all duration-200 flex items-center gap-1 ${
                     isActive("/marketplace/bookings")
-                      ? "bg-[#EAFBF4] text-[#004F32]"
-                      : "text-neutral-800 hover:text-black hover:bg-neutral-100"
+                      ? "bg-[#002B11] text-[#34E0A1] shadow-xs ring-1 ring-[#34E0A1]/50"
+                      : "text-[#0D281E] hover:text-[#007A4D] hover:bg-[#EAFBF4]/80"
                   }`}
                 >
                   <Calendar className="w-3.5 h-3.5 shrink-0 hidden 2xl:inline text-neutral-500" />
@@ -347,10 +347,10 @@ export function Navbar() {
             {user?.role === "admin" && (
               <Link
                 href="/ops-central-9824"
-                className={`px-2 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
+                className={`px-3 py-1.5 rounded-full text-[13px] font-bold tracking-[0.015em] whitespace-nowrap shrink-0 transition-all duration-200 flex items-center gap-1 ${
                   isActive("/ops-central-9824")
-                    ? "bg-[#34E0A1]/30 text-[#002B11]"
-                    : "text-neutral-800 hover:text-black hover:bg-neutral-100"
+                    ? "bg-[#34E0A1] text-[#002B11] shadow-xs"
+                    : "text-[#0D281E] hover:text-[#007A4D] hover:bg-[#EAFBF4]/80"
                 }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#00AA6C]" />

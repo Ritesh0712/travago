@@ -161,7 +161,7 @@ export function HomeHeroSlider({
           <div className="max-w-2xl space-y-1.5 sm:space-y-2.5">
             {/* Location / Category Badge */}
             {currentSlide.badge && (
-              <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#34E0A1] text-black text-[10px] sm:text-xs font-extrabold shadow-md">
+              <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#34E0A1] text-[#002215] text-[10px] sm:text-xs font-extrabold shadow-[0_0_16px_rgba(52,224,161,0.55)]">
                 <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 <span>{trSlideText(currentSlide.badge, language)}</span>
               </div>
@@ -184,7 +184,7 @@ export function HomeHeroSlider({
               <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:pt-1">
                 <Link
                   href={currentSlide.ctaLink}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full bg-[#34E0A1] hover:bg-[#22CE8E] text-black font-extrabold text-xs sm:text-sm transition-all shadow-md hover:scale-[1.02]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full bg-[#34E0A1] hover:bg-[#49F2B4] text-[#002215] font-extrabold text-xs sm:text-sm transition-all shadow-[0_0_18px_rgba(52,224,161,0.45)] hover:scale-[1.03]"
                 >
                   <span>{trSlideText(currentSlide.ctaText?.trim() || "Explore Now", language) || t("hero.exploreNow", "Explore Now")}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

@@ -8,6 +8,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PwaInstallPrompt } from "@/components/PwaInstallPrompt";
 import { SiteStatusBanner } from "@/components/SiteStatusBanner";
+import { GlobalMotionEffects } from "@/components/GlobalMotionEffects";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -55,9 +56,10 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#00AA6C" />
       </head>
-      <body className="min-h-screen flex flex-col font-sans bg-[#FDFDFC] text-neutral-900 overflow-x-clip w-full max-w-full antialiased selection:bg-[#00AA6C] selection:text-white">
+      <body className="min-h-screen flex flex-col font-sans bg-[#FDFDFC] text-[#14261F] overflow-x-clip w-full max-w-full antialiased selection:bg-[#34E0A1] selection:text-[#002B11]">
         <LanguageProvider>
           <AuthProvider>
+            <GlobalMotionEffects />
             <Navbar />
             <SiteStatusBanner />
             <main className="flex-1 w-full max-w-full overflow-x-clip">{children}</main>

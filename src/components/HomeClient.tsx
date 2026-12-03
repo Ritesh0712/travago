@@ -116,13 +116,13 @@ export function HomeClient({
       {/* 2. DISCOVER SEARCH & QUICK NAVIGATION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5 animate-fade-in-up">
         <div className="text-center max-w-2xl mx-auto space-y-1.5">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight font-display">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight font-display">
             {t("hero.headingPrefix", "Where to next in")}{" "}
-            <span className="text-gradient-emerald">
+            <span className="neon-highlight font-black">
               {t("hero.headingHighlight", "India?")}
             </span>
           </h1>
-          <p className="text-sm sm:text-base text-neutral-500 max-w-xl mx-auto">
+          <p className="text-sm sm:text-base text-[#355246] font-medium max-w-xl mx-auto">
             {t(
               "hero.headingSub",
               "Hire verified travel creators, book curated yatra circuits, or explore brand campaigns."
@@ -202,21 +202,21 @@ export function HomeClient({
         </div>
 
         {/* Minimal Single-Line Trust Strip */}
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-neutral-500 pt-1">
-          <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00AA6C]" />
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[#2C473C] pt-1">
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <span className="w-2 h-2 rounded-full bg-[#34E0A1] shadow-[0_0_8px_#34E0A1]" />
             36 {t("home.statStates", "States & UTs Covered")}
           </span>
-          <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00AA6C]" />
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <span className="w-2 h-2 rounded-full bg-[#34E0A1] shadow-[0_0_8px_#34E0A1]" />
             100% {t("home.statPortfolios", "Verified Portfolios")}
           </span>
-          <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00AA6C]" />
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <span className="w-2 h-2 rounded-full bg-[#34E0A1] shadow-[0_0_8px_#34E0A1]" />
             {isHi ? "एस्क्रो सुरक्षा" : "Escrow"} · {t("home.statEscrow", "Travago Pay Protection")}
           </span>
-          <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00AA6C]" />
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <span className="w-2 h-2 rounded-full bg-[#34E0A1] shadow-[0_0_8px_#34E0A1]" />
             {commissionRate}% {t("home.statFee", "Fair Platform Fee")}
           </span>
         </div>
@@ -227,14 +227,14 @@ export function HomeClient({
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-neutral-100">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#006B43] mb-1">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full badge-neon text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#00AA6C]" />
                 {t("home.tripsEyebrow", "Admin Verified Multi-Day Itineraries")}
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#07241A] tracking-tight">
                 {t("home.tripsHeading", "Curated Multi-Day Trips & Yatras")}
               </h2>
-              <p className="text-xs sm:text-sm text-neutral-600 mt-1">
+              <p className="text-xs sm:text-sm text-[#3E574D] mt-1">
                 {t(
                   "home.tripsDesc",
                   "Complete routes with daily photos, stays, meals, and transport inspected by our moderation team."
@@ -325,14 +325,14 @@ export function HomeClient({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-neutral-100">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#006B43] mb-1">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full badge-neon text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
               <Camera className="w-3.5 h-3.5 text-[#00AA6C]" />
               {t("home.creatorsEyebrow", "Verified Portfolio Specialists")}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#07241A] tracking-tight">
               {t("home.creatorsHeading", "Featured Travel Creators & Photographers")}
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-600 mt-1">
+            <p className="text-xs sm:text-sm text-[#3E574D] mt-1">
               {t(
                 "home.creatorsDesc",
                 "Hire vetted photographers, 4K drone videographers, and Instagram reel creators for personal trips and brand shoots."
@@ -361,14 +361,14 @@ export function HomeClient({
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-neutral-100">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#006B43] mb-1">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full badge-neon text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
                 <Briefcase className="w-3.5 h-3.5 text-[#00AA6C]" />
                 {t("home.campEyebrow", "Brand Collaborations & Stays")}
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#07241A] tracking-tight">
                 {t("home.campHeading", "Active Brand Campaigns & Sponsored Trips")}
               </h2>
-              <p className="text-xs sm:text-sm text-neutral-600 mt-1">
+              <p className="text-xs sm:text-sm text-[#3E574D] mt-1">
                 {t(
                   "home.campDesc",
                   "Hotels, resorts, and tourism boards hiring creators with paid compensation and complimentary stays."
@@ -458,13 +458,13 @@ export function HomeClient({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-neutral-100">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#006B43]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full badge-neon text-[11px] font-extrabold uppercase tracking-wider">
               {t("home.statesEyebrow", "Discover India")}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight mt-0.5">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#07241A] tracking-tight mt-1">
               {t("home.statesHeading", "Explore Indian States & Circuits")}
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-600 mt-1">
+            <p className="text-xs sm:text-sm text-[#3E574D] mt-1">
               {t(
                 "home.statesDesc",
                 "Select a state to find verified creators, seasonal weather, and top circuits."
@@ -652,13 +652,13 @@ export function HomeClient({
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#006B43]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full badge-neon text-[11px] font-extrabold uppercase tracking-wider">
                 {t("home.gearEyebrow", "India Travel Gear")}
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight mt-0.5">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#07241A] tracking-tight mt-1">
                 {t("home.gearHeading", "Top Essentials for Your Journey")}
               </h2>
-              <p className="text-xs sm:text-sm text-neutral-600 mt-1">
+              <p className="text-xs sm:text-sm text-[#3E574D] mt-1">
                 {t(
                   "home.gearDesc",
                   "Field-tested gear curated for mountain treks, rail journeys, and domestic travel."
@@ -729,14 +729,14 @@ export function HomeClient({
       <section className="bg-gradient-to-b from-[#F9F9F7] via-white to-[#F0FAF5] border-t border-neutral-200/90 py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/25 text-[#006B43] text-xs font-extrabold uppercase tracking-wider mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full badge-neon text-xs font-extrabold uppercase tracking-wider mb-3">
               <ShieldCheck className="w-3.5 h-3.5 text-[#00AA6C]" />
               {t("home.partnerEyebrow", "Government & Portfolio Verified Network")}
             </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
-              {t("home.partnerHeading", "Partner with Travago India")}
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight">
+              <span className="neon-highlight">{t("home.partnerHeading", "Partner with Travago India")}</span>
             </h2>
-            <p className="text-xs sm:text-base text-neutral-600 mt-2 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-xs sm:text-base text-[#355246] mt-2 max-w-2xl mx-auto leading-relaxed">
               {t(
                 "home.partnerDesc",
                 "All regular signups register as Travellers. To monetize your travel media, hire vetted creators, or publish packaged tours, join our verified partner ecosystem."

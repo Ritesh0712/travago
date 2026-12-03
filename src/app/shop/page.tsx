@@ -68,14 +68,14 @@ function ShopContent() {
       <section className="bg-gradient-to-b from-[#F9F9F7] via-[#FBFBFA] to-white border-b border-neutral-200/80 py-8 sm:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="space-y-2 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAFBF4] border border-[#00AA6C]/25 text-[#006B43] text-xs font-extrabold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full badge-neon text-xs font-extrabold uppercase tracking-wider">
               <ShoppingBag className="w-3.5 h-3.5 text-[#00AA6C]" />
               {t("shop.eyebrow", "Travago India Curated Store • Field-Tested Travel Gear")}
             </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
-              {t("shop.pageHeading", "Top Travel Essentials for Your Next Journey")}
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#07241A] tracking-tight">
+              <span className="neon-highlight">{t("shop.pageHeading", "Top Travel Essentials for Your Next Journey")}</span>
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-2xl">
+            <p className="text-xs sm:text-sm text-[#355246] leading-relaxed max-w-2xl">
               {t("shop.pageSub", "Tested cabin backpacks, Himalayan trekking footwear, and high-capacity power banks trusted across Indian railways, flights, and mountain passes.")}
             </p>
           </div>
