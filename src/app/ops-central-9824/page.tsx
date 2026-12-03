@@ -1228,23 +1228,49 @@ export default function AdminConsolePage() {
     }
   };
 
-  const handleSaveSiteStatus = async () => {
+  const handleSaveSiteStatus = async (overrides?: {
+    announcementEnabled?: boolean;
+    maintenanceMode?: boolean;
+  }) => {
     setSavingSiteStatus(true);
+    const nextAnn =
+      overrides?.announcementEnabled !== undefined
+        ? overrides.announcementEnabled
+        : annEnabled;
+    const nextMaint =
+      overrides?.maintenanceMode !== undefined
+        ? overrides.maintenanceMode
+        : maintMode;
+
     try {
       const res = await fetch("/api/admin/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          announcementEnabled: annEnabled,
+          announcementEnabled: nextAnn,
           announcementText: annText.trim(),
           announcementTextHi: annTextHi.trim(),
           announcementLink: annLink.trim() || "/trips",
-          maintenanceMode: maintMode,
+          maintenanceMode: nextMaint,
           maintenanceMessage: maintMsg.trim(),
         }),
       });
       if (res.ok) {
-        showToast("Sitewide announcement & maintenance settings updated!");
+        if (overrides?.maintenanceMode !== undefined) {
+          showToast(
+            nextMaint
+              ? "Maintenance Mode ENABLED for public visitors!"
+              : "Maintenance Mode DISABLED — site is live for everyone!"
+          );
+        } else if (overrides?.announcementEnabled !== undefined) {
+          showToast(
+            nextAnn
+              ? "Announcement Strip is now LIVE!"
+              : "Announcement Strip turned OFF."
+          );
+        } else {
+          showToast("Sitewide announcement & maintenance settings updated!");
+        }
         window.dispatchEvent(new Event("travago-settings-updated"));
         await loadOverview();
       } else {
@@ -4632,7 +4658,7 @@ export default function AdminConsolePage() {
                   </div>
                   <button
                     type="button"
-                    onClick={handleSaveSiteStatus}
+                    onClick={() => handleSaveSiteStatus()}
                     disabled={savingSiteStatus}
                     className="px-4 py-2 rounded-xl bg-[#00AA6C] hover:bg-[#00925c] text-black font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
                   >
@@ -4657,8 +4683,13 @@ export default function AdminConsolePage() {
                       </span>
                       <button
                         type="button"
-                        onClick={() => setAnnEnabled(!annEnabled)}
-                        className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-colors cursor-pointer ${
+                        disabled={savingSiteStatus}
+                        onClick={() => {
+                          const next = !annEnabled;
+                          setAnnEnabled(next);
+                          handleSaveSiteStatus({ announcementEnabled: next });
+                        }}
+                        className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-colors cursor-pointer disabled:opacity-60 ${
                           annEnabled
                             ? "bg-[#00AA6C] text-white"
                             : "bg-neutral-200 text-neutral-700"
@@ -4715,8 +4746,13 @@ export default function AdminConsolePage() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => setMaintMode(!maintMode)}
-                          className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-colors cursor-pointer ${
+                          disabled={savingSiteStatus}
+                          onClick={() => {
+                            const next = !maintMode;
+                            setMaintMode(next);
+                            handleSaveSiteStatus({ maintenanceMode: next });
+                          }}
+                          className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-colors cursor-pointer disabled:opacity-60 ${
                             maintMode
                               ? "bg-amber-500 text-black"
                               : "bg-neutral-200 text-neutral-700"
@@ -4732,9 +4768,18 @@ export default function AdminConsolePage() {
                         placeholder="Maintenance message shown to visitors..."
                         className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white outline-none focus:ring-2 focus:ring-amber-400"
                       />
-                      <p className="text-[11px] text-amber-800">
-                        Admin Portal remains accessible even when enabled.
-                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-800">
+                        <span>
+                          Public/guest visitors are locked cleanly; logged-in Admin stays unblocked.
+                        </span>
+                        <Link
+                          href="/?previewMaintenance=1"
+                          target="_blank"
+                          className="font-extrabold text-amber-950 underline inline-flex items-center gap-1"
+                        >
+                          <Eye className="w-3 h-3" /> Preview Visitor Screen →
+                        </Link>
+                      </div>
                     </div>
 
                     {/* Change Master Admin Password */}
