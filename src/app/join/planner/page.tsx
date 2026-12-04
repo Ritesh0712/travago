@@ -31,46 +31,35 @@ export default function JoinPlannerPage() {
   const { language } = useLanguage();
   const isHi = language === "hi";
 
-  // Basic Contact Info
-  const [name, setName] = useState(user?.name ?? "");
-  const [plannerBrand, setPlannerBrand] = useState("Garhwal High Trails");
-  const [email, setEmail] = useState(user?.email ?? "");
-  const [phone, setPhone] = useState("+91 ");
+  // Basic Contact Info (clean empty inputs — no demo autofill)
+  const [name, setName] = useState("");
+  const [plannerBrand, setPlannerBrand] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [profilePhoto, setProfilePhoto] = useState(
-    "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80"
-  );
+  const [profilePhoto, setProfilePhoto] = useState("");
 
   // Operational Info
   const [operatorType, setOperatorType] = useState(
     "Independent Mountain Captain / Trek Leader"
   );
   const [state, setState] = useState("Uttarakhand");
-  const [city, setCity] = useState("Rishikesh");
-  const [operatingRegions, setOperatingRegions] = useState(
-    "Kedarnath, Badrinath, Chopta Tungnath, Valley of Flowers, Haridwar"
-  );
+  const [city, setCity] = useState("");
+  const [operatingRegions, setOperatingRegions] = useState("");
   const [selectedLangs, setSelectedLangs] = useState<string[]>([
     "Hindi",
     "English",
-    "Garhwali",
   ]);
-  const [experienceYears, setExperienceYears] = useState("6");
-  const [bio, setBio] = useState(
-    "Certified mountain captain and registered Garhwal tour organizer with 6+ years leading high-altitude Char Dham yatras and Chopta-Chandrashila expeditions with medical first-aid support."
-  );
+  const [experienceYears, setExperienceYears] = useState("");
+  const [bio, setBio] = useState("");
 
   // Document Verification (Admin Reviewed)
   const [documentType, setDocumentType] = useState(
     "MSME Udyam Registration"
   );
-  const [documentNumber, setDocumentNumber] = useState("UDYAM-UK-08-0029141");
-  const [documentImage, setDocumentImage] = useState(
-    "https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=800&q=80"
-  );
-  const [payoutDetails, setPayoutDetails] = useState(
-    "garhwalhightrails@okhdfcbank"
-  );
+  const [documentNumber, setDocumentNumber] = useState("");
+  const [documentImage, setDocumentImage] = useState("");
+  const [payoutDetails, setPayoutDetails] = useState("");
 
   // UI state
   const [submitting, setSubmitting] = useState(false);
@@ -264,6 +253,7 @@ export default function JoinPlannerPage() {
         {/* Application Form */}
         <form
           onSubmit={handleSubmit}
+          autoComplete="off"
           className="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-10 shadow-sm space-y-8"
         >
           {error && (
@@ -571,30 +561,6 @@ export default function JoinPlannerPage() {
                 value={documentImage}
                 onChange={setDocumentImage}
               />
-              <div className="mt-2 flex flex-wrap gap-1.5 items-center">
-                <span className="text-[11px] font-bold text-neutral-500 mr-1">
-                  Demo Document Samples:
-                </span>
-                {[
-                  {
-                    name: "Sample MSME Certificate",
-                    url: "https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=800&q=80",
-                  },
-                  {
-                    name: "Sample GSTIN Scan",
-                    url: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80",
-                  },
-                ].map((preset) => (
-                  <button
-                    key={preset.name}
-                    type="button"
-                    onClick={() => setDocumentImage(preset.url)}
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white hover:bg-neutral-100 border border-neutral-300 text-neutral-700"
-                  >
-                    {preset.name}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div>

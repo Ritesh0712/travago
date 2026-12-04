@@ -194,7 +194,7 @@ function LoginFormContent() {
 
         {/* 1. SIMPLE NORMAL SIGN IN */}
         {mode === "login" && (
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-3.5">
             <div>
               <label className="block text-xs font-bold text-[#14261F] mb-1">
                 {isHi ? "मोबाइल नंबर *" : "Mobile Number *"}
@@ -205,6 +205,8 @@ function LoginFormContent() {
                 </span>
                 <input
                   type="tel"
+                  name="travago_login_mobile"
+                  autoComplete="off"
                   required
                   maxLength={10}
                   value={phone}
@@ -224,6 +226,8 @@ function LoginFormContent() {
                   <Mail className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
+                    name="travago_login_email"
+                    autoComplete="off"
                     value={loginEmailOptional}
                     onChange={(e) => setLoginEmailOptional(e.target.value)}
                     placeholder="name@travago.in"
@@ -241,6 +245,8 @@ function LoginFormContent() {
                 <Lock className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type={showPassword ? "text" : "password"}
+                  name="travago_login_pass"
+                  autoComplete="new-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -289,7 +295,7 @@ function LoginFormContent() {
 
         {/* 2. COMPACT CREATE ACCOUNT */}
         {mode === "signup" && (
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-3">
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-bold text-[#14261F]">
@@ -335,6 +341,8 @@ function LoginFormContent() {
                 <User className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
+                  name="travago_signup_name"
+                  autoComplete="off"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -354,6 +362,8 @@ function LoginFormContent() {
                 </span>
                 <input
                   type="tel"
+                  name="travago_signup_mobile"
+                  autoComplete="off"
                   required
                   maxLength={10}
                   value={phone}
@@ -372,6 +382,8 @@ function LoginFormContent() {
                 <Mail className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="email"
+                  name="travago_signup_email"
+                  autoComplete="off"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -389,6 +401,8 @@ function LoginFormContent() {
                 <Lock className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type={showPassword ? "text" : "password"}
+                  name="travago_signup_pass"
+                  autoComplete="new-password"
                   required
                   minLength={6}
                   value={password}

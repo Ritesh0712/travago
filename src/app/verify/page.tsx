@@ -78,13 +78,13 @@ export default function VerifyAccountPage() {
   const [profilePhoto, setProfilePhoto] = useState("/images/avatar-default.svg");
 
   const [state, setState] = useState("Uttarakhand");
-  const [city, setCity] = useState("Rishikesh");
+  const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
   const [selectedLangs, setSelectedLangs] = useState<string[]>(["Hindi", "English"]);
-  const [operatorType, setOperatorType] = useState("Verified Traveller / Individual");
+  const [operatorType, setOperatorType] = useState("");
   const [expertise, setExpertise] = useState("");
   const [websiteOrSocial, setWebsiteOrSocial] = useState("");
-  const [experienceYears, setExperienceYears] = useState("1");
+  const [experienceYears, setExperienceYears] = useState("");
   const [bio, setBio] = useState("");
 
   const [documentType, setDocumentType] = useState("Aadhaar Card");
@@ -131,29 +131,27 @@ export default function VerifyAccountPage() {
 
       if (user.role === "creator" || user.creatorProfileId) {
         setVerificationType("creator");
-        setOperatorType("Travel Creator / Photographer");
         if (creatorProfile) {
-          setCompanyOrBrand(creatorProfile.displayName || "");
-          setState(creatorProfile.state || "Goa");
-          setCity(creatorProfile.city || "Panaji");
-          setBio(creatorProfile.bio || "");
-          setWebsiteOrSocial(
-            creatorProfile.instagramHandle
+          setCompanyOrBrand((prev) => prev || creatorProfile.displayName || "");
+          setState((prev) => creatorProfile.state || prev);
+          setCity((prev) => prev || creatorProfile.city || "");
+          setBio((prev) => prev || creatorProfile.bio || "");
+          setWebsiteOrSocial((prev) =>
+            prev ||
+            (creatorProfile.instagramHandle
               ? `https://instagram.com/${creatorProfile.instagramHandle}`
-              : ""
+              : "")
           );
         }
       } else if (user.role === "business" || user.businessProfileId) {
         setVerificationType("business");
-        setOperatorType("Hotel / Brand / Agency");
         if (businessProfile) {
-          setCompanyOrBrand(businessProfile.companyName || "");
-          setState(businessProfile.state || "Rajasthan");
-          setCity(businessProfile.city || "Jaipur");
+          setCompanyOrBrand((prev) => prev || businessProfile.companyName || "");
+          setState((prev) => businessProfile.state || prev);
+          setCity((prev) => prev || businessProfile.city || "");
         }
       } else if (user.role === "planner") {
         setVerificationType("planner");
-        setOperatorType("Tour Operator / Trip Planner");
       }
     } else if (!authLoading) {
       setCheckingStatus(false);
@@ -429,6 +427,7 @@ export default function VerifyAccountPage() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
+            autoComplete="off"
             className="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 shadow-xs space-y-8"
           >
             {latestApp && (

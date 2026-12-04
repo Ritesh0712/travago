@@ -1595,7 +1595,7 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          <form onSubmit={handleAdminLogin} className="space-y-4 text-xs">
+          <form onSubmit={handleAdminLogin} autoComplete="off" className="space-y-4 text-xs">
             <div>
               <label className="block font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
                 Administrator Email
@@ -1604,6 +1604,8 @@ export default function AdminConsolePage() {
                 <Mail className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3" />
                 <input
                   type="email"
+                  name="admin_portal_email"
+                  autoComplete="off"
                   required
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
@@ -1621,6 +1623,8 @@ export default function AdminConsolePage() {
                 <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3" />
                 <input
                   type={showPassword ? "text" : "password"}
+                  name="admin_portal_pass"
+                  autoComplete="new-password"
                   required
                   value={adminPassword}
                   onChange={(e) => setAdminPassword(e.target.value)}
@@ -1645,6 +1649,8 @@ export default function AdminConsolePage() {
                 <KeyRound className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3" />
                 <input
                   type="password"
+                  name="admin_portal_key"
+                  autoComplete="new-password"
                   required
                   value={adminPasskey}
                   onChange={(e) => setAdminPasskey(e.target.value)}
@@ -5160,7 +5166,8 @@ export default function AdminConsolePage() {
                       name="startingPrice"
                       type="number"
                       required
-                      defaultValue={selectedItem?.startingPrice || 5000}
+                      defaultValue={selectedItem?.startingPrice ?? ""}
+                      placeholder="5000"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
                   </div>
@@ -5169,7 +5176,8 @@ export default function AdminConsolePage() {
                     <input
                       name="city"
                       required
-                      defaultValue={selectedItem?.city || "Goa"}
+                      defaultValue={selectedItem?.city || ""}
+                      placeholder="e.g. Jaipur"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
                   </div>
@@ -5178,7 +5186,8 @@ export default function AdminConsolePage() {
                     <input
                       name="state"
                       required
-                      defaultValue={selectedItem?.state || "Goa"}
+                      defaultValue={selectedItem?.state || ""}
+                      placeholder="e.g. Rajasthan"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
                   </div>
@@ -5196,7 +5205,8 @@ export default function AdminConsolePage() {
                     <input
                       name="instagramFollowers"
                       type="number"
-                      defaultValue={selectedItem?.instagramFollowers || 0}
+                      defaultValue={selectedItem?.instagramFollowers ?? ""}
+                      placeholder="0"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
                   </div>
@@ -5264,7 +5274,8 @@ export default function AdminConsolePage() {
                       <input
                         name="destination"
                         required
-                        defaultValue={selectedItem?.destination || "Goa"}
+                        defaultValue={selectedItem?.destination || ""}
+                        placeholder="e.g. Goa"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5273,7 +5284,8 @@ export default function AdminConsolePage() {
                       <input
                         name="state"
                         required
-                        defaultValue={selectedItem?.state || "Goa"}
+                        defaultValue={selectedItem?.state || ""}
+                        placeholder="e.g. Goa"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5283,7 +5295,8 @@ export default function AdminConsolePage() {
                         name="budget"
                         type="number"
                         required
-                        defaultValue={selectedItem?.budget || 25000}
+                        defaultValue={selectedItem?.budget ?? ""}
+                        placeholder="25000"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5307,7 +5320,8 @@ export default function AdminConsolePage() {
                     <input
                       name="deliverables"
                       required
-                      defaultValue={selectedItem?.deliverables || "2 Cinematic 4K Reels + 15 High-Res Photos"}
+                      defaultValue={selectedItem?.deliverables || ""}
+                      placeholder="e.g. 2 Cinematic 4K Reels + 15 High-Res Photos"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
                   </div>
@@ -5408,7 +5422,8 @@ export default function AdminConsolePage() {
                       <input
                         name="city"
                         required
-                        defaultValue={selectedItem?.city || "Jaipur"}
+                        defaultValue={selectedItem?.city || ""}
+                        placeholder="e.g. Jaipur"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5417,7 +5432,8 @@ export default function AdminConsolePage() {
                       <input
                         name="state"
                         required
-                        defaultValue={selectedItem?.state || "Rajasthan"}
+                        defaultValue={selectedItem?.state || ""}
+                        placeholder="e.g. Rajasthan"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5494,7 +5510,8 @@ export default function AdminConsolePage() {
                       <input
                         name="destination"
                         required
-                        defaultValue={selectedItem?.destination || "Udaipur & Jodhpur"}
+                        defaultValue={selectedItem?.destination || ""}
+                        placeholder="e.g. Udaipur & Jodhpur"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5503,7 +5520,8 @@ export default function AdminConsolePage() {
                       <input
                         name="state"
                         required
-                        defaultValue={selectedItem?.state || "Rajasthan"}
+                        defaultValue={selectedItem?.state || ""}
+                        placeholder="e.g. Rajasthan"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5513,7 +5531,8 @@ export default function AdminConsolePage() {
                         name="durationDays"
                         type="number"
                         required
-                        defaultValue={selectedItem?.durationDays || 5}
+                        defaultValue={selectedItem?.durationDays ?? ""}
+                        placeholder="5"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5523,7 +5542,8 @@ export default function AdminConsolePage() {
                         name="price"
                         type="number"
                         required
-                        defaultValue={selectedItem?.price || 14999}
+                        defaultValue={selectedItem?.price ?? ""}
+                        placeholder="14999"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5533,7 +5553,8 @@ export default function AdminConsolePage() {
                     <input
                       name="pickupPoint"
                       required
-                      defaultValue={selectedItem?.pickupPoint || "Jaipur International Airport / Railway Station"}
+                      defaultValue={selectedItem?.pickupPoint || ""}
+                      placeholder="e.g. Jaipur International Airport / Railway Station"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
                   </div>
@@ -5541,10 +5562,8 @@ export default function AdminConsolePage() {
                     <label className="block font-bold text-neutral-700 mb-1">Cover Image URL</label>
                     <input
                       name="coverImage"
-                      defaultValue={
-                        selectedItem?.coverImage ||
-                        "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1200&q=80"
-                      }
+                      defaultValue={selectedItem?.coverImage || ""}
+                      placeholder="https://..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
                   </div>
@@ -5562,7 +5581,8 @@ export default function AdminConsolePage() {
                       <label className="block font-bold text-neutral-700 mb-1">Inclusions</label>
                       <input
                         name="inclusions"
-                        defaultValue={selectedItem?.inclusions || "Deluxe Hotel Stays, AC Cab, Daily Breakfast, Sightseeing"}
+                        defaultValue={selectedItem?.inclusions || ""}
+                        placeholder="e.g. Hotel Stays, AC Cab, Meals"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5570,7 +5590,8 @@ export default function AdminConsolePage() {
                       <label className="block font-bold text-neutral-700 mb-1">Exclusions</label>
                       <input
                         name="exclusions"
-                        defaultValue={selectedItem?.exclusions || "Airfare, Personal tips, Monument entry tickets"}
+                        defaultValue={selectedItem?.exclusions || ""}
+                        placeholder="e.g. Airfare, Personal expenses"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5588,13 +5609,14 @@ export default function AdminConsolePage() {
 
             {/* 5. USER ACCOUNT FORM */}
             {modalType === "add-user" && (
-              <form onSubmit={handleSaveUser} className="space-y-4">
+              <form onSubmit={handleSaveUser} autoComplete="off" className="space-y-4">
                 <h3 className="text-lg font-black text-neutral-900 font-display">Create User Account</h3>
                 <div className="space-y-3 text-xs">
                   <div>
                     <label className="block font-bold text-neutral-700 mb-1">Full Legal Name</label>
                     <input
                       name="name"
+                      autoComplete="off"
                       required
                       placeholder="e.g. Ramesh Sharma"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
@@ -5605,6 +5627,7 @@ export default function AdminConsolePage() {
                     <input
                       name="email"
                       type="email"
+                      autoComplete="off"
                       required
                       placeholder="user@example.com"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
@@ -5614,6 +5637,7 @@ export default function AdminConsolePage() {
                     <label className="block font-bold text-neutral-700 mb-1">Mobile Number (10 digits)</label>
                     <input
                       name="phone"
+                      autoComplete="off"
                       placeholder="9876543210"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
@@ -5637,7 +5661,10 @@ export default function AdminConsolePage() {
                     <input
                       name="password"
                       type="password"
-                      defaultValue="travago123"
+                      autoComplete="new-password"
+                      required
+                      minLength={6}
+                      placeholder="Enter password (min 6 chars)"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
                   </div>
@@ -5690,7 +5717,8 @@ export default function AdminConsolePage() {
                         name="price"
                         type="number"
                         required
-                        defaultValue={selectedItem?.price || 2499}
+                        defaultValue={selectedItem?.price ?? ""}
+                        placeholder="2499"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5700,7 +5728,7 @@ export default function AdminConsolePage() {
                     <input
                       name="affiliateLink"
                       required
-                      defaultValue={selectedItem?.affiliateLink || "https://amazon.in"}
+                      defaultValue={selectedItem?.affiliateLink || ""}
                       placeholder="https://amazon.in/... or https://decathlon.in/..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
@@ -5831,7 +5859,8 @@ export default function AdminConsolePage() {
                       <label className="block font-bold text-neutral-700 mb-1">Badge Tag</label>
                       <input
                         name="badge"
-                        defaultValue={selectedItem?.badge || "Himalayan Circuits"}
+                        defaultValue={selectedItem?.badge || ""}
+                        placeholder="e.g. Himalayan Circuits"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5840,7 +5869,8 @@ export default function AdminConsolePage() {
                       <input
                         name="sortOrder"
                         type="number"
-                        defaultValue={selectedItem?.sortOrder || 1}
+                        defaultValue={selectedItem?.sortOrder ?? ""}
+                        placeholder="1"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5850,10 +5880,8 @@ export default function AdminConsolePage() {
                     <input
                       name="image"
                       required
-                      defaultValue={
-                        selectedItem?.image ||
-                        "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1600&q=80"
-                      }
+                      defaultValue={selectedItem?.image || ""}
+                      placeholder="https://..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                     />
                   </div>
@@ -5862,7 +5890,8 @@ export default function AdminConsolePage() {
                       <label className="block font-bold text-neutral-700 mb-1">Button Text</label>
                       <input
                         name="ctaText"
-                        defaultValue={selectedItem?.ctaText || "View Trips"}
+                        defaultValue={selectedItem?.ctaText || ""}
+                        placeholder="e.g. View Trips"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>
@@ -5870,7 +5899,8 @@ export default function AdminConsolePage() {
                       <label className="block font-bold text-neutral-700 mb-1">Button Link</label>
                       <input
                         name="ctaLink"
-                        defaultValue={selectedItem?.ctaLink || "/trips"}
+                        defaultValue={selectedItem?.ctaLink || ""}
+                        placeholder="e.g. /trips"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 outline-none focus:ring-2 focus:ring-[#00AA6C]"
                       />
                     </div>

@@ -50,20 +50,16 @@ export default function BusinessDashboardPage() {
   const [newState, setNewState] = useState("Rajasthan");
   const [newDescription, setNewDescription] = useState("");
   const [newCategory, setNewCategory] = useState("Instagram Reel Creator");
-  const [newBudget, setNewBudget] = useState("25000");
-  const [newTravelDates, setNewTravelDates] = useState("15 Dec - 18 Dec 2026");
-  const [newDeliverables, setNewDeliverables] = useState(
-    "3 High-Production Reels + 15 High-Res Photos + Story Coverage"
-  );
-  const [newCreatorsNeeded, setNewCreatorsNeeded] = useState("2");
-  const [newDeadline, setNewDeadline] = useState("30 Nov 2026");
+  const [newBudget, setNewBudget] = useState("");
+  const [newTravelDates, setNewTravelDates] = useState("");
+  const [newDeliverables, setNewDeliverables] = useState("");
+  const [newCreatorsNeeded, setNewCreatorsNeeded] = useState("1");
+  const [newDeadline, setNewDeadline] = useState("");
   const [isSponsoredTrip, setIsSponsoredTrip] = useState(false);
-  const [tripNights, setTripNights] = useState("3");
-  const [accommodationDetails, setAccommodationDetails] = useState(
-    "Luxury Pool Villa stay included"
-  );
-  const [mealsIncluded, setMealsIncluded] = useState("All Meals (Breakfast, Lunch, Dinner)");
-  const [travelCovered, setTravelCovered] = useState("Flight / Train reimbursement provided");
+  const [tripNights, setTripNights] = useState("");
+  const [accommodationDetails, setAccommodationDetails] = useState("");
+  const [mealsIncluded, setMealsIncluded] = useState("");
+  const [travelCovered, setTravelCovered] = useState("");
   const [creatingCampaign, setCreatingCampaign] = useState(false);
 
   // Expand campaign applicants
@@ -675,7 +671,7 @@ export default function BusinessDashboardPage() {
               </h3>
             </div>
 
-            <form onSubmit={handleCreateCampaign} className="space-y-4 text-xs">
+            <form onSubmit={handleCreateCampaign} autoComplete="off" className="space-y-4 text-xs">
               <div>
                 <label className="block font-bold text-neutral-700 mb-1">
                   Campaign Title *

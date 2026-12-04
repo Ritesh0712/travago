@@ -17,7 +17,6 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Users,
   X,
@@ -108,25 +107,16 @@ export default function PlannerDashboardPage() {
   const [destination, setDestination] = useState("");
   const [stateName, setStateName] = useState("Uttarakhand");
   const [durationDays, setDurationDays] = useState(5);
-  const [price, setPrice] = useState("14999");
-  const [maxGroupSize, setMaxGroupSize] = useState("12");
-  const [languages, setLanguages] = useState("Hindi, English");
+  const [price, setPrice] = useState("");
+  const [maxGroupSize, setMaxGroupSize] = useState("");
+  const [languages, setLanguages] = useState("");
   const [pickupPoint, setPickupPoint] = useState("");
-  const [coverImage, setCoverImage] = useState(
-    "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80"
-  );
-  const [galleryImages, setGalleryImages] = useState<string[]>([
-    "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80",
-    "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1200&q=80",
-  ]);
+  const [coverImage, setCoverImage] = useState("");
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [newGalleryUrl, setNewGalleryUrl] = useState("");
   const [summary, setSummary] = useState("");
-  const [inclusions, setInclusions] = useState(
-    "Mountain hotel/camp stays, Daily Breakfast & Dinner, AC Tempo Traveller transfers, Certified Trip Captain"
-  );
-  const [exclusions, setExclusions] = useState(
-    "Personal lunches, pony/helicopter tickets, travel insurance"
-  );
+  const [inclusions, setInclusions] = useState("");
+  const [exclusions, setExclusions] = useState("");
   const [itinerary, setItinerary] = useState<TripDayItem[]>(() =>
     buildEmptyItinerary(5)
   );
@@ -217,101 +207,16 @@ export default function PlannerDashboardPage() {
     setDestination("");
     setStateName("Uttarakhand");
     setDurationDays(5);
-    setPrice("14999");
-    setMaxGroupSize("12");
-    setLanguages("Hindi, English");
+    setPrice("");
+    setMaxGroupSize("");
+    setLanguages("");
     setPickupPoint("");
-    setCoverImage("/images/trip-rishikesh.svg");
-    setGalleryImages(["/images/trip-rishikesh.svg"]);
+    setCoverImage("");
+    setGalleryImages([]);
     setSummary("");
-    setInclusions(
-      "Mountain hotel/camp stays, Daily Breakfast & Dinner, AC Tempo Traveller transfers, Certified Trip Captain"
-    );
-    setExclusions(
-      "Personal lunches, pony/helicopter tickets, travel insurance"
-    );
+    setInclusions("");
+    setExclusions("");
     setItinerary(buildEmptyItinerary(5));
-  };
-
-  const fillKedarnathTemplate = () => {
-    setEditingId(null);
-    setTitle("Rishikesh to Kedarnath 5-Day Express Yatra");
-    setOriginCity("Rishikesh");
-    setDestination("Kedarnath Dham");
-    setStateName("Uttarakhand");
-    setDurationDays(5);
-    setPrice("13999");
-    setMaxGroupSize("12");
-    setLanguages("Hindi, English, Garhwali");
-    setPickupPoint("Rishikesh Tapovan / Natraj Chowk at 6:00 AM");
-    setCoverImage(
-      "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80"
-    );
-    setGalleryImages([
-      "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=1200&q=80",
-    ]);
-    setSummary(
-      "5-day curated pilgrimage & alpine trek from Rishikesh to Kedarnath Dham via Devprayag, Guptkashi, and Sonprayag with comfortable stays and verified trek leads."
-    );
-    setInclusions(
-      "4 nights mountain hotels/camps, Daily Breakfast & Sattvic Dinner, Rishikesh-Sonprayag AC Traveller, Trek Leader & First-Aid"
-    );
-    setExclusions("Pony/Palki/Heli fares, Personal lunch & snacks");
-    setItinerary([
-      {
-        day: 1,
-        title: "Rishikesh to Guptkashi via Devprayag",
-        description:
-          "Depart Rishikesh at 6 AM. Witness Devprayag Sangam & Rudraprayag before evening check-in at Guptkashi.",
-        stay: "Mountain View Camp, Guptkashi",
-        meals: "Dinner",
-        photo:
-          "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=800&q=80",
-      },
-      {
-        day: 2,
-        title: "Guptkashi to Gaurikund & 16 km Kedarnath Trek",
-        description:
-          "Shuttle to Gaurikund hot springs and scenic alpine ascent via Bheembali & Lincholi to Shri Kedarnath Ji Base Camp.",
-        stay: "Heated Base Camp near Temple",
-        meals: "Breakfast & Dinner",
-        photo:
-          "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80",
-      },
-      {
-        day: 3,
-        title: "Morning Kedarnath Aarti & Bhairavnath Trail",
-        description:
-          "Early morning temple darshan, trek up to Bhairavnath viewpoint, and relaxed acclimatization walk around Mandakini valley.",
-        stay: "Heated Base Camp near Temple",
-        meals: "Breakfast & Dinner",
-        photo:
-          "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=800&q=80",
-      },
-      {
-        day: 4,
-        title: "Descent to Gaurikund & Drive to Srinagar Garhwal",
-        description:
-          "Morning descent from Kedarnath to Sonprayag followed by riverside drive to Srinagar Garhwal.",
-        stay: "Alaknanda Heritage Inn, Srinagar",
-        meals: "Breakfast & Dinner",
-        photo:
-          "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
-      },
-      {
-        day: 5,
-        title: "Srinagar to Rishikesh Triveni Ghat Return",
-        description:
-          "Breakfast overlooking Alaknanda river, return to Rishikesh by afternoon for Ganga Aarti & drop-off.",
-        stay: "Trip Concludes in Rishikesh",
-        meals: "Breakfast",
-        photo:
-          "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80",
-      },
-    ]);
   };
 
   const startEditing = (trip: PlannerTrip) => {
@@ -900,6 +805,7 @@ export default function PlannerDashboardPage() {
         {activeTab === "editor" && (
           <form
             onSubmit={handleSaveTrip}
+            autoComplete="off"
             className="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 space-y-8"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-200 pb-5">
@@ -915,16 +821,6 @@ export default function PlannerDashboardPage() {
                   {durationDays} days.
                 </p>
               </div>
-              {!editingId && (
-                <button
-                  type="button"
-                  onClick={fillKedarnathTemplate}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EAFBF4] text-[#004F32] border border-[#34E0A1] text-xs font-extrabold hover:bg-[#34E0A1]/30 shrink-0"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Load 5-Day Kedarnath Sample
-                </button>
-              )}
             </div>
 
             {/* Route & Basics */}

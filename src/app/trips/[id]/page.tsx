@@ -75,7 +75,7 @@ export default function TripDetailPage({
     return d.toISOString().split("T")[0];
   });
   const [guests, setGuests] = useState(2);
-  const [travelerPhone, setTravelerPhone] = useState("+91 ");
+  const [travelerPhone, setTravelerPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState("");

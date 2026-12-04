@@ -37,23 +37,23 @@ export default function CreatorRegisterPage() {
   const { language } = useLanguage();
   const isHi = language === "hi";
 
-  const [displayName, setDisplayName] = useState(user?.name || "");
+  const [displayName, setDisplayName] = useState("");
   const [tagline, setTagline] = useState("");
   const [bio, setBio] = useState("");
   const [primaryCategory, setPrimaryCategory] = useState(CATEGORIES[0]);
   const [city, setCity] = useState("");
   const [state, setState] = useState("Goa");
-  const [startingPrice, setStartingPrice] = useState("8000");
+  const [startingPrice, setStartingPrice] = useState("");
   const [instagramHandle, setInstagramHandle] = useState("");
   const [instagramFollowers, setInstagramFollowers] = useState("");
   const [youtubeHandle, setYoutubeHandle] = useState("");
   const [portfolioWebsite, setPortfolioWebsite] = useState("");
-  const [skills, setSkills] = useState("4K Drone, Lightroom, Reels, Cinematography");
+  const [skills, setSkills] = useState("");
 
   // Sample service starter package
-  const [starterTitle, setStarterTitle] = useState("Standard Travel Shoot & 20 Edited Photos");
-  const [starterPrice, setStarterPrice] = useState("10000");
-  const [starterDeliverables, setStarterDeliverables] = useState("20 Color-graded photos + 2 Reels");
+  const [starterTitle, setStarterTitle] = useState("");
+  const [starterPrice, setStarterPrice] = useState("");
+  const [starterDeliverables, setStarterDeliverables] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -136,7 +136,7 @@ export default function CreatorRegisterPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5 text-xs sm:text-sm">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-5 text-xs sm:text-sm">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block font-bold text-neutral-800 mb-1">

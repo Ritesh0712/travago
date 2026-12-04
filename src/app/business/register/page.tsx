@@ -127,7 +127,7 @@ export default function BusinessRegisterPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-6">
             {/* Section 1: Brand Info */}
             <div className="space-y-4">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#006B43] flex items-center gap-1.5">

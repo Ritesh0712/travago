@@ -144,6 +144,7 @@ export function ProfileEditor() {
   return (
     <form
       onSubmit={handleSave}
+      autoComplete="off"
       className="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 shadow-xs space-y-6 text-[#14261F]"
     >
       {/* Top Profile Summary Bar */}
