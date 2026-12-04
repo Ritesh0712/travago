@@ -1,8 +1,7 @@
 import crypto from "crypto";
-import fs from "fs/promises";
-import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -12,7 +11,8 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/svg+xml": ".svg",
 };
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5MB
+// Keep under Vercel's 4.5MB serverless body cap
+const MAX_BYTES = 4 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
   const auth = await requireAuth();
@@ -39,21 +39,51 @@ export async function POST(req: NextRequest) {
 
     if (file.size > MAX_BYTES) {
       return NextResponse.json(
-        { error: "Image must be 5MB or smaller." },
+        { error: "Image must be 4MB or smaller." },
         { status: 400 }
       );
     }
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
-    await fs.mkdir(uploadsDir, { recursive: true });
-
     const filename = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
-    await fs.writeFile(path.join(uploadsDir, filename), buffer);
 
-    return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
+    // 1. Use Vercel Blob if BLOB_READ_WRITE_TOKEN is configured
+    const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+    if (blobToken) {
+      const blobRes = await fetch(
+        `https://blob.vercel-storage.com/uploads/${filename}`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${blobToken}`,
+            "x-api-version": "7",
+            "x-content-type": file.type,
+            "x-add-random-suffix": "0",
+          },
+          body: buffer,
+        }
+      );
+
+      if (blobRes.ok) {
+        const blobData = await blobRes.json();
+        if (blobData?.url) {
+          return NextResponse.json({ url: blobData.url }, { status: 201 });
+        }
+      }
+    }
+
+    // 2. Database-backed asset fallback (serverless-safe on Vercel with zero extra keys)
+    const asset = await prisma.uploadedAsset.create({
+      data: {
+        filename,
+        mimeType: file.type,
+        data: buffer,
+      },
+      select: { id: true },
+    });
+
+    return NextResponse.json({ url: `/api/uploads/${asset.id}` }, { status: 201 });
   } catch (error) {
     console.error("Upload error:", error);
     return NextResponse.json(

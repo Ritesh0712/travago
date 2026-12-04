@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import { prisma } from "./prisma";
 import {
   PlatformSettings,
   DEFAULT_PLATFORM_SETTINGS,
@@ -15,23 +16,35 @@ const SETTINGS_FILE_PATH = path.join(
   "platform-settings.json"
 );
 
-export async function getPlatformSettings(): Promise<PlatformSettings> {
+async function readSeedJsonFallback(): Promise<PlatformSettings> {
   try {
     const raw = await fs.readFile(SETTINGS_FILE_PATH, "utf-8");
     const parsed = JSON.parse(raw);
     return { ...DEFAULT_PLATFORM_SETTINGS, ...parsed };
-  } catch (error) {
-    try {
-      await fs.mkdir(path.dirname(SETTINGS_FILE_PATH), { recursive: true });
-      await fs.writeFile(
-        SETTINGS_FILE_PATH,
-        JSON.stringify(DEFAULT_PLATFORM_SETTINGS, null, 2),
-        "utf-8"
-      );
-    } catch {
-      // ignore write error
-    }
+  } catch {
     return DEFAULT_PLATFORM_SETTINGS;
+  }
+}
+
+export async function getPlatformSettings(): Promise<PlatformSettings> {
+  try {
+    const row = await prisma.platformSetting.findUnique({
+      where: { id: "default" },
+    });
+    if (row?.data) {
+      const parsed = JSON.parse(row.data);
+      return { ...DEFAULT_PLATFORM_SETTINGS, ...parsed };
+    }
+
+    const fallback = await readSeedJsonFallback();
+    await prisma.platformSetting.upsert({
+      where: { id: "default" },
+      update: {},
+      create: { id: "default", data: JSON.stringify(fallback) },
+    });
+    return fallback;
+  } catch {
+    return await readSeedJsonFallback();
   }
 }
 
@@ -96,11 +109,11 @@ export async function updatePlatformSettings(
     updatedAt: new Date().toISOString(),
   };
 
-  await fs.mkdir(path.dirname(SETTINGS_FILE_PATH), { recursive: true });
-  await fs.writeFile(
-    SETTINGS_FILE_PATH,
-    JSON.stringify(updated, null, 2),
-    "utf-8"
-  );
+  await prisma.platformSetting.upsert({
+    where: { id: "default" },
+    update: { data: JSON.stringify(updated) },
+    create: { id: "default", data: JSON.stringify(updated) },
+  });
+
   return updated;
 }
