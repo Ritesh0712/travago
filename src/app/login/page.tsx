@@ -6,14 +6,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   Building2,
   Camera,
-  CheckCircle2,
-  Compass,
   Eye,
   EyeOff,
   Lock,
   Mail,
-  Phone,
-  ShieldCheck,
   User,
   Users,
 } from "lucide-react";
@@ -35,7 +31,6 @@ function LoginFormContent() {
 
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
 
-  // Clean high-contrast states with Mandatory 10-digit Mobile Number
   const [phone, setPhone] = useState("");
   const [loginEmailOptional, setLoginEmailOptional] = useState("");
   const [showEmailLoginAssist, setShowEmailLoginAssist] = useState(false);
@@ -57,8 +52,8 @@ function LoginFormContent() {
     if (cleanDigits.length !== 10) {
       setError(
         isHi
-          ? "कृपया 10 अंकों का मान्य मोबाइल नंबर दर्ज करें (अनिवार्य)।"
-          : "Please enter a valid 10-digit Mobile Number (Mandatory)."
+          ? "कृपया 10 अंकों का मान्य मोबाइल नंबर दर्ज करें।"
+          : "Please enter a valid 10-digit mobile number."
       );
       return;
     }
@@ -84,7 +79,7 @@ function LoginFormContent() {
           setError(
             data.error ||
               (isHi
-                ? "मोबाइल नंबर, ईमेल या पासवर्ड गलत है।"
+                ? "मोबाइल नंबर या पासवर्ड गलत है।"
                 : "Invalid mobile number or password.")
           );
           setSubmitting(false);
@@ -134,75 +129,39 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-white rounded-3xl border border-neutral-200/90 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-      {/* Left Brand / Info Column */}
-      <div className="lg:col-span-5 bg-[#002B11] text-white p-7 sm:p-9 flex flex-col justify-between gap-6 relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#34E0A1]/15 blur-3xl pointer-events-none" />
-
-        <div className="space-y-4 relative z-10">
+    <div className="w-full max-w-[420px] mx-auto bg-white rounded-3xl border border-neutral-200/90 shadow-lg overflow-hidden text-[#0F241C]">
+      {/* Compact Clean Header */}
+      <div className="px-6 py-5 bg-[#002B11] text-white text-center space-y-1.5">
+        <div className="flex justify-center">
           <TravagoLogo variant="light" showTagline={false} />
-
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#34E0A1]/15 border border-[#34E0A1]/40 text-[#34E0A1] text-[11px] font-extrabold uppercase tracking-wider">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            {isHi ? "सत्यापित भारतीय ट्रैवल नेटवर्क" : "Verified India Travel Network"}
-          </span>
-
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
-            {mode === "login"
-              ? t("auth.signInTitle", "Sign In to Travago India")
-              : t("auth.signUpTitle", "Create Your Travago Account")}
-          </h1>
-
-          <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
-            {isHi
-              ? "10 अंकों के मोबाइल नंबर के साथ सुरक्षित लॉगिन करें और लॉगिन के बाद Profile टैब में अपनी सभी जानकारी जोड़ें।"
-              : "Quick, verified sign-in with your mandatory 10-digit mobile number. Complete all your details in your Profile tab right after signing in."}
-          </p>
         </div>
-
-        <div className="grid grid-cols-2 gap-2.5 relative z-10 text-xs">
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <Users className="w-4 h-4 text-[#34E0A1] mb-1" />
-            <p className="font-bold text-white">{isHi ? "यात्री" : "Travellers"}</p>
-            <p className="text-[11px] text-emerald-100/75">Book Trips &amp; Creators</p>
-          </div>
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <Camera className="w-4 h-4 text-[#34E0A1] mb-1" />
-            <p className="font-bold text-white">{isHi ? "क्रिएटर" : "Creators"}</p>
-            <p className="text-[11px] text-emerald-100/75">Earn via Paid Shoots</p>
-          </div>
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <Building2 className="w-4 h-4 text-[#34E0A1] mb-1" />
-            <p className="font-bold text-white">{isHi ? "होटल व ब्रांड" : "Brands & Hotels"}</p>
-            <p className="text-[11px] text-emerald-100/75">Launch Campaigns</p>
-          </div>
-          <Link
-            href="/join/planner"
-            className="p-3 rounded-2xl bg-[#34E0A1]/15 hover:bg-[#34E0A1]/25 border border-[#34E0A1]/40 transition-colors"
-          >
-            <Compass className="w-4 h-4 text-[#34E0A1] mb-1" />
-            <p className="font-bold text-[#34E0A1]">{isHi ? "ट्रिप प्लानर" : "Trip Planners"}</p>
-            <p className="text-[11px] text-emerald-100/85">Apply &amp; Verify →</p>
-          </Link>
-        </div>
-
-        <div className="flex items-center gap-2 text-[11px] text-emerald-200/80 pt-2 border-t border-white/10 relative z-10">
-          <CheckCircle2 className="w-3.5 h-3.5 text-[#34E0A1] shrink-0" />
-          <span>100% Mobile-Verified Access • Travago Pay Escrow</span>
-        </div>
+        <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+          {mode === "login"
+            ? t("auth.signInTitle", "Sign In to Travago India")
+            : t("auth.signUpTitle", "Create Your Account")}
+        </h1>
+        <p className="text-[11px] sm:text-xs text-emerald-100/80">
+          {mode === "login"
+            ? isHi
+              ? "अपने 10 अंकों के मोबाइल नंबर से लॉगिन करें"
+              : "Sign in securely with your mobile number"
+            : isHi
+            ? "यात्री, क्रिएटर या ब्रांड अकाउंट बनाएं"
+            : "Join as Traveller, Creator, or Brand"}
+        </p>
       </div>
 
-      {/* Right Clean Form Column */}
-      <div className="lg:col-span-7 bg-white text-[#0F241C] p-6 sm:p-9 space-y-5">
-        {/* Clean Pill Mode Switcher */}
-        <div className="grid grid-cols-2 bg-[#F2F1EC] p-1 rounded-full border border-neutral-200/80">
+      {/* Form Body */}
+      <div className="p-5 sm:p-6 space-y-4">
+        {/* Compact Mode Switcher */}
+        <div className="grid grid-cols-2 bg-[#F2F1EC] p-1 rounded-full border border-neutral-200/70">
           <button
             type="button"
             onClick={() => {
               setMode("login");
               setError("");
             }}
-            className={`py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+            className={`py-2 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
               mode === "login"
                 ? "bg-[#002B11] text-[#34E0A1] shadow-xs"
                 : "text-neutral-700 hover:text-black"
@@ -216,7 +175,7 @@ function LoginFormContent() {
               setMode("signup");
               setError("");
             }}
-            className={`py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+            className={`py-2 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
               mode === "signup"
                 ? "bg-[#002B11] text-[#34E0A1] shadow-xs"
                 : "text-neutral-700 hover:text-black"
@@ -228,21 +187,21 @@ function LoginFormContent() {
 
         {/* Error Alert */}
         {error && (
-          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold leading-relaxed">
+          <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold leading-snug">
             {error}
           </div>
         )}
 
-        {/* 1. SIGN IN FORM (MOBILE NUMBER MANDATORY) */}
+        {/* 1. SIMPLE NORMAL SIGN IN */}
         {mode === "login" && (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
-              <label className="block text-xs font-bold text-[#14261F] mb-1.5">
-                {isHi ? "मोबाइल नंबर (अनिवार्य) *" : "Mobile Number (Mandatory) *"}
+              <label className="block text-xs font-bold text-[#14261F] mb-1">
+                {isHi ? "मोबाइल नंबर *" : "Mobile Number *"}
               </label>
-              <div className="flex items-center rounded-xl border border-neutral-300 bg-[#F7F7F4] focus-within:bg-white focus-within:border-[#002B11] focus-within:ring-2 focus-within:ring-[#00AA6C]/20 overflow-hidden transition-all">
-                <span className="px-3 py-2.5 text-xs font-bold text-[#14261F] bg-neutral-200/70 border-r border-neutral-300 whitespace-nowrap shrink-0 select-none">
-                  🇮🇳 +91
+              <div className="flex items-center rounded-xl border border-neutral-300 bg-[#F7F7F4] focus-within:bg-white focus-within:border-[#002B11] overflow-hidden transition-colors">
+                <span className="px-3 py-2 text-xs font-bold text-[#14261F] bg-neutral-200/70 border-r border-neutral-300 shrink-0 select-none">
+                  +91
                 </span>
                 <input
                   type="tel"
@@ -251,47 +210,42 @@ function LoginFormContent() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                   placeholder="9876543210"
-                  className="w-full px-3.5 py-2.5 text-sm font-semibold text-[#0F241C] placeholder:text-neutral-400 outline-none bg-transparent"
+                  className="w-full px-3 py-2 text-sm font-semibold text-[#0F241C] placeholder:text-neutral-400 outline-none bg-transparent"
                 />
               </div>
-              <p className="text-[11px] text-neutral-500 mt-1">
-                {isHi
-                  ? "अपने पंजीकृत 10 अंकों के मोबाइल नंबर से लॉगिन करें।"
-                  : "Enter your 10-digit registered mobile number to continue."}
-              </p>
             </div>
 
             {showEmailLoginAssist && (
               <div>
-                <label className="block text-xs font-bold text-[#14261F] mb-1.5">
-                  {isHi ? "ईमेल पता (यदि मोबाइल पहले से लिंक न हो)" : "Registered Email (if linking mobile)"}
+                <label className="block text-xs font-bold text-[#14261F] mb-1">
+                  {isHi ? "ईमेल पता (वैकल्पिक लिंक हेतु)" : "Registered Email (to link mobile)"}
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
                     value={loginEmailOptional}
                     onChange={(e) => setLoginEmailOptional(e.target.value)}
                     placeholder="name@travago.in"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-300 bg-[#F7F7F4] focus:bg-white text-sm font-medium text-[#0F241C] placeholder:text-neutral-400 outline-none focus:border-[#002B11]"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-neutral-300 bg-[#F7F7F4] focus:bg-white text-sm font-medium text-[#0F241C] placeholder:text-neutral-400 outline-none focus:border-[#002B11]"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[#14261F] mb-1.5">
+              <label className="block text-xs font-bold text-[#14261F] mb-1">
                 {isHi ? "पासवर्ड *" : "Password *"}
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Lock className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-neutral-300 bg-[#F7F7F4] focus:bg-white text-sm font-medium text-[#0F241C] placeholder:text-neutral-400 outline-none focus:border-[#002B11] focus:ring-2 focus:ring-[#00AA6C]/20 transition-all"
+                  className="w-full pl-9 pr-9 py-2 rounded-xl border border-neutral-300 bg-[#F7F7F4] focus:bg-white text-sm font-medium text-[#0F241C] placeholder:text-neutral-400 outline-none focus:border-[#002B11]"
                 />
                 <button
                   type="button"
@@ -311,8 +265,8 @@ function LoginFormContent() {
                 className="font-bold text-[#006B43] hover:underline cursor-pointer"
               >
                 {showEmailLoginAssist
-                  ? isHi ? "ईमेल बॉक्स छुपाएं" : "Hide Email assist"
-                  : isHi ? "ईमेल अकाउंट से मोबाइल लिंक करना है?" : "Email account without linked mobile?"}
+                  ? isHi ? "ईमेल छुपाएं" : "Hide email"
+                  : isHi ? "ईमेल से लॉगिन करें?" : "Have email-only account?"}
               </button>
               <Link href="/join/planner" className="font-bold text-neutral-600 hover:text-black">
                 Trip Planner Apply →
@@ -322,7 +276,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-full bg-[#00AA6C] hover:bg-[#008f5a] text-white font-extrabold text-sm transition-all disabled:opacity-50 cursor-pointer shadow-sm"
+              className="w-full py-2.5 rounded-full bg-[#00AA6C] hover:bg-[#008f5a] text-white font-extrabold text-sm transition-all disabled:opacity-50 cursor-pointer shadow-sm"
             >
               {submitting
                 ? isHi
@@ -333,39 +287,38 @@ function LoginFormContent() {
           </form>
         )}
 
-        {/* 2. CREATE ACCOUNT FORM (MOBILE NUMBER MANDATORY) */}
+        {/* 2. COMPACT CREATE ACCOUNT */}
         {mode === "signup" && (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Role Selection */}
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-bold text-[#14261F]">
-                  {isHi ? "मैं Travago से जुड़ रहा हूँ:" : "Join Travago as:"}
+                  {isHi ? "अकाउंट प्रकार" : "Account Type"}
                 </label>
                 <Link
                   href="/join/planner"
                   className="text-[11px] font-bold text-[#006B43] hover:underline"
                 >
-                  {isHi ? "ट्रिप प्लानर बनें →" : "Trip Planner? Apply →"}
+                  Trip Planner →
                 </Link>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { id: "traveller" as SignupRole, label: isHi ? "यात्री" : "Traveller", icon: Users },
                   { id: "creator" as SignupRole, label: isHi ? "क्रिएटर" : "Creator", icon: Camera },
-                  { id: "business" as SignupRole, label: isHi ? "ब्रांड / होटल" : "Brand / Hotel", icon: Building2 },
+                  { id: "business" as SignupRole, label: isHi ? "ब्रांड / होटल" : "Brand", icon: Building2 },
                 ].map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setRole(item.id)}
-                    className={`py-2.5 px-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1 ${
+                    className={`py-2 px-2 rounded-xl border text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                       role === item.id
                         ? "border-[#002B11] bg-[#002B11] text-[#34E0A1] shadow-xs"
                         : "border-neutral-200 bg-[#F7F7F4] text-[#14261F] hover:bg-white"
                     }`}
                   >
-                    <item.icon className="w-4 h-4" />
+                    <item.icon className="w-3.5 h-3.5 shrink-0" />
                     <span className="text-[11px] font-extrabold whitespace-nowrap">
                       {item.label}
                     </span>
@@ -376,74 +329,72 @@ function LoginFormContent() {
 
             <div>
               <label className="block text-xs font-bold text-[#14261F] mb-1">
-                {isHi ? "पूरा नाम / ब्रांड का नाम *" : "Full Name / Brand Name *"}
+                {isHi ? "पूरा नाम / ब्रांड *" : "Full Name *"}
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <User className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={isHi ? "जैसे: कबीर सेन" : "e.g. Kabir Sen"}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F7F7F4] focus:bg-white text-sm font-medium text-[#0F241C] placeholder:text-neutral-400 outline-none focus:border-[#002B11] transition-all"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-neutral-300 bg-[#F7F7F4] focus:bg-white text-sm font-medium text-[#0F241C] placeholder:text-neutral-400 outline-none focus:border-[#002B11]"
                 />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label className="block text-xs font-bold text-[#14261F] mb-1">
-                  {isHi ? "मोबाइल नंबर (अनिवार्य) *" : "Mobile Number (Mandatory) *"}
-                </label>
-                <div className="flex items-center rounded-xl border border-neutral-300 bg-[#F7F7F4] focus-within:bg-white focus-within:border-[#002B11] overflow-hidden">
-                  <span className="px-2.5 py-2.5 text-xs font-bold text-[#14261F] bg-neutral-200/70 border-r border-neutral-300 whitespace-nowrap shrink-0 select-none">
-                    🇮🇳 +91
-                  </span>
-                  <input
-                    type="tel"
-                    required
-                    maxLength={10}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                    placeholder="9876543210"
-                    className="w-full px-3 py-2.5 text-sm font-semibold text-[#0F241C] placeholder:text-neutral-400 outline-none bg-transparent"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#14261F] mb-1">
-                  {isHi ? "ईमेल पता *" : "Email Address *"}
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@gmail.com"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-neutral-300 bg-[#F7F7F4] focus:bg-white text-sm font-medium text-[#0F241C] placeholder:text-neutral-400 outline-none focus:border-[#002B11] transition-all"
-                  />
-                </div>
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-[#14261F] mb-1">
-                {isHi ? "पासवर्ड चुनें *" : "Choose Password *"}
+                {isHi ? "मोबाइल नंबर (अनिवार्य) *" : "Mobile Number (Mandatory) *"}
+              </label>
+              <div className="flex items-center rounded-xl border border-neutral-300 bg-[#F7F7F4] focus-within:bg-white focus-within:border-[#002B11] overflow-hidden">
+                <span className="px-3 py-2 text-xs font-bold text-[#14261F] bg-neutral-200/70 border-r border-neutral-300 shrink-0 select-none">
+                  +91
+                </span>
+                <input
+                  type="tel"
+                  required
+                  maxLength={10}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                  placeholder="9876543210"
+                  className="w-full px-3 py-2 text-sm font-semibold text-[#0F241C] placeholder:text-neutral-400 outline-none bg-transparent"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#14261F] mb-1">
+                {isHi ? "ईमेल पता *" : "Email Address *"}
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Mail className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@gmail.com"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-neutral-300 bg-[#F7F7F4] focus:bg-white text-sm font-medium text-[#0F241C] placeholder:text-neutral-400 outline-none focus:border-[#002B11]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#14261F] mb-1">
+                {isHi ? "पासवर्ड चुनें *" : "Password *"}
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type={showPassword ? "text" : "password"}
                   required
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={isHi ? "कम से कम 6 अक्षर" : "At least 6 characters"}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-neutral-300 bg-[#F7F7F4] focus:bg-white text-sm font-medium text-[#0F241C] placeholder:text-neutral-400 outline-none focus:border-[#002B11] transition-all"
+                  placeholder="Min 6 characters"
+                  className="w-full pl-9 pr-9 py-2 rounded-xl border border-neutral-300 bg-[#F7F7F4] focus:bg-white text-sm font-medium text-[#0F241C] placeholder:text-neutral-400 outline-none focus:border-[#002B11]"
                 />
                 <button
                   type="button"
@@ -459,7 +410,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-full bg-[#00AA6C] hover:bg-[#008f5a] text-white font-extrabold text-sm transition-all disabled:opacity-50 cursor-pointer shadow-sm"
+              className="w-full py-2.5 rounded-full bg-[#00AA6C] hover:bg-[#008f5a] text-white font-extrabold text-sm transition-all disabled:opacity-50 cursor-pointer shadow-sm"
             >
               {submitting
                 ? isHi
@@ -467,13 +418,6 @@ function LoginFormContent() {
                   : "Creating Account..."
                 : `${t("auth.createAccBtn", "Create Account")} →`}
             </button>
-
-            <p className="text-[11px] text-neutral-500 text-center flex items-center justify-center gap-1">
-              <Phone className="w-3 h-3 text-[#00AA6C]" />
-              {isHi
-                ? "लॉगिन के बाद Profile टैब में आप अपनी बाकी सभी जानकारी जोड़ सकते हैं।"
-                : "Right after joining, open your Profile tab to add all remaining details."}
-            </p>
           </form>
         )}
       </div>
@@ -483,11 +427,11 @@ function LoginFormContent() {
 
 export default function LoginPage() {
   return (
-    <div className="bg-[#FAF9F5] min-h-[calc(100vh-68px)] py-8 sm:py-12 px-4 flex items-center justify-center text-[#0F241C]">
+    <div className="bg-[#FAF9F5] min-h-[calc(100vh-68px)] py-6 px-4 flex items-center justify-center text-[#0F241C]">
       <Suspense
         fallback={
-          <div className="w-full max-w-4xl mx-auto bg-white rounded-3xl p-8 border border-neutral-200 text-center space-y-3">
-            <div className="w-8 h-8 border-4 border-[#00AA6C] border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="w-full max-w-[420px] mx-auto bg-white rounded-3xl p-6 border border-neutral-200 text-center space-y-2">
+            <div className="w-7 h-7 border-3 border-[#00AA6C] border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-xs font-bold text-neutral-500">Loading sign-in...</p>
           </div>
         }
