@@ -340,6 +340,19 @@ export function Navbar() {
                   <Calendar className="w-3.5 h-3.5 shrink-0 hidden 2xl:inline text-neutral-500" />
                   {t("nav.bookings", "Bookings")}
                 </Link>
+
+                {/* Profile Tab */}
+                <Link
+                  href="/profile"
+                  className={`px-3 py-1.5 rounded-full text-[13px] font-bold tracking-[0.015em] whitespace-nowrap shrink-0 transition-all duration-200 flex items-center gap-1 ${
+                    isActive("/profile")
+                      ? "bg-[#002B11] text-[#34E0A1] shadow-xs ring-1 ring-[#34E0A1]/50"
+                      : "text-[#0D281E] hover:text-[#007A4D] hover:bg-[#EAFBF4]/80"
+                  }`}
+                >
+                  <User className="w-3.5 h-3.5 shrink-0 hidden 2xl:inline text-[#00AA6C]" />
+                  {language === "hi" ? "प्रोफ़ाइल" : "Profile"}
+                </Link>
               </>
             )}
 
@@ -537,6 +550,18 @@ export function Navbar() {
                 className="block px-4 py-2.5 rounded-full text-sm font-bold text-neutral-800 hover:bg-neutral-100"
               >
                 💬 {t("nav.messages", "Messages & Inquiries")}
+              </Link>
+
+              <Link
+                href="/profile"
+                onClick={() => setMobileOpen(false)}
+                className={`block px-4 py-2.5 rounded-full text-sm font-bold ${
+                  isActive("/profile")
+                    ? "bg-[#002B11] text-[#34E0A1]"
+                    : "text-neutral-800 hover:bg-neutral-100"
+                }`}
+              >
+                👤 {language === "hi" ? "मेरी प्रोफ़ाइल" : "My Profile"}
               </Link>
             </>
           )}

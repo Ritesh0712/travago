@@ -17,7 +17,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { trStatus } from "@/lib/translations";
 import { formatCurrency } from "@/lib/slots";
-import { ImageUploadField } from "@/components/ImageUploadField";
+import { ProfileEditor } from "@/components/ProfileEditor";
 
 interface TripBookingItem {
   id: string;
@@ -58,11 +58,7 @@ export default function DashboardPage() {
 
   const [myTripBookings, setMyTripBookings] = useState<TripBookingItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"trips" | "account">("trips");
-
-  const [accountName, setAccountName] = useState("");
-  const [accountPhoto, setAccountPhoto] = useState("");
-  const [accountMessage, setAccountMessage] = useState("");
+  const [activeTab, setActiveTab] = useState<"trips" | "profile">("trips");
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -80,28 +76,10 @@ export default function DashboardPage() {
   useEffect(() => {
     if (user) {
       loadBookings();
-      setAccountName(user.name);
-      setAccountPhoto(user.profilePhoto);
     } else if (!authLoading) {
       setLoading(false);
     }
   }, [user, authLoading, loadBookings]);
-
-  const handleSaveAccount = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAccountMessage("");
-    const res = await fetch("/api/auth/me", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: accountName, profilePhoto: accountPhoto }),
-    });
-    if (res.ok) {
-      setAccountMessage("Account details saved!");
-      await refreshUser();
-    } else {
-      setAccountMessage("Could not update account.");
-    }
-  };
 
   if (authLoading || loading) {
     return (
@@ -225,14 +203,15 @@ export default function DashboardPage() {
 
         <button
           type="button"
-          onClick={() => setActiveTab("account")}
-          className={`px-5 py-2 rounded-full text-sm font-bold transition-colors whitespace-nowrap ${
-            activeTab === "account"
-              ? "bg-black text-white"
+          onClick={() => setActiveTab("profile")}
+          className={`px-5 py-2 rounded-full text-sm font-bold transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
+            activeTab === "profile"
+              ? "bg-[#002B11] text-[#34E0A1]"
               : "bg-white text-neutral-700 border border-neutral-300 hover:border-black"
           }`}
         >
-          {isHi ? "अकाउंट सेटिंग्स" : "Account Settings"}
+          <UserCheck className="w-4 h-4" />
+          {isHi ? "प्रोफ़ाइल (सभी विवरण)" : "Profile (All Details)"}
         </button>
       </div>
 
@@ -330,50 +309,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {activeTab === "account" && (
-        <form
-          onSubmit={handleSaveAccount}
-          className="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 space-y-5 max-w-xl shadow-xs"
-        >
-          <h2 className="text-xl font-extrabold text-black flex items-center gap-2">
-            <UserCheck className="w-5 h-5 text-[#00AA6C]" />
-            Account Settings
-          </h2>
-
-          {accountMessage && (
-            <div className="p-3 rounded-xl bg-[#EAFBF4] border border-[#00AA6C]/30 text-sm text-[#004F32] font-semibold">
-              {accountMessage}
-            </div>
-          )}
-
-          <div>
-            <label className="block text-sm font-bold text-black mb-1.5">
-              Display Name
-            </label>
-            <input
-              type="text"
-              required
-              value={accountName}
-              onChange={(e) => setAccountName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm outline-none focus:border-black"
-            />
-          </div>
-
-          <ImageUploadField
-            label="Profile Photo"
-            value={accountPhoto}
-            onChange={setAccountPhoto}
-            defaultPreview="/images/avatar-default.svg"
-          />
-
-          <button
-            type="submit"
-            className="px-7 py-2.5 rounded-full bg-black hover:bg-neutral-800 text-white font-bold text-sm whitespace-nowrap cursor-pointer transition-colors"
-          >
-            Update Account
-          </button>
-        </form>
-      )}
+      {activeTab === "profile" && <ProfileEditor />}
     </div>
   );
 }

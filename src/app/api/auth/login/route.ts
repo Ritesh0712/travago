@@ -9,23 +9,24 @@ import {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const identifier = String(
-      body.identifier || body.email || body.phone || ""
-    ).trim();
+    const emailInput = String(body.email ?? "").trim().toLowerCase();
+    const rawPhoneInput = String(body.phone ?? body.mobile ?? "").trim();
+    const rawIdentifier = String(body.identifier ?? "").trim();
     const password = String(body.password ?? "");
 
-    if (!identifier) {
+    // Resolve mandatory 10-digit mobile number
+    const phoneSource =
+      rawPhoneInput || (!rawIdentifier.includes("@") ? rawIdentifier : "");
+    const phoneDigits = phoneSource.replace(/\D/g, "");
+    const cleanPhone = phoneDigits.length >= 10 ? phoneDigits.slice(-10) : "";
+
+    if (!cleanPhone || cleanPhone.length !== 10) {
       return NextResponse.json(
-        { error: "Please enter your Email or 10-digit Mobile Number." },
+        { error: "A valid 10-digit Mobile Number is mandatory to sign in." },
         { status: 400 }
       );
     }
 
-    // Clean phone number (extract last 10 digits if it contains digits)
-    const digitsOnly = identifier.replace(/\D/g, "");
-    const cleanPhone = digitsOnly.length >= 10 ? digitsOnly.slice(-10) : "";
-
-    // Password Login Flow (supports Email OR Mobile Number; OTP login disabled for production)
     if (!password) {
       return NextResponse.json(
         { error: "Password is required." },
@@ -33,23 +34,39 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const whereConditions: any[] = [{ email: identifier.toLowerCase() }];
-    if (cleanPhone) {
-      whereConditions.push({ phone: cleanPhone });
-      whereConditions.push({ phone: `+91${cleanPhone}` });
+    const emailCandidate =
+      emailInput || (rawIdentifier.includes("@") ? rawIdentifier.toLowerCase() : "");
+
+    let user: any = null;
+
+    if (emailCandidate) {
+      user = await prisma.user.findUnique({
+        where: { email: emailCandidate },
+        include: {
+          creatorProfile: { select: { id: true, slug: true } },
+          businessProfile: { select: { id: true } },
+        },
+      });
     }
 
-    const user = await prisma.user.findFirst({
-      where: { OR: whereConditions },
-      include: {
-        creatorProfile: { select: { id: true, slug: true } },
-        businessProfile: { select: { id: true } },
-      },
-    });
+    if (!user) {
+      const candidates = await prisma.user.findMany({
+        where: {
+          phone: { contains: cleanPhone.slice(-5) },
+        },
+        include: {
+          creatorProfile: { select: { id: true, slug: true } },
+          businessProfile: { select: { id: true } },
+        },
+      });
+      user = candidates.find(
+        (u) => u.phone && u.phone.replace(/\D/g, "").slice(-10) === cleanPhone
+      );
+    }
 
     if (!user || !user.passwordHash) {
       return NextResponse.json(
-        { error: "Invalid credentials. Please check your email/mobile or password." },
+        { error: "Invalid credentials. Please check your mobile number or password." },
         { status: 401 }
       );
     }
@@ -66,6 +83,33 @@ export async function POST(req: NextRequest) {
     if (!isValid) {
       return NextResponse.json(
         { error: "Invalid credentials. Please check your password." },
+        { status: 401 }
+      );
+    }
+
+    // If user had no phone linked yet, bind the mandatory phone cleanly; otherwise verify match
+    if (!user.phone) {
+      const conflict = await prisma.user.findFirst({
+        where: {
+          id: { not: user.id },
+          OR: [{ phone: cleanPhone }, { phone: `+91${cleanPhone}` }],
+        },
+        select: { id: true },
+      });
+      if (conflict) {
+        return NextResponse.json(
+          { error: "This mobile number is already linked to another account." },
+          { status: 409 }
+        );
+      }
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { phone: cleanPhone },
+      });
+      user.phone = cleanPhone;
+    } else if (user.phone.replace(/\D/g, "").slice(-10) !== cleanPhone) {
+      return NextResponse.json(
+        { error: "Entered mobile number does not match the registered number on this account." },
         { status: 401 }
       );
     }
@@ -95,7 +139,7 @@ export async function POST(req: NextRequest) {
           ? "/business/dashboard"
           : user.role === "planner"
           ? "/planner/dashboard"
-          : "/marketplace/bookings",
+          : "/dashboard",
     });
     attachSessionCookie(response, token);
     return response;

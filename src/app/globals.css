@@ -19,7 +19,7 @@ html {
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight font-extrabold text-[#07241A];
+    @apply font-display tracking-tight font-extrabold;
   }
   button:not(:disabled):active,
   a[href]:active,

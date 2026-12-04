@@ -33,6 +33,7 @@ import {
 import { formatCurrency } from "@/lib/slots";
 import { buildEmptyItinerary, TripDayItem } from "@/lib/trips";
 import { ImageUploadField } from "@/components/ImageUploadField";
+import { ProfileEditor } from "@/components/ProfileEditor";
 
 interface PlannerTrip {
   id: string;
@@ -84,7 +85,7 @@ interface PlannerBooking {
   };
 }
 
-type PlannerTab = "trips" | "editor" | "bookings";
+type PlannerTab = "trips" | "editor" | "bookings" | "profile";
 
 const STATUS_BADGE: Record<string, string> = {
   Approved: "bg-[#EAFBF4] text-[#004F32] border-[#34E0A1]",
@@ -727,6 +728,17 @@ export default function PlannerDashboardPage() {
             }`}
           >
             Customer Bookings ({bookings.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("profile")}
+            className={`px-5 py-2.5 rounded-full text-sm font-bold transition-colors cursor-pointer ${
+              activeTab === "profile"
+                ? "bg-[#002B11] text-[#34E0A1]"
+                : "bg-white text-neutral-800 border border-neutral-200 hover:bg-neutral-50"
+            }`}
+          >
+            {isHi ? "प्रोफ़ाइल (सभी विवरण)" : "Profile (All Details)"}
           </button>
         </div>
 
@@ -1412,6 +1424,8 @@ export default function PlannerDashboardPage() {
             )}
           </div>
         )}
+
+        {activeTab === "profile" && <ProfileEditor />}
       </div>
     </div>
   );

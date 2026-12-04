@@ -26,18 +26,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Clean phone number
+    // Clean & enforce mandatory 10-digit phone number
     const digitsOnly = phoneInput.replace(/\D/g, "");
     const phone = digitsOnly.length >= 10 ? digitsOnly.slice(-10) : null;
 
-    if (!email && !phone) {
+    if (!phone || phone.length !== 10) {
       return NextResponse.json(
-        { error: "Either Email or a 10-digit Mobile Number is required." },
+        { error: "A valid 10-digit Mobile Number is mandatory." },
         { status: 400 }
       );
     }
 
-    if (!email && phone) {
+    if (!email) {
       email = `${phone}@travago.in`;
     }
 
@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
             ? "/creator/register"
             : role === "business"
             ? "/business/register"
-            : "/marketplace/bookings",
+            : "/dashboard",
       },
       { status: 201 }
     );

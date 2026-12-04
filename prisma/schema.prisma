@@ -17,6 +17,17 @@ model User {
   googleId     String?       @unique @map("google_id")
   profilePhoto String        @default("/images/avatar-default.svg") @map("profile_photo")
   role         String        @default("traveller") // "traveller" | "creator" | "business" | "planner" | "admin"
+  city         String?
+  state        String?
+  address      String?
+  bio          String?
+  languages    String?
+  gender       String?
+  dateOfBirth  String?       @map("date_of_birth")
+  emergencyContact String?   @map("emergency_contact")
+  instagramHandle  String?   @map("instagram_handle")
+  website      String?
+  payoutDetails String?      @map("payout_details")
   isVerified   Boolean       @default(false) @map("is_verified")
   verifiedAt   DateTime?     @map("verified_at")
   verificationDocType   String? @map("verification_doc_type")

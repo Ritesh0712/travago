@@ -19,6 +19,17 @@ export interface SafeUser {
   phone: string | null;
   profilePhoto: string;
   role: string;
+  city: string | null;
+  state: string | null;
+  address: string | null;
+  bio: string | null;
+  languages: string | null;
+  gender: string | null;
+  dateOfBirth: string | null;
+  emergencyContact: string | null;
+  instagramHandle: string | null;
+  website: string | null;
+  payoutDetails: string | null;
   isVerified: boolean;
   verificationDocType: string | null;
   verificationDocNumber: string | null;
@@ -118,6 +129,17 @@ export async function getSessionUser(): Promise<SafeUser | null> {
         phone: true,
         profilePhoto: true,
         role: true,
+        city: true,
+        state: true,
+        address: true,
+        bio: true,
+        languages: true,
+        gender: true,
+        dateOfBirth: true,
+        emergencyContact: true,
+        instagramHandle: true,
+        website: true,
+        payoutDetails: true,
         isVerified: true,
         verificationDocType: true,
         verificationDocNumber: true,
@@ -139,6 +161,17 @@ export async function getSessionUser(): Promise<SafeUser | null> {
       phone: user.phone ?? null,
       profilePhoto: user.profilePhoto,
       role: user.role,
+      city: user.city ?? null,
+      state: user.state ?? null,
+      address: user.address ?? null,
+      bio: user.bio ?? null,
+      languages: user.languages ?? null,
+      gender: user.gender ?? null,
+      dateOfBirth: user.dateOfBirth ?? null,
+      emergencyContact: user.emergencyContact ?? null,
+      instagramHandle: user.instagramHandle ?? null,
+      website: user.website ?? null,
+      payoutDetails: user.payoutDetails ?? null,
       isVerified: user.isVerified,
       verificationDocType: user.verificationDocType ?? null,
       verificationDocNumber: user.verificationDocNumber ?? null,

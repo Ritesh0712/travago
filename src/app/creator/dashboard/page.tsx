@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { ProfileEditor } from "@/components/ProfileEditor";
 
 export default function CreatorDashboardPage() {
   const router = useRouter();
@@ -36,6 +37,7 @@ export default function CreatorDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [deliverableInput, setDeliverableInput] = useState<{ [id: string]: string }>({});
+  const [dashTab, setDashTab] = useState<"workspace" | "profile">("workspace");
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -205,6 +207,37 @@ export default function CreatorDashboardPage() {
           </div>
         </div>
 
+        {/* Workspace / Profile Switcher */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 pb-3">
+          <button
+            type="button"
+            onClick={() => setDashTab("workspace")}
+            className={`px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              dashTab === "workspace"
+                ? "bg-[#002B11] text-[#34E0A1]"
+                : "bg-white text-neutral-700 border border-neutral-300 hover:border-black"
+            }`}
+          >
+            {isHi ? "असाइनमेंट व कमाई" : "Assignments & Earnings"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setDashTab("profile")}
+            className={`px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+              dashTab === "profile"
+                ? "bg-[#002B11] text-[#34E0A1]"
+                : "bg-white text-neutral-700 border border-neutral-300 hover:border-black"
+            }`}
+          >
+            <User className="w-4 h-4" />
+            {isHi ? "प्रोफ़ाइल (सभी विवरण)" : "Profile (All Details)"}
+          </button>
+        </div>
+
+        {dashTab === "profile" ? (
+          <ProfileEditor />
+        ) : (
+        <>
         {/* 4 Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white rounded-2xl border border-neutral-200 p-5 space-y-1 shadow-xs">
@@ -428,6 +461,8 @@ export default function CreatorDashboardPage() {
             </div>
           )}
         </div>
+        </>
+        )}
       </div>
     </div>
   );

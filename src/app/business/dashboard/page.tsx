@@ -29,6 +29,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { ALL_INDIAN_STATES_AND_UTS } from "@/lib/india-data";
+import { ProfileEditor } from "@/components/ProfileEditor";
 
 export default function BusinessDashboardPage() {
   const router = useRouter();
@@ -40,6 +41,7 @@ export default function BusinessDashboardPage() {
   const [campaigns, setCampaigns] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [dashTab, setDashTab] = useState<"workspace" | "profile">("workspace");
 
   // New Campaign Form Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -321,6 +323,36 @@ export default function BusinessDashboardPage() {
           </div>
         </div>
 
+        {/* Campaigns / Profile Switcher */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 pb-3">
+          <button
+            type="button"
+            onClick={() => setDashTab("workspace")}
+            className={`px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              dashTab === "workspace"
+                ? "bg-[#002B11] text-[#34E0A1]"
+                : "bg-white text-neutral-700 border border-neutral-300 hover:border-black"
+            }`}
+          >
+            {isHi ? "अभियान व हायर" : "Campaigns & Creator Hires"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setDashTab("profile")}
+            className={`px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              dashTab === "profile"
+                ? "bg-[#002B11] text-[#34E0A1]"
+                : "bg-white text-neutral-700 border border-neutral-300 hover:border-black"
+            }`}
+          >
+            {isHi ? "प्रोफ़ाइल (सभी विवरण)" : "Profile (All Details)"}
+          </button>
+        </div>
+
+        {dashTab === "profile" ? (
+          <ProfileEditor />
+        ) : (
+        <>
         {/* 4 Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white rounded-2xl border border-neutral-200 p-5 space-y-1 shadow-xs">
@@ -619,6 +651,8 @@ export default function BusinessDashboardPage() {
             </div>
           )}
         </div>
+        </>
+        )}
       </div>
 
       {/* Post Campaign Modal */}

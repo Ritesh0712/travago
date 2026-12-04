@@ -9,6 +9,17 @@ export interface AuthUser {
   phone?: string | null;
   profilePhoto: string;
   role: "traveller" | "creator" | "business" | "planner" | "admin" | string;
+  city?: string | null;
+  state?: string | null;
+  address?: string | null;
+  bio?: string | null;
+  languages?: string | null;
+  gender?: string | null;
+  dateOfBirth?: string | null;
+  emergencyContact?: string | null;
+  instagramHandle?: string | null;
+  website?: string | null;
+  payoutDetails?: string | null;
   isVerified?: boolean;
   verificationDocType?: string | null;
   verificationDocNumber?: string | null;
