@@ -321,9 +321,6 @@ export function Footer() {
             <Link href="/contact" className="hover:text-[#34E0A1] transition-colors">
               {language === "hi" ? "संपर्क करें (Contact Us)" : "Contact Us"}
             </Link>
-            <Link href="/guides" className="hover:text-[#34E0A1] transition-colors">
-              {language === "hi" ? "ट्रैवल गाइड्स" : "Travel Guides"}
-            </Link>
             <Link href="/privacy-policy" className="hover:text-[#34E0A1] transition-colors">
               {language === "hi" ? "गोपनीयता नीति" : "Privacy Policy"}
             </Link>

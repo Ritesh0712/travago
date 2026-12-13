@@ -25,8 +25,8 @@ export function AboutPageClient({ settings }: { settings: PlatformSettings }) {
       icon: Users,
       title: "For Travellers & Pilgrims",
       titleHi: "यात्रियों और श्रद्धालुओं के लिए",
-      desc: "Book verified multi-day yatra circuits (Kedarnath, Spiti Valley, Meghalaya), connect with local storytellers, and plan smarter with original field guides.",
-      descHi: "सत्यापित बहु-दिवसीय यात्रा सर्किट (केदारनाथ, स्पीति वैली, मेघालय) बुक करें, स्थानीय क्रिएटर्स से जुड़ें और विश्वसनीय फील्ड गाइड्स पढ़ें।",
+      desc: "Book verified multi-day yatra circuits (Kedarnath, Spiti Valley, Meghalaya), connect with local storytellers, and explore destination insights across India.",
+      descHi: "सत्यापित बहु-दिवसीय यात्रा सर्किट (केदारनाथ, स्पीति वैली, मेघालय) बुक करें, स्थानीय क्रिएटर्स से जुड़ें और पूरे भारत के गंतव्य देखें।",
     },
     {
       icon: Camera,
@@ -57,8 +57,8 @@ export function AboutPageClient({ settings }: { settings: PlatformSettings }) {
       badgeHi="Travago India के बारे में"
       title="Connecting India's Explorers, Visual Storytellers & Verified Tour Captains"
       titleHi="भारत के यात्रियों, ट्रैवल क्रिएटर्स और सत्यापित टूर प्लानर्स का विश्वसनीय मंच"
-      subtitle="Built in India for all 36 States and Union Territories—combining authentic travel journalism, vetted multi-day circuits, creator bookings, and Razorpay-secured checkout."
-      subtitleHi="सभी 36 राज्यों और केंद्रशासित प्रदेशों के लिए भारत में निर्मित — जहां विश्वसनीय यात्रा गाइड्स, बहु-दिवसीय टूर, क्रिएटर बुकिंग और सुरक्षित भुगतान एक साथ मिलते हैं।"
+      subtitle="Built in India for all 36 States and Union Territories—combining destination discovery, vetted multi-day circuits, creator bookings, and Razorpay-secured checkout."
+      subtitleHi="सभी 36 राज्यों और केंद्रशासित प्रदेशों के लिए भारत में निर्मित — जहां गंतव्य खोज, बहु-दिवसीय टूर, क्रिएटर बुकिंग और सुरक्षित भुगतान एक साथ मिलते हैं।"
     >
       <div className="space-y-10">
         {/* Mission & Story */}
@@ -74,8 +74,8 @@ export function AboutPageClient({ settings }: { settings: PlatformSettings }) {
             </p>
             <p className="text-sm sm:text-base text-neutral-700 leading-relaxed">
               {isHi
-                ? "हमारा प्लेटफॉर्म यात्रियों के लिए मुफ्त मूल ट्रैवल गाइड्स, पारदर्शी मूल्य निर्धारण, अनिवार्य मोबाइल-आधारित अकाउंट सुरक्षा और एस्क्रो-समर्थित बुकिंग वर्कफ़्लो को एक जगह लाता है।"
-                : `Today, Travago pairs original, field-checked destination guides with a verified marketplace covering all 36 Indian States and Union Territories. Every public tour listing, partner planner application, and document verification passes through human review before going live.`}
+                ? "हमारा प्लेटफॉर्म यात्रियों के लिए स्पष्ट क्षेत्रीय जानकारी, पारदर्शी मूल्य निर्धारण, अनिवार्य मोबाइल-आधारित अकाउंट सुरक्षा और एस्क्रो-समर्थित बुकिंग वर्कफ़्लो को एक जगह लाता है।"
+                : `Today, Travago pairs verified multi-day tour itineraries and seasonal planning insights with a creator marketplace covering all 36 Indian States and Union Territories. Every public tour listing, partner planner application, and document verification passes through human review before going live.`}
             </p>
           </div>
 
@@ -171,22 +171,22 @@ export function AboutPageClient({ settings }: { settings: PlatformSettings }) {
             <div className="bg-white rounded-2xl p-4 border border-neutral-200/80 space-y-1.5">
               <div className="flex items-center gap-1.5 font-extrabold text-neutral-900">
                 <CheckCircle2 className="w-4 h-4 text-[#00AA6C]" />
-                {isHi ? "निष्पक्ष ट्रैवल सामग्री" : "Original Travel Guides"}
+                {isHi ? "सत्यापित स्थानीय नेटवर्क" : "Verified Pan-India Network"}
               </div>
               <p className="text-neutral-600 leading-relaxed">
                 {isHi
-                  ? "हमारे ट्रैवल गाइड्स वास्तविक मार्ग, मौसम और यात्रियों की सुरक्षा को ध्यान में रखकर लिखे जाते हैं।"
-                  : "Our destination articles are written independently to help travellers avoid altitude mistakes, permit delays, and overpriced gear."}
+                  ? "सभी टूर पैकेज, क्रिएटर पोर्टफोलियो और क्षेत्रीय जानकारी यात्रियों की सुरक्षा को ध्यान में रखकर जांचे जाते हैं।"
+                  : "All tour listings, creator portfolios, and destination notes are reviewed to help travellers plan safely across India."}
               </p>
             </div>
           </div>
 
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <Link
-              href="/guides"
+              href="/trips"
               className="px-5 py-2.5 rounded-full bg-[#00AA6C] hover:bg-[#008A57] text-white text-xs font-extrabold transition-colors"
             >
-              {isHi ? "ट्रैवल गाइड्स पढ़ें" : "Read Original Travel Guides"} →
+              {isHi ? "यात्राएं व टूर देखें" : "Explore Trips & Yatras"} →
             </Link>
             <Link
               href="/contact"

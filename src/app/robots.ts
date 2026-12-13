@@ -16,7 +16,6 @@ export default function robots(): MetadataRoute.Robots {
           "/privacy-policy",
           "/terms",
           "/affiliate-disclosure",
-          "/guides",
           "/shop",
           "/login",
           "/creators",

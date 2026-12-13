@@ -20,7 +20,6 @@ interface LegalPageShellProps {
 const TRUST_NAV_LINKS = [
   { href: "/about", en: "About Us", hi: "हमारे बारे में" },
   { href: "/contact", en: "Contact Us", hi: "संपर्क करें" },
-  { href: "/guides", en: "Travel Guides", hi: "ट्रैवल गाइड्स" },
   { href: "/privacy-policy", en: "Privacy Policy", hi: "गोपनीयता नीति" },
   { href: "/terms", en: "Terms & Conditions", hi: "नियम और शर्तें" },
   { href: "/affiliate-disclosure", en: "Affiliate Disclosure", hi: "एफिलिएट प्रकटीकरण" },
