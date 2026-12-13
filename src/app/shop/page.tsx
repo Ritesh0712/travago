@@ -1,8 +1,9 @@
 "use client";
 
 import React, { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, ExternalLink, Search, ShoppingBag, Tag } from "lucide-react";
+import { CheckCircle2, ExternalLink, Info, Search, ShoppingBag, Tag } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { trCategory } from "@/lib/translations";
 
@@ -79,6 +80,20 @@ function ShopContent() {
               <p className="text-xs sm:text-sm text-[#355246] leading-relaxed max-w-2xl">
                 {t("shop.pageSub", "Tested cabin backpacks, Himalayan trekking footwear, and high-capacity power banks trusted across Indian railways, flights, and mountain passes.")}
               </p>
+              <div className="inline-flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-neutral-600 pt-1">
+                <Info className="w-3.5 h-3.5 text-[#00AA6C] shrink-0" />
+                <span>
+                  {isHi
+                    ? "एफिलिएट सूचना: बाहरी स्टोर लिंक से खरीदारी पर Travago को बिना किसी अतिरिक्त लागत के छोटा कमीशन मिल सकता है।"
+                    : "Affiliate Notice: Outbound store links may earn Travago a small commission at zero extra cost to you."}
+                </span>
+                <Link
+                  href="/affiliate-disclosure"
+                  className="text-[#006B43] font-extrabold hover:underline"
+                >
+                  {isHi ? "प्रकटीकरण पढ़ें →" : "Read Affiliate Disclosure →"}
+                </Link>
+              </div>
             </div>
 
             <div className="lg:col-span-4 grid grid-cols-2 gap-2.5">

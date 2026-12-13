@@ -306,6 +306,36 @@ export function Footer() {
           </div>
         </div>
 
+        {/* Company & Legal Compliance Strip */}
+        <div className="py-4 border-b border-neutral-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-neon-dark">
+            {language === "hi" ? "कंपनी और नीतियां:" : "Company & Policies:"}
+          </span>
+          <nav
+            aria-label="Legal and Company Links"
+            className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-neutral-300 font-semibold"
+          >
+            <Link href="/about" className="hover:text-[#34E0A1] transition-colors">
+              {language === "hi" ? "हमारे बारे में (About Us)" : "About Us"}
+            </Link>
+            <Link href="/contact" className="hover:text-[#34E0A1] transition-colors">
+              {language === "hi" ? "संपर्क करें (Contact Us)" : "Contact Us"}
+            </Link>
+            <Link href="/guides" className="hover:text-[#34E0A1] transition-colors">
+              {language === "hi" ? "ट्रैवल गाइड्स" : "Travel Guides"}
+            </Link>
+            <Link href="/privacy-policy" className="hover:text-[#34E0A1] transition-colors">
+              {language === "hi" ? "गोपनीयता नीति" : "Privacy Policy"}
+            </Link>
+            <Link href="/terms" className="hover:text-[#34E0A1] transition-colors">
+              {language === "hi" ? "नियम व शर्तें" : "Terms & Conditions"}
+            </Link>
+            <Link href="/affiliate-disclosure" className="hover:text-[#34E0A1] transition-colors">
+              {language === "hi" ? "एफिलिएट प्रकटीकरण" : "Affiliate Disclosure"}
+            </Link>
+          </nav>
+        </div>
+
         {/* Bottom Bar */}
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-neutral-500">
           <p className="flex items-center gap-1.5">

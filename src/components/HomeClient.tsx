@@ -4,17 +4,20 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  BookOpen,
   Briefcase,
   Building2,
   Calendar,
   Camera,
   CheckCircle2,
+  Clock,
   Compass,
   Languages,
   MapPin,
   ShieldCheck,
   ShoppingBag,
 } from "lucide-react";
+import { ORIGINAL_TRAVEL_GUIDES } from "@/lib/travel-guides";
 import {
   INDIAN_LANGUAGES_LIST,
   INDIAN_STATES_DIRECTORY,
@@ -318,8 +321,107 @@ export function HomeClient({
               </Link>
             ))}
           </div>
+          <p className="mt-4 text-[11px] text-neutral-500 flex flex-wrap items-center gap-1.5">
+            <span>
+              {isHi
+                ? "पारदर्शिता सूचना: उपरोक्त कुछ गियर लिंक एफिलिएट लिंक हैं।"
+                : "Transparency Note: Outbound gear links above may be affiliate links at no extra cost to you."}
+            </span>
+            <Link
+              href="/affiliate-disclosure"
+              className="text-[#006B43] font-bold hover:underline"
+            >
+              {isHi ? "एफिलिएट प्रकटीकरण पढ़ें →" : "Read Affiliate Disclosure →"}
+            </Link>
+          </p>
         </section>
       )}
+
+      {/* 9B. ORIGINAL INDIA TRAVEL GUIDES & FIELD NOTES */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-neutral-100">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full badge-neon text-[11px] font-extrabold uppercase tracking-wider">
+              <BookOpen className="w-3.5 h-3.5 text-[#00AA6C]" />
+              {isHi ? "मूल यात्रा गाइड्स व फील्ड नोट्स" : "Original Travel Guides & Field Notes"}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#07241A] tracking-tight mt-1.5">
+              {isHi
+                ? "स्मार्ट भारत यात्रा योजना और रूट गाइड्स"
+                : "Plan Smarter Across India with Our Original Travel Guides"}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#3E574D] mt-1 leading-relaxed">
+              {isHi
+                ? "केदारनाथ यात्रा पंजीकरण, स्पीति रोड ट्रिप सुरक्षा, मेघालय झरनों के सही महीने और ड्रोन/फोटोग्राफी बुकिंग टिप्स पढ़ें।"
+                : "Practical field guides written for Indian conditions—covering pilgrimage permits, high-altitude acclimatization, seasonal waterfalls, and safe creator bookings."}
+            </p>
+          </div>
+          <Link
+            href="/guides"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#002B11] hover:bg-black text-[#34E0A1] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap shrink-0"
+          >
+            {isHi ? "सभी गाइड्स पढ़ें" : "All Travel Guides"}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {ORIGINAL_TRAVEL_GUIDES.slice(0, 3).map((guide) => (
+            <article
+              key={guide.slug}
+              className="group bg-white rounded-3xl border border-neutral-200/90 overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+            >
+              <div>
+                <Link
+                  href={`/guides/${guide.slug}`}
+                  className="block relative h-44 overflow-hidden bg-neutral-100"
+                >
+                  <img
+                    src={guide.coverImage}
+                    alt={guide.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-[#07241A] text-[10px] font-extrabold shadow-xs">
+                    {isHi ? guide.categoryHi : guide.category}
+                  </span>
+                </Link>
+                <div className="p-5 space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500">
+                    <span className="inline-flex items-center gap-1 text-[#006B43]">
+                      <MapPin className="w-3 h-3 text-[#00AA6C]" />
+                      {isHi ? guide.regionHi : guide.region}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {guide.readTime}
+                    </span>
+                  </div>
+                  <Link href={`/guides/${guide.slug}`} className="block">
+                    <h3 className="text-base font-extrabold text-neutral-900 group-hover:text-[#006B43] transition-colors leading-snug line-clamp-2">
+                      {isHi ? guide.titleHi : guide.title}
+                    </h3>
+                  </Link>
+                  <p className="text-xs text-neutral-600 leading-relaxed line-clamp-3">
+                    {isHi ? guide.summaryHi : guide.summary}
+                  </p>
+                </div>
+              </div>
+
+              <div className="px-5 py-3.5 border-t border-neutral-100 bg-neutral-50/70 flex items-center justify-between text-xs font-extrabold">
+                <span className="text-neutral-500 font-semibold truncate">
+                  {isHi ? guide.bestSeasonHi : guide.bestSeason}
+                </span>
+                <Link
+                  href={`/guides/${guide.slug}`}
+                  className="text-[#006B43] hover:text-[#004F32] inline-flex items-center gap-1 shrink-0"
+                >
+                  {isHi ? "पढ़ें" : "Read"} →
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* 4. FEATURED TRAVEL CREATORS MARKETPLACE */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-neutral-100">
@@ -451,8 +553,107 @@ export function HomeClient({
               </div>
             ))}
           </div>
+          <p className="mt-4 text-[11px] text-neutral-500 flex flex-wrap items-center gap-1.5">
+            <span>
+              {isHi
+                ? "पारदर्शिता सूचना: उपरोक्त कुछ गियर लिंक एफिलिएट लिंक हैं।"
+                : "Transparency Note: Outbound gear links above may be affiliate links at no extra cost to you."}
+            </span>
+            <Link
+              href="/affiliate-disclosure"
+              className="text-[#006B43] font-bold hover:underline"
+            >
+              {isHi ? "एफिलिएट प्रकटीकरण पढ़ें →" : "Read Affiliate Disclosure →"}
+            </Link>
+          </p>
         </section>
       )}
+
+      {/* 9B. ORIGINAL INDIA TRAVEL GUIDES & FIELD NOTES */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-neutral-100">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full badge-neon text-[11px] font-extrabold uppercase tracking-wider">
+              <BookOpen className="w-3.5 h-3.5 text-[#00AA6C]" />
+              {isHi ? "मूल यात्रा गाइड्स व फील्ड नोट्स" : "Original Travel Guides & Field Notes"}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#07241A] tracking-tight mt-1.5">
+              {isHi
+                ? "स्मार्ट भारत यात्रा योजना और रूट गाइड्स"
+                : "Plan Smarter Across India with Our Original Travel Guides"}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#3E574D] mt-1 leading-relaxed">
+              {isHi
+                ? "केदारनाथ यात्रा पंजीकरण, स्पीति रोड ट्रिप सुरक्षा, मेघालय झरनों के सही महीने और ड्रोन/फोटोग्राफी बुकिंग टिप्स पढ़ें।"
+                : "Practical field guides written for Indian conditions—covering pilgrimage permits, high-altitude acclimatization, seasonal waterfalls, and safe creator bookings."}
+            </p>
+          </div>
+          <Link
+            href="/guides"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#002B11] hover:bg-black text-[#34E0A1] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap shrink-0"
+          >
+            {isHi ? "सभी गाइड्स पढ़ें" : "All Travel Guides"}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {ORIGINAL_TRAVEL_GUIDES.slice(0, 3).map((guide) => (
+            <article
+              key={guide.slug}
+              className="group bg-white rounded-3xl border border-neutral-200/90 overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+            >
+              <div>
+                <Link
+                  href={`/guides/${guide.slug}`}
+                  className="block relative h-44 overflow-hidden bg-neutral-100"
+                >
+                  <img
+                    src={guide.coverImage}
+                    alt={guide.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-[#07241A] text-[10px] font-extrabold shadow-xs">
+                    {isHi ? guide.categoryHi : guide.category}
+                  </span>
+                </Link>
+                <div className="p-5 space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500">
+                    <span className="inline-flex items-center gap-1 text-[#006B43]">
+                      <MapPin className="w-3 h-3 text-[#00AA6C]" />
+                      {isHi ? guide.regionHi : guide.region}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {guide.readTime}
+                    </span>
+                  </div>
+                  <Link href={`/guides/${guide.slug}`} className="block">
+                    <h3 className="text-base font-extrabold text-neutral-900 group-hover:text-[#006B43] transition-colors leading-snug line-clamp-2">
+                      {isHi ? guide.titleHi : guide.title}
+                    </h3>
+                  </Link>
+                  <p className="text-xs text-neutral-600 leading-relaxed line-clamp-3">
+                    {isHi ? guide.summaryHi : guide.summary}
+                  </p>
+                </div>
+              </div>
+
+              <div className="px-5 py-3.5 border-t border-neutral-100 bg-neutral-50/70 flex items-center justify-between text-xs font-extrabold">
+                <span className="text-neutral-500 font-semibold truncate">
+                  {isHi ? guide.bestSeasonHi : guide.bestSeason}
+                </span>
+                <Link
+                  href={`/guides/${guide.slug}`}
+                  className="text-[#006B43] hover:text-[#004F32] inline-flex items-center gap-1 shrink-0"
+                >
+                  {isHi ? "पढ़ें" : "Read"} →
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* 6. ICONIC STATES & CIRCUITS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-neutral-100">
@@ -644,8 +845,107 @@ export function HomeClient({
               </div>
             ))}
           </div>
+          <p className="mt-4 text-[11px] text-neutral-500 flex flex-wrap items-center gap-1.5">
+            <span>
+              {isHi
+                ? "पारदर्शिता सूचना: उपरोक्त कुछ गियर लिंक एफिलिएट लिंक हैं।"
+                : "Transparency Note: Outbound gear links above may be affiliate links at no extra cost to you."}
+            </span>
+            <Link
+              href="/affiliate-disclosure"
+              className="text-[#006B43] font-bold hover:underline"
+            >
+              {isHi ? "एफिलिएट प्रकटीकरण पढ़ें →" : "Read Affiliate Disclosure →"}
+            </Link>
+          </p>
         </section>
       )}
+
+      {/* 9B. ORIGINAL INDIA TRAVEL GUIDES & FIELD NOTES */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-neutral-100">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full badge-neon text-[11px] font-extrabold uppercase tracking-wider">
+              <BookOpen className="w-3.5 h-3.5 text-[#00AA6C]" />
+              {isHi ? "मूल यात्रा गाइड्स व फील्ड नोट्स" : "Original Travel Guides & Field Notes"}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#07241A] tracking-tight mt-1.5">
+              {isHi
+                ? "स्मार्ट भारत यात्रा योजना और रूट गाइड्स"
+                : "Plan Smarter Across India with Our Original Travel Guides"}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#3E574D] mt-1 leading-relaxed">
+              {isHi
+                ? "केदारनाथ यात्रा पंजीकरण, स्पीति रोड ट्रिप सुरक्षा, मेघालय झरनों के सही महीने और ड्रोन/फोटोग्राफी बुकिंग टिप्स पढ़ें।"
+                : "Practical field guides written for Indian conditions—covering pilgrimage permits, high-altitude acclimatization, seasonal waterfalls, and safe creator bookings."}
+            </p>
+          </div>
+          <Link
+            href="/guides"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#002B11] hover:bg-black text-[#34E0A1] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap shrink-0"
+          >
+            {isHi ? "सभी गाइड्स पढ़ें" : "All Travel Guides"}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {ORIGINAL_TRAVEL_GUIDES.slice(0, 3).map((guide) => (
+            <article
+              key={guide.slug}
+              className="group bg-white rounded-3xl border border-neutral-200/90 overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+            >
+              <div>
+                <Link
+                  href={`/guides/${guide.slug}`}
+                  className="block relative h-44 overflow-hidden bg-neutral-100"
+                >
+                  <img
+                    src={guide.coverImage}
+                    alt={guide.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-[#07241A] text-[10px] font-extrabold shadow-xs">
+                    {isHi ? guide.categoryHi : guide.category}
+                  </span>
+                </Link>
+                <div className="p-5 space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500">
+                    <span className="inline-flex items-center gap-1 text-[#006B43]">
+                      <MapPin className="w-3 h-3 text-[#00AA6C]" />
+                      {isHi ? guide.regionHi : guide.region}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {guide.readTime}
+                    </span>
+                  </div>
+                  <Link href={`/guides/${guide.slug}`} className="block">
+                    <h3 className="text-base font-extrabold text-neutral-900 group-hover:text-[#006B43] transition-colors leading-snug line-clamp-2">
+                      {isHi ? guide.titleHi : guide.title}
+                    </h3>
+                  </Link>
+                  <p className="text-xs text-neutral-600 leading-relaxed line-clamp-3">
+                    {isHi ? guide.summaryHi : guide.summary}
+                  </p>
+                </div>
+              </div>
+
+              <div className="px-5 py-3.5 border-t border-neutral-100 bg-neutral-50/70 flex items-center justify-between text-xs font-extrabold">
+                <span className="text-neutral-500 font-semibold truncate">
+                  {isHi ? guide.bestSeasonHi : guide.bestSeason}
+                </span>
+                <Link
+                  href={`/guides/${guide.slug}`}
+                  className="text-[#006B43] hover:text-[#004F32] inline-flex items-center gap-1 shrink-0"
+                >
+                  {isHi ? "पढ़ें" : "Read"} →
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* 9. TRAVEL GEAR ESSENTIALS */}
       {featuredProducts.length > 0 && (
@@ -722,8 +1022,107 @@ export function HomeClient({
               </div>
             ))}
           </div>
+          <p className="mt-4 text-[11px] text-neutral-500 flex flex-wrap items-center gap-1.5">
+            <span>
+              {isHi
+                ? "पारदर्शिता सूचना: उपरोक्त कुछ गियर लिंक एफिलिएट लिंक हैं।"
+                : "Transparency Note: Outbound gear links above may be affiliate links at no extra cost to you."}
+            </span>
+            <Link
+              href="/affiliate-disclosure"
+              className="text-[#006B43] font-bold hover:underline"
+            >
+              {isHi ? "एफिलिएट प्रकटीकरण पढ़ें →" : "Read Affiliate Disclosure →"}
+            </Link>
+          </p>
         </section>
       )}
+
+      {/* 9B. ORIGINAL INDIA TRAVEL GUIDES & FIELD NOTES */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-neutral-100">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full badge-neon text-[11px] font-extrabold uppercase tracking-wider">
+              <BookOpen className="w-3.5 h-3.5 text-[#00AA6C]" />
+              {isHi ? "मूल यात्रा गाइड्स व फील्ड नोट्स" : "Original Travel Guides & Field Notes"}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#07241A] tracking-tight mt-1.5">
+              {isHi
+                ? "स्मार्ट भारत यात्रा योजना और रूट गाइड्स"
+                : "Plan Smarter Across India with Our Original Travel Guides"}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#3E574D] mt-1 leading-relaxed">
+              {isHi
+                ? "केदारनाथ यात्रा पंजीकरण, स्पीति रोड ट्रिप सुरक्षा, मेघालय झरनों के सही महीने और ड्रोन/फोटोग्राफी बुकिंग टिप्स पढ़ें।"
+                : "Practical field guides written for Indian conditions—covering pilgrimage permits, high-altitude acclimatization, seasonal waterfalls, and safe creator bookings."}
+            </p>
+          </div>
+          <Link
+            href="/guides"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#002B11] hover:bg-black text-[#34E0A1] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap shrink-0"
+          >
+            {isHi ? "सभी गाइड्स पढ़ें" : "All Travel Guides"}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {ORIGINAL_TRAVEL_GUIDES.slice(0, 3).map((guide) => (
+            <article
+              key={guide.slug}
+              className="group bg-white rounded-3xl border border-neutral-200/90 overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+            >
+              <div>
+                <Link
+                  href={`/guides/${guide.slug}`}
+                  className="block relative h-44 overflow-hidden bg-neutral-100"
+                >
+                  <img
+                    src={guide.coverImage}
+                    alt={guide.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-[#07241A] text-[10px] font-extrabold shadow-xs">
+                    {isHi ? guide.categoryHi : guide.category}
+                  </span>
+                </Link>
+                <div className="p-5 space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500">
+                    <span className="inline-flex items-center gap-1 text-[#006B43]">
+                      <MapPin className="w-3 h-3 text-[#00AA6C]" />
+                      {isHi ? guide.regionHi : guide.region}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {guide.readTime}
+                    </span>
+                  </div>
+                  <Link href={`/guides/${guide.slug}`} className="block">
+                    <h3 className="text-base font-extrabold text-neutral-900 group-hover:text-[#006B43] transition-colors leading-snug line-clamp-2">
+                      {isHi ? guide.titleHi : guide.title}
+                    </h3>
+                  </Link>
+                  <p className="text-xs text-neutral-600 leading-relaxed line-clamp-3">
+                    {isHi ? guide.summaryHi : guide.summary}
+                  </p>
+                </div>
+              </div>
+
+              <div className="px-5 py-3.5 border-t border-neutral-100 bg-neutral-50/70 flex items-center justify-between text-xs font-extrabold">
+                <span className="text-neutral-500 font-semibold truncate">
+                  {isHi ? guide.bestSeasonHi : guide.bestSeason}
+                </span>
+                <Link
+                  href={`/guides/${guide.slug}`}
+                  className="text-[#006B43] hover:text-[#004F32] inline-flex items-center gap-1 shrink-0"
+                >
+                  {isHi ? "पढ़ें" : "Read"} →
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* 10. PARTNER WITH TRAVAGO */}
       <section className="bg-gradient-to-b from-[#F9F9F7] via-white to-[#F0FAF5] border-t border-neutral-200/90 py-12 sm:py-16">

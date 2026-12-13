@@ -1,11 +1,28 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl =
+    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
+    "https://travago-tau.vercel.app";
+
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/shop", "/login", "/creators", "/campaigns", "/trips"],
+        allow: [
+          "/",
+          "/about",
+          "/contact",
+          "/privacy-policy",
+          "/terms",
+          "/affiliate-disclosure",
+          "/guides",
+          "/shop",
+          "/login",
+          "/creators",
+          "/campaigns",
+          "/trips",
+        ],
         disallow: [
           "/admin",
           "/ops-central-9824",
@@ -15,5 +32,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

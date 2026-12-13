@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BookOpen,
   Building2,
   Calendar,
   Camera,
@@ -124,6 +125,7 @@ export function Navbar() {
     { href: "/trips", label: t("nav.trips"), icon: MapIcon },
     { href: "/creators", label: t("nav.creators"), icon: Camera },
     { href: "/campaigns", label: t("nav.campaigns"), icon: Sparkles },
+    { href: "/guides", label: language === "hi" ? "गाइड्स" : "Guides", icon: BookOpen },
   ];
 
   const isActive = (href: string) =>
